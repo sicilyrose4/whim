@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
-import { ArrowLeft, ArrowRight, ArrowUpRight, Bookmark, X } from 'lucide-react';
+import { ArrowUpRight, Bookmark, X } from 'lucide-react';
 import { useApp } from '../lib/state';
 import { getItem, hasRealUrl } from '../lib/library';
 import { reasonParts } from '../lib/generator/LocalTagGenerator';
@@ -185,9 +185,6 @@ export function Hand({ onGoShelf, toolbar }: Props) {
 
       {live.length > 1 && (
         <div className="hand-nav">
-          <button className="nav-arrow" onClick={() => go(-1)} aria-label="Previous card">
-            <ArrowLeft size={18} aria-hidden="true" />
-          </button>
           <div className="hand-dots" aria-hidden="true">
             {hand.map((id) => (
               <span
@@ -196,10 +193,6 @@ export function Hand({ onGoShelf, toolbar }: Props) {
               />
             ))}
           </div>
-          <p className="meta hand-count">{index + 1} of {live.length}</p>
-          <button className="nav-arrow" onClick={() => go(1)} aria-label="Next card">
-            <ArrowRight size={18} aria-hidden="true" />
-          </button>
         </div>
       )}
 
