@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { useApp } from '../lib/state';
 import { generator } from '../lib/generator/LocalTagGenerator';
@@ -27,6 +27,14 @@ export function Paths({ seed, onSeedUsed }: Props) {
   const [plan, setPlan] = useState<PathPlan | null>(null);
   const [building, setBuilding] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
+  const previewRef = useRef<HTMLElement>(null);
+
+  // The preview sits below your current paths, so bring it into view when it appears.
+  useEffect(() => {
+    if (!plan || !previewRef.current) return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    previewRef.current.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+  }, [plan]);
 
   const active = state.paths.filter((p) => !isPathDone(p));
   const completed = state.paths.filter(isPathDone);
@@ -71,12 +79,26 @@ export function Paths({ seed, onSeedUsed }: Props) {
     <div className="paths rise">
       <header className="masthead">
         <h1 className="masthead-h">Paths</h1>
-        <p className="masthead-sub">Name something you’re curious about. Whim gives you five pieces, one a day, from a gentle start to the deep end.</p>
+        {active.length === 0 && (
+          <p className="masthead-sub">Name something you’re curious about. Whim gives you five pieces, one a day, from a gentle start to the deep end.</p>
+        )}
       </header>
+
+      {/* ── active ── */}
+      {active.length > 0 && (
+        <section className="paths-section paths-current" aria-labelledby="active-h">
+          <h2 id="active-h" className="visually-hidden">Your current {active.length === 1 ? 'path' : 'paths'}</h2>
+          <div className="paths-grid">
+            {active.map((p) => (
+              <PathCard key={p.id} path={p} onOpenItem={setOpenId} />
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* ── start / preview ── */}
       {!plan ? (
-        <section className="path-start" aria-labelledby="start-h">
+        <section className={`path-start${active.length ? ' path-start-below' : ''}`} aria-labelledby="start-h">
           <h2 id="start-h" className="visually-hidden">Start a path</h2>
           {atLimit ? (
             <p className="muted path-limit">
@@ -88,6 +110,9 @@ export function Paths({ seed, onSeedUsed }: Props) {
                 <label htmlFor="path-topic" className="path-form-label">
                   I want to know more about…
                 </label>
+                {active.length > 0 && (
+                  <p className="muted path-form-hint">Five pieces, one a day, from a gentle start to the deep end.</p>
+                )}
                 <div className="path-form-row">
                   <input
                     id="path-topic"
@@ -117,7 +142,7 @@ export function Paths({ seed, onSeedUsed }: Props) {
           )}
         </section>
       ) : (
-        <section className="path-preview rise" aria-labelledby="preview-h">
+        <section ref={previewRef} className="path-preview rise" aria-labelledby="preview-h">
           <p className="meta">Your path</p>
           <h2 id="preview-h" className="path-preview-h">{plan.topic}</h2>
           <p className="muted path-preview-note">
@@ -159,18 +184,6 @@ export function Paths({ seed, onSeedUsed }: Props) {
             >
               Try a different topic
             </button>
-          </div>
-        </section>
-      )}
-
-      {/* ── active ── */}
-      {active.length > 0 && (
-        <section className="paths-section" aria-labelledby="active-h">
-          <h2 id="active-h" className="section-h">Walking now</h2>
-          <div className="paths-grid">
-            {active.map((p) => (
-              <PathCard key={p.id} path={p} onOpenItem={setOpenId} />
-            ))}
           </div>
         </section>
       )}
