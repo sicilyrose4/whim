@@ -289,3 +289,22 @@ a {
     scroll-behavior: auto !important;
   }
 }
+
+/* Touch screens: every tap target at least 44px */
+@media (pointer: coarse) {
+  .pill-s,
+  .seg-btn,
+  .nav-top {
+    min-height: 44px;
+  }
+}
+
+/* Windows high contrast / forced colors: keep pressed states visible */
+@media (forced-colors: active) {
+  .pill[aria-pressed='true'],
+  .seg-btn[aria-pressed='true'],
+  .theme-card[aria-pressed='true'],
+  .accent-dot[aria-pressed='true'] {
+    outline: 3px solid Highlight;
+  }
+}

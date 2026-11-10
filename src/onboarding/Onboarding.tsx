@@ -1,10 +1,10 @@
-import { useState, type FormEvent } from 'react';
-import { ArrowLeft, Plus, X } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowLeft } from 'lucide-react';
 import { useApp } from '../lib/state';
-import { ALL_FORMATS, FORMATS, INTEREST_GROUPS, INTERESTS } from '../data/interests';
-import { ACCENTS, THEMES } from '../lib/themes';
+import { ALL_FORMATS } from '../data/interests';
 import type { Format } from '../lib/types';
 import { Wordmark } from '../components/Wordmark';
+import { FormatPicker, InterestPicker, ThemePicker } from '../components/Pickers';
 import './onboarding.css';
 
 type Step = 0 | 1 | 2 | 3;
@@ -38,21 +38,6 @@ export function Onboarding() {
   const [interests, setInterests] = useState<string[]>(state.interests);
   const [custom, setCustom] = useState<string[]>(state.customInterests);
   const [formats, setFormats] = useState<Format[]>(state.formats);
-  const [otherText, setOtherText] = useState('');
-
-  const toggle = <T,>(list: T[], value: T) =>
-    list.includes(value) ? list.filter((v) => v !== value) : [...list, value];
-
-  const addCustom = (e: FormEvent) => {
-    e.preventDefault();
-    const parts = otherText
-      .split(',')
-      .map((s) => s.trim())
-      .filter(Boolean)
-      .filter((s) => !custom.some((c) => c.toLowerCase() === s.toLowerCase()));
-    if (parts.length) setCustom([...custom, ...parts]);
-    setOtherText('');
-  };
 
   const allFormats = formats.length === ALL_FORMATS.length;
   const interestCount = interests.length + custom.length;
@@ -122,61 +107,16 @@ export function Onboarding() {
           <h1 id="ob-interests-h" className="ob-h">What are you curious about?</h1>
           <p className="ob-sub">Pick as many as you like. Whim deals your first hand from these.</p>
 
-          {INTEREST_GROUPS.map((g, gi) => (
-            <fieldset key={g.id} className="ob-group">
-              <legend className="meta">{g.label}</legend>
-              <div className="pill-row">
-                {INTERESTS.filter((i) => i.group === g.id).map((i, ii) => (
-                  <button
-                    key={i.id}
-                    type="button"
-                    className="pill pill-enter"
-                    style={{ animationDelay: `${gi * 80 + ii * 35}ms` }}
-                    aria-pressed={interests.includes(i.id)}
-                    onClick={() => setInterests((l) => toggle(l, i.id))}
-                  >
-                    {i.label}
-                  </button>
-                ))}
-              </div>
-            </fieldset>
-          ))}
-
-          <form className="ob-other" onSubmit={addCustom}>
-            <label htmlFor="ob-other-input" className="meta">Something else?</label>
-            <div className="ob-other-row">
-              <input
-                id="ob-other-input"
-                className="field"
-                value={otherText}
-                onChange={(e) => setOtherText(e.target.value)}
-                placeholder="beekeeping, jazz piano, Roman roads…"
-                autoComplete="off"
-              />
-              <button type="submit" className="btn btn-ghost" disabled={!otherText.trim()}>
-                <Plus size={18} aria-hidden="true" /> Add
-              </button>
-            </div>
-            {custom.length > 0 && (
-              <ul className="pill-row custom-list" aria-label="Your own interests">
-                {custom.map((c) => (
-                  <li key={c}>
-                    <span className="pill custom-pill">
-                      {c}
-                      <button
-                        type="button"
-                        className="pill-remove"
-                        onClick={() => setCustom((l) => l.filter((x) => x !== c))}
-                        aria-label={`Remove ${c}`}
-                      >
-                        <X size={14} aria-hidden="true" />
-                      </button>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </form>
+          <InterestPicker
+            interests={interests}
+            custom={custom}
+            onChange={(i, c) => {
+              setInterests(i);
+              setCustom(c);
+            }}
+            idPrefix="ob"
+            animate
+          />
 
           <div className="ob-actions">
             <p className="meta" aria-live="polite">
@@ -194,29 +134,7 @@ export function Onboarding() {
           <h1 id="ob-formats-h" className="ob-h">How do you like to take things in?</h1>
           <p className="ob-sub">Choose one or all. You can change this anytime from the top of Today.</p>
 
-          <div className="pill-row ob-formats">
-            <button
-              type="button"
-              className="pill pill-all"
-              aria-pressed={allFormats}
-              onClick={() => setFormats(allFormats ? [] : [...ALL_FORMATS])}
-            >
-              All of it
-            </button>
-            {FORMATS.map((f, i) => (
-              <button
-                key={f.id}
-                type="button"
-                className="pill pill-enter"
-                style={{ animationDelay: `${i * 45}ms` }}
-                aria-pressed={formats.includes(f.id)}
-                onClick={() => setFormats((l) => toggle(l, f.id))}
-              >
-                {f.label}
-                <span className="pill-meta">{f.verb}</span>
-              </button>
-            ))}
-          </div>
+          <FormatPicker formats={formats} onChange={setFormats} animate />
 
           <div className="ob-actions">
             <p className="meta" aria-live="polite">
@@ -234,57 +152,12 @@ export function Onboarding() {
           <h1 id="ob-look-h" className="ob-h">Make it yours.</h1>
           <p className="ob-sub">Pick a mood and an accent color. You can change these later in Settings.</p>
 
-          <fieldset className="ob-group">
-            <legend className="meta">Theme</legend>
-            <div className="theme-grid">
-              {THEMES.map((t) => (
-                <button
-                  key={t.id}
-                  type="button"
-                  className="theme-card"
-                  aria-pressed={state.theme === t.id}
-                  onClick={() => dispatch({ type: 'patch', patch: { theme: t.id } })}
-                  style={{
-                    ['--tc-bg' as string]: t.tokens.bg,
-                    ['--tc-surface' as string]: t.tokens.surface,
-                    ['--tc-ink' as string]: t.tokens.ink,
-                    ['--tc-line' as string]: t.tokens.line,
-                    ['--tc-haze' as string]: t.tokens.haze1,
-                  }}
-                >
-                  <span className="theme-swatch" aria-hidden="true">
-                    <span className="ts-card">
-                      <span className="ts-line ts-line-1" />
-                      <span className="ts-line ts-line-2" />
-                    </span>
-                  </span>
-                  <span className="theme-name">{t.label}</span>
-                  <span className="theme-note">{t.note}</span>
-                </button>
-              ))}
-            </div>
-          </fieldset>
-
-          <fieldset className="ob-group">
-            <legend className="meta">Accent</legend>
-            <div className="accent-row">
-              {ACCENTS.map((a) => {
-                const dark = THEMES.find((t) => t.id === state.theme)?.dark;
-                return (
-                  <button
-                    key={a.id}
-                    type="button"
-                    className="accent-dot"
-                    aria-pressed={state.accent === a.id}
-                    aria-label={a.label}
-                    title={a.label}
-                    style={{ ['--dot' as string]: dark ? a.onDark : a.onLight }}
-                    onClick={() => dispatch({ type: 'patch', patch: { accent: a.id } })}
-                  />
-                );
-              })}
-            </div>
-          </fieldset>
+          <ThemePicker
+            theme={state.theme}
+            accent={state.accent}
+            onTheme={(t) => dispatch({ type: 'patch', patch: { theme: t } })}
+            onAccent={(ac) => dispatch({ type: 'patch', patch: { accent: ac } })}
+          />
 
           <div className="ob-actions">
             <span />

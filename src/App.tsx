@@ -30,6 +30,12 @@ export default function App() {
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
 
+  // Each screen gets its own tab title (also announced by screen readers on navigation).
+  useEffect(() => {
+    const names: Record<Route, string> = { today: 'Today', shelf: 'Shelf', paths: 'Paths', whims: 'Whims', settings: 'Settings' };
+    document.title = state.onboarded ? `${names[route]} · Whim` : 'Whim · Follow a passing curiosity';
+  }, [route, state.onboarded]);
+
   const navigate = (r: Route) => {
     window.location.hash = `/${r}`;
     setRoute(r);
