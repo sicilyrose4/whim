@@ -120,6 +120,19 @@ export function Hand({ onGoShelf, toolbar }: Props) {
         {toolbar}
       </div>
 
+      {live.length > 1 && (
+        <div className="hand-nav">
+          <div className="hand-dots" aria-hidden="true">
+            {hand.map((id) => (
+              <span
+                key={id}
+                className={`dot${acted.includes(id) ? ' dot-acted' : ''}${current?.id === id ? ' dot-current' : ''}`}
+              />
+            ))}
+          </div>
+        </div>
+      )}
+
       <div
         className="stack"
         tabIndex={0}
@@ -182,19 +195,6 @@ export function Hand({ onGoShelf, toolbar }: Props) {
           <Bookmark size={17} aria-hidden="true" /> Save for later
         </button>
       </div>
-
-      {live.length > 1 && (
-        <div className="hand-nav">
-          <div className="hand-dots" aria-hidden="true">
-            {hand.map((id) => (
-              <span
-                key={id}
-                className={`dot${acted.includes(id) ? ' dot-acted' : ''}${current?.id === id ? ' dot-current' : ''}`}
-              />
-            ))}
-          </div>
-        </div>
-      )}
 
       <p className="visually-hidden" aria-live="polite">{announce}</p>
     </section>
