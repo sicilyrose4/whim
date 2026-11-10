@@ -434,5 +434,7 @@
     flex: 1;
     max-width: 200px;
     min-height: 52px;
+    white-space: nowrap;
+    padding: 0 var(--space-4);
   }
 }

@@ -5,7 +5,7 @@ import { ALL_FORMATS, FORMATS } from '../data/interests';
 import type { Format, TimeBudget } from '../lib/types';
 
 const TIMES: { id: TimeBudget | 'any'; label: string }[] = [
-  { id: 'any', label: 'Any amount of time' },
+  { id: 'any', label: 'Any time' },
   { id: '10', label: '10 minutes' },
   { id: '30', label: '30 minutes' },
   { id: '60', label: 'An hour' },
@@ -26,7 +26,7 @@ export function TodayControls() {
   };
 
   return (
-    <div className="stack-filters" role="group" aria-label="Filter today’s stack">
+    <div className="stack-filters" role="group" aria-label="Filters for the whole stack">
       <label className="filter-select">
         <span className="filter-label">I have</span>
         <select

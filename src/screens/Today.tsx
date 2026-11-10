@@ -28,9 +28,14 @@ export function Today({ onGoShelf, onGoPaths, onGoWhims }: Props) {
   const whimsBack = state.whims.filter((w) => isWhimReady(w.createdDay, day) && day - w.createdDay <= 3 && !w.pathStarted);
 
   return (
-    <div className="stack-screen">
-      <h1 className="visually-hidden">My stack</h1>
-      <Hand onGoShelf={onGoShelf} toolbar={<TodayControls />} />
+    <div className="stack-page">
+      <header className="stack-header">
+        <h1 className="stack-title">My stack</h1>
+        <TodayControls />
+      </header>
+
+      <div className="stack-screen">
+      <Hand onGoShelf={onGoShelf} />
 
       {(readyPaths.length > 0 || whimsBack.length > 0) && (
         <ul className="also-line" aria-label="Also today">
@@ -40,7 +45,7 @@ export function Today({ onGoShelf, onGoPaths, onGoWhims }: Props) {
               <li key={p.id}>
                 <button className="also-link" onClick={onGoPaths}>
                   <span className="also-tag">Path</span>
-                  Day {k + 1} of <em>{p.topic}</em> is ready
+                  <span className="also-text">Day {k + 1} of <em>{p.topic}</em> is ready</span>
                   <ArrowRight size={16} aria-hidden="true" />
                 </button>
               </li>
@@ -50,13 +55,16 @@ export function Today({ onGoShelf, onGoPaths, onGoWhims }: Props) {
             <li>
               <button className="also-link" onClick={onGoWhims}>
                 <span className="also-tag">Whim</span>
-                {whimsBack.length === 1 ? <>“{whimsBack[0].text}” came back</> : <>{whimsBack.length} whims came back</>}
+                <span className="also-text">
+                  {whimsBack.length === 1 ? <>“{whimsBack[0].text}” came back</> : <>{whimsBack.length} whims came back</>}
+                </span>
                 <ArrowRight size={16} aria-hidden="true" />
               </button>
             </li>
           )}
         </ul>
       )}
+      </div>
     </div>
   );
 }
