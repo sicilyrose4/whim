@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { ArrowUpRight, Bookmark, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { useApp } from '../lib/state';
 import { getItem, hasRealUrl } from '../lib/library';
@@ -10,10 +10,48 @@ import './hand.css';
 
 type Exit = 'save' | 'pass' | 'open';
 
+/** Where a card sits in the deck. k = its distance from the current card:
+ *  negative = already flipped past (left), positive = still to come (right). */
+const PEEK = [0, 22, 40, 54];
+const PEEK_PHONE = [0, 8, 14, 18];
+const SCALE = [1, 0.96, 0.92, 0.88];
+const FADE = [1, 0.9, 0.65, 0.4];
+
+function deckStyle(k: number, drag: number, exit: Exit | null, phone: boolean): CSSProperties {
+  if (k === 0) {
+    if (exit === 'save') return { transform: 'translateY(-56px) scale(0.94)', opacity: 0, zIndex: 10 };
+    if (exit === 'pass') return { transform: 'translateY(64px) rotate(-4deg) scale(0.96)', opacity: 0, zIndex: 10 };
+    if (exit === 'open') return { transform: 'scale(1.03)', opacity: 0, zIndex: 10 };
+    if (drag) return { transform: `translateX(${drag}px) rotate(${drag / 40}deg)`, transition: 'none', zIndex: 10 };
+    return { transform: 'none', opacity: 1, zIndex: 10 };
+  }
+  const a = Math.min(Math.abs(k), 3);
+  const dir = Math.sign(k);
+  const s = SCALE[a];
+  // shift by the width lost to scaling plus the peek, so the edge shows by exactly PEEK px
+  const shift = `calc(${(dir * (1 - s) * 50).toFixed(2)}% + ${dir * (phone ? PEEK_PHONE : PEEK)[a]}px)`;
+  return {
+    transform: `translateX(${shift}) scale(${s}) rotate(${(dir * a * 0.8).toFixed(1)}deg)`,
+    opacity: Math.abs(k) > 3 ? 0 : FADE[a],
+    zIndex: 10 - Math.abs(k),
+  };
+}
+
 interface Props {
   onGoShelf: () => void;
   /** filters shown on the right of the reason line */
   toolbar?: ReactNode;
+}
+
+function useMediaQuery(q: string) {
+  const [match, setMatch] = useState(() => window.matchMedia(q).matches);
+  useEffect(() => {
+    const m = window.matchMedia(q);
+    const on = () => setMatch(m.matches);
+    m.addEventListener('change', on);
+    return () => m.removeEventListener('change', on);
+  }, [q]);
+  return match;
 }
 
 export function Hand({ onGoShelf, toolbar }: Props) {
@@ -33,11 +71,12 @@ export function Hand({ onGoShelf, toolbar }: Props) {
   }, [live.length, index]);
 
   const current = live[index];
+  const phone = useMediaQuery('(max-width: 760px)');
   const reduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const go = (delta: number) => {
     if (!live.length) return;
-    setIndex((i) => (i + delta + live.length) % live.length);
+    setIndex((i) => Math.min(live.length - 1, Math.max(0, i + delta)));
   };
 
   const act = (kind: Exit) => {
@@ -109,7 +148,6 @@ export function Hand({ onGoShelf, toolbar }: Props) {
   }
 
   const reason = current ? reasonParts(current, state) : null;
-  const f = current ? formatInfo(current) : null;
 
   return (
     <section className="hand" aria-roledescription="card stack" aria-label="Today’s stack">
@@ -132,55 +170,61 @@ export function Hand({ onGoShelf, toolbar }: Props) {
       >
         {live.length > 1 && (
           <>
-            <button className="nav-arrow nav-prev" onClick={() => go(-1)} aria-label="Previous card">
+            <button className="nav-arrow nav-prev" onClick={() => go(-1)} disabled={index === 0} aria-label="Previous card">
               <ChevronLeft size={22} aria-hidden="true" />
             </button>
-            <button className="nav-arrow nav-next" onClick={() => go(1)} aria-label="Next card">
+            <button className="nav-arrow nav-next" onClick={() => go(1)} disabled={index === live.length - 1} aria-label="Next card">
               <ChevronRight size={22} aria-hidden="true" />
             </button>
           </>
         )}
-        {live.length > 3 && <div className="card card-ghost card-ghost-3" aria-hidden="true" />}
-        {live.length > 2 && <div className="card card-ghost card-ghost-2" aria-hidden="true" />}
-        {live.length > 1 && <div className="card card-ghost card-ghost-1" aria-hidden="true" />}
 
-        {current && f && (
-          <article
-            key={current.id}
-            className={`card card-live${exiting?.id === current.id ? ` exit-${exiting.kind}` : ''}`}
-            style={drag ? { transform: `translateX(${drag}px) rotate(${drag / 40}deg)`, transition: 'none' } : undefined}
-            aria-labelledby={`card-title-${current.id}`}
-          >
-            <div className="card-top">
-              <div className="card-top-text">
-                <h2 id={`card-title-${current.id}`} className="card-title">{current.title}</h2>
-                <p className="card-by">
-                  {current.creator}
-                  <span className="card-sep" aria-hidden="true"> · </span>
-                  <span className="card-source">{current.year ?? current.source}</span>
-                </p>
+        {/* The whole deck is rendered: cards you've flipped past rest on the left,
+            cards still to come wait on the right, and each slides between spots. */}
+        {live.map((item, i) => {
+          const k = i - index;
+          const isCurrent = k === 0;
+          const fi = formatInfo(item);
+          return (
+            <article
+              key={item.id}
+              className={`card deck-card${isCurrent ? ' card-live' : ' card-behind'}`}
+              style={deckStyle(k, isCurrent ? drag : 0, isCurrent && exiting?.id === item.id ? exiting.kind : null, phone)}
+              aria-labelledby={isCurrent ? `card-title-${item.id}` : undefined}
+              aria-hidden={isCurrent ? undefined : true}
+              {...(isCurrent ? {} : { inert: '' })}
+            >
+              <div className="card-top">
+                <div className="card-top-text">
+                  <h2 id={`card-title-${item.id}`} className="card-title">{item.title}</h2>
+                  <p className="card-by">
+                    {item.creator}
+                    <span className="card-sep" aria-hidden="true"> · </span>
+                    <span className="card-source">{item.year ?? item.source}</span>
+                  </p>
+                </div>
+                <button
+                  className="card-open"
+                  onClick={() => act('open')}
+                  disabled={!hasRealUrl(item)}
+                  title={hasRealUrl(item) ? undefined : 'Link still being checked'}
+                >
+                  Open <ArrowUpRight size={18} aria-hidden="true" />
+                  <span className="visually-hidden">(opens in a new tab)</span>
+                </button>
               </div>
-              <button
-                className="card-open"
-                onClick={() => act('open')}
-                disabled={!hasRealUrl(current)}
-                title={hasRealUrl(current) ? undefined : 'Link still being checked'}
-              >
-                Open <ArrowUpRight size={18} aria-hidden="true" />
-                <span className="visually-hidden">(opens in a new tab)</span>
-              </button>
-            </div>
 
-            <div className="card-body">
-              <p className="card-blurb">{current.blurb}</p>
-              <div className={`card-panel panel-${f.verb.toLowerCase()}`}>
-                <span className="panel-verb">{f.verb}</span>
-                <span className="panel-len">{lengthLabel(current)}</span>
-                <span className="panel-kind">{SINGULAR[current.format]} · {current.source}</span>
+              <div className="card-body">
+                <p className="card-blurb">{item.blurb}</p>
+                <div className={`card-panel panel-${fi.verb.toLowerCase()}`}>
+                  <span className="panel-verb">{fi.verb}</span>
+                  <span className="panel-len">{lengthLabel(item)}</span>
+                  <span className="panel-kind">{SINGULAR[item.format]} · {item.source}</span>
+                </div>
               </div>
-            </div>
-          </article>
-        )}
+            </article>
+          );
+        })}
       </div>
 
       <div className="hand-actions">

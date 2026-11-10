@@ -280,6 +280,7 @@
 
 .filter-label {
   color: var(--muted);
+  white-space: nowrap;
 }
 
 .filter-select select {
