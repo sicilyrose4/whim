@@ -1,5 +1,5 @@
-import { useEffect } from 'react';
-import { ArrowRight } from 'lucide-react';
+import { useEffect, type ReactNode } from 'react';
+import { ArrowRight, X } from 'lucide-react';
 import { useApp } from '../lib/state';
 import { availableStep, ensureHand, handSignature, isPathDone, isWhimReady } from '../lib/actions';
 import { Hand } from '../components/Hand';
@@ -26,6 +26,51 @@ export function Today({ onGoShelf, onGoPaths, onGoWhims }: Props) {
 
   const readyPaths = state.paths.filter((p) => !isPathDone(p) && availableStep(p, day) !== null);
   const whimsBack = state.whims.filter((w) => isWhimReady(w.createdDay, day) && day - w.createdDay <= 3 && !w.pathStarted);
+  const dismissed = state.dismissedNotices ?? [];
+
+  // Ready path steps and returned whims, shown as toasts in the top right until opened or closed.
+  const notices: { key: string; tag: string; text: ReactNode; label: string; go: () => void }[] = [
+    ...readyPaths.map((p) => {
+      const k = availableStep(p, day)!;
+      return {
+        key: `path:${p.id}:${k}`,
+        tag: 'Path',
+        text: <>Day {k + 1} of <em>{p.topic}</em> is ready</>,
+        label: `Day ${k + 1} of ${p.topic} is ready`,
+        go: onGoPaths,
+      };
+    }),
+    ...(whimsBack.length
+      ? [{
+          key: `whims:${whimsBack.map((w) => w.id).join(',')}`,
+          tag: 'Whim',
+          text: whimsBack.length === 1 ? <>“{whimsBack[0].text}” came back</> : <>{whimsBack.length} whims came back</>,
+          label: whimsBack.length === 1 ? `“${whimsBack[0].text}” came back` : `${whimsBack.length} whims came back`,
+          go: onGoWhims,
+        }]
+      : []),
+  ].filter((n) => !dismissed.includes(n.key));
+
+  const dismiss = (key: string) =>
+    dispatch({ type: 'update', fn: (s) => ({ ...s, dismissedNotices: [...(s.dismissedNotices ?? []), key].slice(-50) }) });
+
+  const toastList =
+    notices.length > 0 ? (
+<ul className="toasts" aria-label="Notifications">
+          {notices.map((n) => (
+            <li key={n.key} className="toast">
+              <button className="toast-main" onClick={n.go}>
+                <span className="toast-tag">{n.tag}</span>
+                <span className="toast-text">{n.text}</span>
+                <ArrowRight size={16} aria-hidden="true" className="toast-arrow" />
+              </button>
+              <button className="toast-close" onClick={() => dismiss(n.key)} aria-label={`Dismiss: ${n.label}`}>
+                <X size={16} aria-hidden="true" />
+              </button>
+            </li>
+          ))}
+        </ul>
+    ) : undefined;
 
   return (
     <div className="stack-page">
@@ -34,36 +79,11 @@ export function Today({ onGoShelf, onGoPaths, onGoWhims }: Props) {
         <TodayControls />
       </header>
 
+      {toastList && <div className="toast-anchor">{toastList}</div>}
+
       <div className="stack-screen">
       <Hand onGoShelf={onGoShelf} />
 
-      {(readyPaths.length > 0 || whimsBack.length > 0) && (
-        <ul className="also-line" aria-label="Also today">
-          {readyPaths.map((p) => {
-            const k = availableStep(p, day)!;
-            return (
-              <li key={p.id}>
-                <button className="also-link" onClick={onGoPaths}>
-                  <span className="also-tag">Path</span>
-                  <span className="also-text">Day {k + 1} of <em>{p.topic}</em> is ready</span>
-                  <ArrowRight size={16} aria-hidden="true" />
-                </button>
-              </li>
-            );
-          })}
-          {whimsBack.length > 0 && (
-            <li>
-              <button className="also-link" onClick={onGoWhims}>
-                <span className="also-tag">Whim</span>
-                <span className="also-text">
-                  {whimsBack.length === 1 ? <>“{whimsBack[0].text}” came back</> : <>{whimsBack.length} whims came back</>}
-                </span>
-                <ArrowRight size={16} aria-hidden="true" />
-              </button>
-            </li>
-          )}
-        </ul>
-      )}
       </div>
     </div>
   );

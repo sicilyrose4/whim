@@ -32,6 +32,7 @@ export function initialState(): AppState {
     handActed: {},
     handSig: {},
     pendingFinish: null,
+    dismissedNotices: [],
   };
 }
 

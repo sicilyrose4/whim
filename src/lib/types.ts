@@ -81,4 +81,6 @@ export interface AppState {
   handSig: Record<number, string>;
   /** item opened in a new tab; on return Whim asks "Did you finish …?" */
   pendingFinish: string | null;
+  /** notices closed with × (e.g. "path:<id>:<step>", "whims:<day>") */
+  dismissedNotices: string[];
 }
