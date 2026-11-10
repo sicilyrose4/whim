@@ -1,5 +1,5 @@
 // Pure state transitions used by screens via dispatch({ type: 'update', fn }).
-import type { AppState, Format, TimeBudget } from './types';
+import type { AppState, Format, Path, TimeBudget } from './types';
 import { generator } from './generator/LocalTagGenerator';
 import { ALL_FORMATS } from '../data/interests';
 
@@ -37,12 +37,17 @@ export const openItem = (day: number, id: string) => (s: AppState): AppState => 
   pendingFinish: id,
 });
 
-export const finishItem = (day: number, id: string, note?: string) => (s: AppState): AppState => ({
-  ...s,
-  pendingFinish: null,
-  saved: s.saved.filter((x) => x.itemId !== id),
-  finished: [{ itemId: id, day, note: note?.trim() || undefined }, ...s.finished.filter((f) => f.itemId !== id)],
-});
+export const finishItem = (day: number, id: string, note?: string) => (s: AppState): AppState =>
+  completePathSteps(
+    {
+      ...s,
+      pendingFinish: null,
+      saved: s.saved.filter((x) => x.itemId !== id),
+      finished: [{ itemId: id, day, note: note?.trim() || undefined }, ...s.finished.filter((f) => f.itemId !== id)],
+    },
+    id,
+    day,
+  );
 
 /** "Not yet" — keep it for later on the Shelf. */
 export const notFinishedYet = (day: number, id: string) => (s: AppState): AppState => {
@@ -82,4 +87,52 @@ export function daysAgoLabel(verb: string, then: number, now: number): string {
   if (d < 7) return `${verb} ${d} days ago`;
   const w = Math.floor(d / 7);
   return `${verb} ${w} week${w > 1 ? 's' : ''} ago`;
+}
+
+/* ───────── Paths ───────── */
+
+export const MAX_ACTIVE_PATHS = 3;
+
+export const isPathDone = (p: Path) => p.finishedOn.every((d) => d !== null);
+
+/** Index of the step you can do now, or null. A step unlocks the day after the previous one is finished. */
+export function availableStep(p: Path, today: number): number | null {
+  const next = p.finishedOn.findIndex((d) => d === null);
+  if (next === -1) return null;
+  if (next === 0) return 0;
+  const prev = p.finishedOn[next - 1]!;
+  return prev < today ? next : null;
+}
+
+export const startPath = (topic: string, itemIds: string[], day: number) => (s: AppState): AppState => ({
+  ...s,
+  paths: [
+    {
+      id: `path-${Date.now().toString(36)}`,
+      topic: topic.trim(),
+      createdDay: day,
+      itemIds,
+      finishedOn: itemIds.map(() => null),
+    },
+    ...s.paths,
+  ],
+});
+
+export const abandonPath = (id: string) => (s: AppState): AppState => ({
+  ...s,
+  paths: s.paths.filter((p) => p.id !== id),
+});
+
+/** Finishing an item anywhere also completes it as a path step, if that step is open today. */
+export function completePathSteps(s: AppState, itemId: string, day: number): AppState {
+  let changed = false;
+  const paths = s.paths.map((p) => {
+    const k = p.itemIds.indexOf(itemId);
+    if (k === -1 || p.finishedOn[k] !== null || availableStep(p, day) !== k) return p;
+    changed = true;
+    const finishedOn = [...p.finishedOn];
+    finishedOn[k] = day;
+    return { ...p, finishedOn };
+  });
+  return changed ? { ...s, paths } : s;
 }

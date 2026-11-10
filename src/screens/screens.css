@@ -236,3 +236,42 @@
     padding: 3px;
   }
 }
+
+/* "On your paths" under the hand */
+.also-today {
+  max-width: 640px;
+  margin-top: var(--space-7);
+}
+
+.also-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.also-head .section-h {
+  margin: 0;
+}
+
+.also-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.path-nudge {
+  max-width: 640px;
+  margin-top: var(--space-6);
+  color: var(--muted);
+  font-style: italic;
+}
+
+.inline-link {
+  min-height: 0;
+  padding: 0;
+  font-style: normal;
+  color: var(--accent);
+  text-decoration-color: currentColor;
+}

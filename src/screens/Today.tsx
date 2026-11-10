@@ -1,6 +1,8 @@
-import { useEffect } from 'react';
 import { useApp } from '../lib/state';
-import { ensureHand, handSignature } from '../lib/actions';
+import { useEffect, useState } from 'react';
+import { availableStep, ensureHand, handSignature, isPathDone } from '../lib/actions';
+import { PathCard } from '../components/PathCard';
+import { ItemSheet } from '../components/ItemSheet';
 import { Hand } from '../components/Hand';
 import { TodayControls } from '../components/TodayControls';
 import './screens.css';
@@ -13,9 +15,12 @@ function greeting() {
   return 'Good evening';
 }
 
-export function Today({ onGoShelf }: { onGoShelf: () => void }) {
+export function Today({ onGoShelf, onGoPaths }: { onGoShelf: () => void; onGoPaths: () => void }) {
   const { state, day, dispatch } = useApp();
   const sig = handSignature(state);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const activePaths = state.paths.filter((p) => !isPathDone(p));
+  const readyCount = activePaths.filter((p) => availableStep(p, day) !== null).length;
 
   // Deal today's hand, or re-deal unplayed cards when time/format changes.
   useEffect(() => {
@@ -43,7 +48,28 @@ export function Today({ onGoShelf }: { onGoShelf: () => void }) {
 
       <div className="today-main">
         <Hand onGoShelf={onGoShelf} />
+
+        {activePaths.length > 0 && (
+          <section className="also-today" aria-labelledby="also-h">
+            <div className="also-head">
+              <h2 id="also-h" className="section-h">On your paths</h2>
+              <p className="meta">{readyCount ? `${readyCount} ready today` : 'Resting until tomorrow'}</p>
+            </div>
+            <div className="also-list">
+              {activePaths.map((p) => (
+                <PathCard key={p.id} path={p} variant="compact" onOpenItem={setOpenId} />
+              ))}
+            </div>
+          </section>
+        )}
+        {activePaths.length === 0 && (
+          <p className="path-nudge">
+            Curious about something specific?{' '}
+            <button className="btn-text inline-link" onClick={onGoPaths}>Start a five-day path</button>
+          </p>
+        )}
       </div>
+      <ItemSheet itemId={openId} onClose={() => setOpenId(null)} />
     </div>
   );
 }

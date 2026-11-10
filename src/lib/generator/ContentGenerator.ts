@@ -19,10 +19,21 @@ export interface HandContext {
  * seed library by tags; a Claude-backed implementation can slot in later for
  * open-ended topics (see ClaudeGenerator.ts) without touching the UI.
  */
+export interface PathPlan {
+  topic: string;
+  itemIds: string[]; // 5, ordered gentle → deep
+  /** how many steps matched the topic directly (the rest are nearby picks from your interests) */
+  directMatches: number;
+}
+
 export interface ContentGenerator {
   dealHand(ctx: HandContext): string[];
   reasonFor(item: ContentItem, state: AppState): string;
+  /** Async so a network-backed (Claude) generator can implement it later. */
+  buildPath(topic: string, state: AppState): Promise<PathPlan>;
 }
+
+export const PATH_LENGTH = 5;
 
 export function fitsTime(item: ContentItem, budget: TimeBudget | null): boolean {
   if (!budget) return true;

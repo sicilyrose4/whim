@@ -1,7 +1,7 @@
 import { INTERESTS, interestLabel } from '../../data/interests';
 import { LIBRARY } from '../library';
 import type { AppState, ContentItem } from '../types';
-import { fitsTime, type ContentGenerator, type HandContext } from './ContentGenerator';
+import { fitsTime, PATH_LENGTH, type ContentGenerator, type HandContext, type PathPlan } from './ContentGenerator';
 
 /* Small seeded RNG so a day's hand is stable across reloads. */
 function mulberry32(seed: number) {
@@ -23,21 +23,31 @@ function hashString(s: string) {
 
 const norm = (s: string) => s.toLowerCase().trim();
 
+const STOPWORDS = new Set(
+  'the and for are but not you all any can had her was one our out has his how its may new now see two who why what when where which with from that this they them then than there their about into more most some such very just also does did do get got make makes made like want know think would could should really things thing stuff work works'.split(' '),
+);
+
 /** Does free text (a custom interest, whim, or path topic) touch this item? */
 export function textMatchScore(text: string, item: ContentItem): number {
-  const words = norm(text).split(/[^a-z0-9']+/).filter((w) => w.length > 2);
+  const words = norm(text)
+    .split(/[^a-z0-9']+/)
+    .filter((w) => w.length > 2 && !STOPWORDS.has(w));
   if (!words.length) return 0;
-  const hay = [item.title, item.blurb, ...item.keywords, ...item.topics.map(interestLabel)]
+  const hay = ` ${[item.title, item.blurb, ...item.keywords, ...item.topics.map(interestLabel)]
     .join(' ')
-    .toLowerCase();
+    .toLowerCase()
+    .replace(/[^a-z0-9']+/g, ' ')} `;
+  const variants = (w: string) => [...new Set([w, w.replace(/s$/, ''), w.replace(/es$/, ''), w.replace(/ing$/, '')])];
+  const has = (h: string, w: string) => variants(w).some((v) => v.length > 2 && new RegExp(` ${v}(s|es|ing|y)? `).test(h));
+
   let score = 0;
-  for (const w of words) if (hay.includes(w)) score += 1;
-  // aliases: "astronomy" → space, "buildings" → design, etc.
+  // Direct keyword hits count most…
+  for (const w of words) if (has(hay, w)) score += 3;
+  // …broad interest aliases ("astronomy" → space) count a little.
   for (const interest of INTERESTS) {
     if (!item.topics.includes(interest.id)) continue;
-    if (interest.aliases.some((a) => norm(text).includes(a)) || norm(text).includes(norm(interest.label))) {
-      score += 2;
-    }
+    const terms = [...interest.aliases, norm(interest.label)];
+    if (words.some((w) => terms.some((a) => variants(w).includes(a)))) score += 1;
   }
   return score;
 }
@@ -50,6 +60,10 @@ function interestScore(item: ContentItem, state: AppState): number {
 }
 
 export class LocalTagGenerator implements ContentGenerator {
+  buildPath(topic: string, state: AppState): Promise<PathPlan> {
+    return buildPathLocal(topic, state);
+  }
+
   reasonFor(item: ContentItem, state: AppState): string {
     const custom = state.customInterests.find((c) => textMatchScore(c, item) > 0);
     if (custom) return `Because you mentioned ${custom}`;
@@ -130,6 +144,60 @@ export class LocalTagGenerator implements ContentGenerator {
     }
     return [...keep, ...ids];
   }
+}
+
+/** Order a path gently: short way in first, the deepest piece (often a book) last. */
+function orderGentle(items: ContentItem[]): ContentItem[] {
+  return [...items].sort((a, b) => {
+    const wa = a.format === 'book' ? 10_000 : a.minutes;
+    const wb = b.format === 'book' ? 10_000 : b.minutes;
+    return wa - wb;
+  });
+}
+
+async function buildPathLocal(topic: string, state: AppState): Promise<PathPlan> {
+  const excluded = new Set<string>([
+    ...state.notInterested,
+    ...state.finished.map((f) => f.itemId),
+    ...state.paths.filter((p) => p.finishedOn.some((d) => d === null)).flatMap((p) => p.itemIds),
+  ]);
+  const pool = LIBRARY.filter((i) => !excluded.has(i.id));
+
+  const direct = pool
+    .map((i) => ({ i, s: textMatchScore(topic, i) }))
+    .filter((x) => x.s > 0)
+    .sort((a, b) => b.s - a.s);
+
+  const picked: ContentItem[] = [];
+  const perFormat: Record<string, number> = {};
+  const take = (i: ContentItem, cap: number) => {
+    if (picked.includes(i) || picked.length >= PATH_LENGTH) return;
+    if ((perFormat[i.format] ?? 0) >= cap) return;
+    picked.push(i);
+    perFormat[i.format] = (perFormat[i.format] ?? 0) + 1;
+  };
+  // Mix formats: at most 2 of any one kind from direct matches…
+  direct.forEach(({ i }) => take(i, 2));
+  const directIds = () => picked.filter((i) => direct.some((d) => d.i === i && d.s >= 3)).length;
+
+  // …then nearby picks from the same topics (still mixed), and only then relax the format cap.
+  const topicIds = new Set(picked.flatMap((i) => i.topics));
+  const nearby = pool
+    .filter((i) => !direct.some((d) => d.i === i))
+    .map((i) => ({
+      i,
+      s: i.topics.filter((t) => topicIds.has(t)).length * 2 + i.topics.filter((t) => state.interests.includes(t)).length,
+    }))
+    .filter((x) => x.s > 0)
+    .sort((a, b) => b.s - a.s);
+  // strong keyword hits beat variety; weak alias-only hits don't
+  direct.filter((d) => d.s >= 3).forEach(({ i }) => take(i, 3));
+  nearby.forEach(({ i }) => take(i, 2));
+  direct.forEach(({ i }) => take(i, PATH_LENGTH));
+  nearby.forEach(({ i }) => take(i, PATH_LENGTH));
+  const directMatches = directIds();
+
+  return { topic, itemIds: orderGentle(picked).map((i) => i.id), directMatches };
 }
 
 export const generator: ContentGenerator = new LocalTagGenerator();
