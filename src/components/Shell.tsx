@@ -1,79 +1,131 @@
 import type { ReactNode } from 'react';
-import { BookMarked, Feather, Plus, Route as RouteIcon, Settings, Sun } from 'lucide-react';
+import { BookMarked, Feather, Layers, Plus, Route as RouteIcon, Settings } from 'lucide-react';
 import { Wordmark } from './Wordmark';
 import './shell.css';
 
 export type Route = 'today' | 'shelf' | 'paths' | 'whims' | 'settings';
 
-const NAV: { id: Exclude<Route, 'settings'>; label: string; Icon: typeof Sun }[] = [
-  { id: 'today', label: 'Today', Icon: Sun },
-  { id: 'shelf', label: 'Shelf', Icon: BookMarked },
-  { id: 'paths', label: 'Paths', Icon: RouteIcon },
-  { id: 'whims', label: 'Whims', Icon: Feather },
+type NavId = Exclude<Route, 'settings'>;
+
+// Sidebar order follows the wireframe: My stack, Paths, Shelf, Whims.
+const NAV: { id: NavId; label: string; short: string; Icon: typeof Layers }[] = [
+  { id: 'today', label: 'My stack', short: 'Stack', Icon: Layers },
+  { id: 'paths', label: 'Paths', short: 'Paths', Icon: RouteIcon },
+  { id: 'shelf', label: 'Shelf', short: 'Shelf', Icon: BookMarked },
+  { id: 'whims', label: 'Whims', short: 'Whims', Icon: Feather },
 ];
 
 interface Props {
   route: Route;
   onNavigate: (r: Route) => void;
   onCapture: () => void;
+  /** small counts shown beside nav items (e.g. path steps ready, whims back) */
+  badges?: Partial<Record<NavId, number>>;
   children: ReactNode;
 }
 
-export function Shell({ route, onNavigate, onCapture, children }: Props) {
-  const navButton = (n: (typeof NAV)[number], variant: 'top' | 'tab') => (
-    <button
-      key={n.id}
-      className={`nav-${variant}`}
-      aria-current={route === n.id ? 'page' : undefined}
-      onClick={() => onNavigate(n.id)}
-    >
-      {variant === 'tab' && <n.Icon size={22} strokeWidth={1.6} aria-hidden="true" />}
-      <span>{n.label}</span>
-    </button>
-  );
+export function Shell({ route, onNavigate, onCapture, badges = {}, children }: Props) {
+  const badge = (id: NavId, label: string) =>
+    badges[id] ? (
+      <span className="nav-badge" aria-label={`${badges[id]} new in ${label}`}>
+        {badges[id]}
+      </span>
+    ) : null;
 
   return (
     <div className="shell">
       <div className="haze" aria-hidden="true" />
       <a href="#main" className="skip-link">Skip to content</a>
 
-      <header className="topbar">
-        <button className="topbar-home" onClick={() => onNavigate('today')} aria-label="Whim, go to Today">
+      {/* Desktop sidebar */}
+      <aside className="sidebar">
+        <button className="side-logo" onClick={() => onNavigate('today')} aria-label="Whim, go to My stack">
           <Wordmark size="m" />
         </button>
 
-        <nav className="topnav" aria-label="Main">
-          {NAV.map((n) => navButton(n, 'top'))}
+        <nav className="side-nav" aria-label="Main">
+          {NAV.map((n) => (
+            <button
+              key={n.id}
+              className="side-item"
+              aria-current={route === n.id ? 'page' : undefined}
+              onClick={() => onNavigate(n.id)}
+            >
+              <span className="side-dot" aria-hidden="true" />
+              <span className="side-label">{n.label}</span>
+              {badge(n.id, n.label)}
+            </button>
+          ))}
         </nav>
 
-        <div className="topbar-actions">
-          <button className="btn capture-top" onClick={onCapture}>
-            <Plus size={18} aria-hidden="true" /> New whim
-          </button>
+        <div className="side-foot">
           <button
-            className="icon-btn"
-            aria-label="Settings"
+            className="side-item side-settings"
             aria-current={route === 'settings' ? 'page' : undefined}
             onClick={() => onNavigate('settings')}
           >
-            <Settings size={20} strokeWidth={1.6} aria-hidden="true" />
+            <Settings size={18} strokeWidth={1.7} aria-hidden="true" />
+            <span className="side-label">Settings</span>
+          </button>
+          <button className="side-capture" onClick={onCapture}>
+            <Plus size={20} aria-hidden="true" /> Whim
           </button>
         </div>
+      </aside>
+
+      {/* Phone top bar */}
+      <header className="topbar">
+        <button className="topbar-home" onClick={() => onNavigate('today')} aria-label="Whim, go to My stack">
+          <Wordmark size="m" />
+        </button>
+        <button
+          className="icon-btn"
+          aria-label="Settings"
+          aria-current={route === 'settings' ? 'page' : undefined}
+          onClick={() => onNavigate('settings')}
+        >
+          <Settings size={20} strokeWidth={1.6} aria-hidden="true" />
+        </button>
       </header>
 
       <main id="main" className="page" tabIndex={-1}>
         {children}
       </main>
 
+      {/* Phone tab bar */}
       <nav className="tabbar" aria-label="Main">
-        {navButton(NAV[0], 'tab')}
-        {navButton(NAV[1], 'tab')}
-        <button className="capture-tab" onClick={onCapture} aria-label="Capture a new whim">
+        {[NAV[0], NAV[2]].map((n) => (
+          <TabButton key={n.id} n={n} route={route} onNavigate={onNavigate} badge={badge(n.id, n.label)} />
+        ))}
+        <button className="capture-tab" onClick={onCapture} aria-label="Catch a new whim">
           <Plus size={26} strokeWidth={2} aria-hidden="true" />
         </button>
-        {navButton(NAV[2], 'tab')}
-        {navButton(NAV[3], 'tab')}
+        {[NAV[1], NAV[3]].map((n) => (
+          <TabButton key={n.id} n={n} route={route} onNavigate={onNavigate} badge={badge(n.id, n.label)} />
+        ))}
       </nav>
     </div>
+  );
+}
+
+function TabButton({
+  n,
+  route,
+  onNavigate,
+  badge,
+}: {
+  n: (typeof NAV)[number];
+  route: Route;
+  onNavigate: (r: Route) => void;
+  badge: ReactNode;
+}) {
+  return (
+    <button className="nav-tab" aria-current={route === n.id ? 'page' : undefined} onClick={() => onNavigate(n.id)}>
+      <span className="nav-tab-icon">
+        <n.Icon size={22} strokeWidth={1.6} aria-hidden="true" />
+        {badge}
+      </span>
+      <span>{n.short}</span>
+    </button>
   );
 }

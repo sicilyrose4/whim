@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useApp } from './lib/state';
+import { availableStep, isPathDone, isWhimReady } from './lib/actions';
 import { Onboarding } from './onboarding/Onboarding';
 import { Shell, type Route } from './components/Shell';
 import { Today } from './screens/Today';
@@ -19,7 +20,7 @@ function readHash(): Route {
 }
 
 export default function App() {
-  const { state } = useApp();
+  const { state, day } = useApp();
   const [route, setRoute] = useState<Route>(readHash);
   const [captureOpen, setCaptureOpen] = useState(false);
   const [pathSeed, setPathSeed] = useState<{ topic: string; whimId: string } | null>(null);
@@ -32,7 +33,7 @@ export default function App() {
 
   // Each screen gets its own tab title (also announced by screen readers on navigation).
   useEffect(() => {
-    const names: Record<Route, string> = { today: 'Today', shelf: 'Shelf', paths: 'Paths', whims: 'Whims', settings: 'Settings' };
+    const names: Record<Route, string> = { today: 'My stack', shelf: 'Shelf', paths: 'Paths', whims: 'Whims', settings: 'Settings' };
     document.title = state.onboarded ? `${names[route]} · Whim` : 'Whim · Follow a passing curiosity';
   }, [route, state.onboarded]);
 
@@ -48,12 +49,18 @@ export default function App() {
     navigate('paths');
   };
 
+  // quiet counts beside nav items
+  const badges = {
+    paths: state.paths.filter((p) => !isPathDone(p) && availableStep(p, day) !== null).length,
+    whims: state.whims.filter((w) => isWhimReady(w.createdDay, day) && day - w.createdDay <= 3 && !w.pathStarted).length,
+  };
+
   if (!state.onboarded) return <Onboarding />;
 
   return (
-    <Shell route={route} onNavigate={navigate} onCapture={() => setCaptureOpen(true)}>
+    <Shell route={route} onNavigate={navigate} onCapture={() => setCaptureOpen(true)} badges={badges}>
       {route === 'today' && (
-        <Today onGoShelf={() => navigate('shelf')} onGoPaths={() => navigate('paths')} onGoWhims={() => navigate('whims')} onMakePath={makePath} />
+        <Today onGoShelf={() => navigate('shelf')} onGoPaths={() => navigate('paths')} onGoWhims={() => navigate('whims')} />
       )}
       {route === 'shelf' && <Shelf onGoToday={() => navigate('today')} />}
       {route === 'paths' && <Paths seed={pathSeed} onSeedUsed={() => setPathSeed(null)} />}

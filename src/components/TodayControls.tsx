@@ -1,63 +1,62 @@
+import { ChevronDown } from 'lucide-react';
 import { useApp } from '../lib/state';
-import { setTimeBudget, toggleFormat } from '../lib/actions';
+import { setTimeBudget } from '../lib/actions';
 import { ALL_FORMATS, FORMATS } from '../data/interests';
-import type { TimeBudget } from '../lib/types';
+import type { Format, TimeBudget } from '../lib/types';
 
-const TIMES: { id: TimeBudget | null; label: string }[] = [
-  { id: null, label: 'Any time' },
-  { id: '10', label: '10 min' },
-  { id: '30', label: '30 min' },
+const TIMES: { id: TimeBudget | 'any'; label: string }[] = [
+  { id: 'any', label: 'Any amount of time' },
+  { id: '10', label: '10 minutes' },
+  { id: '30', label: '30 minutes' },
   { id: '60', label: 'An hour' },
   { id: 'evening', label: 'An evening' },
 ];
 
+/** The quiet filter bar above the card: two native dropdowns. */
 export function TodayControls() {
   const { state, dispatch } = useApp();
   const all = state.formats.length === ALL_FORMATS.length;
+  const single = state.formats.length === 1 ? state.formats[0] : null;
+  const formatValue = all ? 'all' : single ?? 'mix';
+
+  const setFormats = (v: string) => {
+    if (v === 'mix') return;
+    const formats: Format[] = v === 'all' ? [...ALL_FORMATS] : [v as Format];
+    dispatch({ type: 'update', fn: (s) => ({ ...s, formats }) });
+  };
 
   return (
-    <div className="controls">
-      <fieldset className="control-group">
-        <legend className="control-legend">I have…</legend>
-        <div className="seg">
+    <div className="stack-filters" role="group" aria-label="Filter today’s stack">
+      <label className="filter-select">
+        <span className="filter-label">I have</span>
+        <select
+          value={state.timeBudget ?? 'any'}
+          onChange={(e) =>
+            dispatch({ type: 'update', fn: setTimeBudget(e.target.value === 'any' ? null : (e.target.value as TimeBudget)) })
+          }
+        >
           {TIMES.map((t) => (
-            <button
-              key={t.label}
-              type="button"
-              className="seg-btn"
-              aria-pressed={state.timeBudget === t.id}
-              onClick={() => dispatch({ type: 'update', fn: setTimeBudget(t.id) })}
-            >
+            <option key={t.id} value={t.id}>
               {t.label}
-            </button>
+            </option>
           ))}
-        </div>
-      </fieldset>
+        </select>
+        <ChevronDown size={16} aria-hidden="true" />
+      </label>
 
-      <fieldset className="control-group">
-        <legend className="control-legend">Show me</legend>
-        <div className="pill-row pill-row-compact">
-          <button
-            type="button"
-            className="pill pill-s"
-            aria-pressed={all}
-            onClick={() => dispatch({ type: 'update', fn: toggleFormat('all') })}
-          >
-            Everything
-          </button>
+      <label className="filter-select">
+        <span className="filter-label">Show</span>
+        <select value={formatValue} onChange={(e) => setFormats(e.target.value)}>
+          <option value="all">Everything</option>
+          {!all && !single && <option value="mix">Your picks ({state.formats.length})</option>}
           {FORMATS.map((f) => (
-            <button
-              key={f.id}
-              type="button"
-              className="pill pill-s"
-              aria-pressed={!all && state.formats.includes(f.id)}
-              onClick={() => dispatch({ type: 'update', fn: toggleFormat(f.id) })}
-            >
+            <option key={f.id} value={f.id}>
               {f.label}
-            </button>
+            </option>
           ))}
-        </div>
-      </fieldset>
+        </select>
+        <ChevronDown size={16} aria-hidden="true" />
+      </label>
     </div>
   );
 }

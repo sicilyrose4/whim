@@ -59,6 +59,15 @@ function interestScore(item: ContentItem, state: AppState): number {
   return s;
 }
 
+/** "Based on your interest: cities" — split so the UI can bold the interest. */
+export function reasonParts(item: ContentItem, state: AppState): { lead: string; value?: string } {
+  const custom = state.customInterests.find((c) => textMatchScore(c, item) > 0);
+  if (custom) return { lead: 'Because you mentioned:', value: custom };
+  const topic = item.topics.find((t) => state.interests.includes(t));
+  if (topic) return { lead: 'Based on your interest:', value: interestLabel(topic).toLowerCase() };
+  return { lead: 'Something a little outside your usual' };
+}
+
 export class LocalTagGenerator implements ContentGenerator {
   buildPath(topic: string, state: AppState): Promise<PathPlan> {
     return buildPathLocal(topic, state);
@@ -75,11 +84,8 @@ export class LocalTagGenerator implements ContentGenerator {
   }
 
   reasonFor(item: ContentItem, state: AppState): string {
-    const custom = state.customInterests.find((c) => textMatchScore(c, item) > 0);
-    if (custom) return `Because you mentioned ${custom}`;
-    const topic = item.topics.find((t) => state.interests.includes(t));
-    if (topic) return `Because you’re curious about ${interestLabel(topic).toLowerCase()}`;
-    return 'A little outside your usual. Wander in?';
+    const r = reasonParts(item, state);
+    return r.value ? `${r.lead} ${r.value}` : r.lead;
   }
 
   dealHand({ state, day, keep, size }: HandContext): string[] {

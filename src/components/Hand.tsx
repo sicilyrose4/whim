@@ -1,16 +1,22 @@
-import { useEffect, useRef, useState, type PointerEvent, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Bookmark, X } from 'lucide-react';
 import { useApp } from '../lib/state';
 import { getItem, hasRealUrl } from '../lib/library';
-import { generator } from '../lib/generator/LocalTagGenerator';
+import { reasonParts } from '../lib/generator/LocalTagGenerator';
 import { notInterested, openItem, saveForLater, HAND_SIZE } from '../lib/actions';
-import { metaLine } from '../lib/format';
+import { formatInfo, lengthLabel, SINGULAR } from '../lib/format';
 import type { ContentItem } from '../lib/types';
 import './hand.css';
 
 type Exit = 'save' | 'pass' | 'open';
 
-export function Hand({ onGoShelf }: { onGoShelf: () => void }) {
+interface Props {
+  onGoShelf: () => void;
+  /** filters shown on the right of the reason line */
+  toolbar?: ReactNode;
+}
+
+export function Hand({ onGoShelf, toolbar }: Props) {
   const { state, day, dispatch } = useApp();
   const hand = state.hands[day] ?? [];
   const acted = state.handActed[day] ?? [];
@@ -22,7 +28,6 @@ export function Hand({ onGoShelf }: { onGoShelf: () => void }) {
   const dragStart = useRef<number | null>(null);
   const [announce, setAnnounce] = useState('');
 
-  // keep index in range as cards leave
   useEffect(() => {
     if (index > live.length - 1) setIndex(Math.max(0, live.length - 1));
   }, [live.length, index]);
@@ -38,9 +43,7 @@ export function Hand({ onGoShelf }: { onGoShelf: () => void }) {
   const act = (kind: Exit) => {
     if (!current || exiting) return;
     const id = current.id;
-    if (kind === 'open' && hasRealUrl(current)) {
-      window.open(current.url, '_blank', 'noopener,noreferrer');
-    }
+    if (kind === 'open' && hasRealUrl(current)) window.open(current.url, '_blank', 'noopener,noreferrer');
     const commit = () => {
       if (kind === 'save') dispatch({ type: 'update', fn: saveForLater(day, id) });
       if (kind === 'pass') dispatch({ type: 'update', fn: notInterested(day, id) });
@@ -61,15 +64,13 @@ export function Hand({ onGoShelf }: { onGoShelf: () => void }) {
     }
   };
 
-  // swipe to flip between cards
   const onPointerDown = (e: PointerEvent) => {
     if ((e.target as HTMLElement).closest('button, a')) return;
     dragStart.current = e.clientX;
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
   };
   const onPointerMove = (e: PointerEvent) => {
-    if (dragStart.current === null) return;
-    setDrag(e.clientX - dragStart.current);
+    if (dragStart.current !== null) setDrag(e.clientX - dragStart.current);
   };
   const onPointerUp = () => {
     if (dragStart.current === null) return;
@@ -78,50 +79,45 @@ export function Hand({ onGoShelf }: { onGoShelf: () => void }) {
     dragStart.current = null;
     setDrag(0);
   };
-
   const onKey = (e: KeyboardEvent) => {
     if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
     if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
   };
 
-  const doneCount = acted.length;
   const savedToday = acted.filter((id) => state.saved.some((s) => s.itemId === id)).length;
 
   if (!live.length) {
     return (
-      <section className="hand-end rise" aria-labelledby="hand-end-h">
-        <p className="meta">{hand.length} of {HAND_SIZE} · all played</p>
-        <h2 id="hand-end-h" className="hand-end-h">That’s today’s hand.</h2>
-        <p className="hand-end-sub">
-          {hand.length === 0
-            ? 'Nothing fits these filters right now. Try another length or format above.'
-            : savedToday
-              ? `${savedToday} saved for later. A fresh hand arrives tomorrow.`
-              : 'A fresh hand arrives tomorrow. Go enjoy the thing you picked.'}
-        </p>
-        {state.saved.length > 0 && (
-          <button className="btn btn-ghost" onClick={onGoShelf}>
-            Visit your Shelf
-          </button>
-        )}
+      <section className="hand hand-done" aria-labelledby="hand-end-h">
+        {toolbar && <div className="hand-head hand-head-end">{toolbar}</div>}
+        <div className="hand-end rise">
+          <p className="meta">{hand.length} of {HAND_SIZE} · all played</p>
+          <h2 id="hand-end-h" className="hand-end-h">That’s today’s stack.</h2>
+          <p className="hand-end-sub">
+            {hand.length === 0
+              ? 'Nothing fits these filters right now. Try another length or format above.'
+              : savedToday
+                ? `${savedToday} saved for later. A fresh stack arrives tomorrow.`
+                : 'A fresh stack arrives tomorrow. Go enjoy the thing you picked.'}
+          </p>
+          {state.saved.length > 0 && (
+            <button className="btn btn-ghost" onClick={onGoShelf}>Visit your Shelf</button>
+          )}
+        </div>
       </section>
     );
   }
 
+  const reason = current ? reasonParts(current, state) : null;
+  const f = current ? formatInfo(current) : null;
+
   return (
-    <section className="hand" aria-roledescription="card stack" aria-label="Today’s hand">
-      <div className="hand-top">
-        <p className="meta" aria-hidden="true">
-          Card {index + 1} of {live.length}
-          {doneCount > 0 && <span className="hand-played"> · {doneCount} played</span>}
+    <section className="hand" aria-roledescription="card stack" aria-label="Today’s stack">
+      <div className="hand-head">
+        <p className="hand-reason" aria-live="polite">
+          {reason?.lead} {reason?.value && <strong>{reason.value}</strong>}
         </p>
-        <div className="hand-dots" aria-hidden="true">
-          {hand.map((id) => {
-            const isActed = acted.includes(id);
-            const isCurrent = current?.id === id;
-            return <span key={id} className={`dot${isActed ? ' dot-acted' : ''}${isCurrent ? ' dot-current' : ''}`} />;
-          })}
-        </div>
+        {toolbar}
       </div>
 
       <div
@@ -134,30 +130,28 @@ export function Hand({ onGoShelf }: { onGoShelf: () => void }) {
         onPointerCancel={onPointerUp}
         aria-label={`Card ${index + 1} of ${live.length}. Use left and right arrow keys to flip through.`}
       >
-        {/* two peeking cards behind */}
+        {live.length > 3 && <div className="card card-ghost card-ghost-3" aria-hidden="true" />}
         {live.length > 2 && <div className="card card-ghost card-ghost-2" aria-hidden="true" />}
         {live.length > 1 && <div className="card card-ghost card-ghost-1" aria-hidden="true" />}
 
-        {current && (
+        {current && f && (
           <article
             key={current.id}
             className={`card card-live${exiting?.id === current.id ? ` exit-${exiting.kind}` : ''}`}
             style={drag ? { transform: `translateX(${drag}px) rotate(${drag / 40}deg)`, transition: 'none' } : undefined}
             aria-labelledby={`card-title-${current.id}`}
           >
-            <p className="meta card-meta">{metaLine(current)}</p>
-            <h2 id={`card-title-${current.id}`} className="card-title">{current.title}</h2>
-            <p className="card-by">
-              {current.creator}
-              <span className="card-sep" aria-hidden="true"> · </span>
-              <span className="card-source">{current.source}{current.year ? `, ${current.year}` : ''}</span>
-            </p>
-            <p className="card-blurb">{current.blurb}</p>
-            <p className="card-reason">{generator.reasonFor(current, state)}</p>
-
-            <div className="card-actions">
+            <div className="card-top">
+              <div className="card-top-text">
+                <h2 id={`card-title-${current.id}`} className="card-title">{current.title}</h2>
+                <p className="card-by">
+                  {current.creator}
+                  <span className="card-sep" aria-hidden="true"> · </span>
+                  <span className="card-source">{current.year ?? current.source}</span>
+                </p>
+              </div>
               <button
-                className="btn btn-primary card-open"
+                className="card-open"
                 onClick={() => act('open')}
                 disabled={!hasRealUrl(current)}
                 title={hasRealUrl(current) ? undefined : 'Link still being checked'}
@@ -165,25 +159,46 @@ export function Hand({ onGoShelf }: { onGoShelf: () => void }) {
                 Open <ArrowUpRight size={18} aria-hidden="true" />
                 <span className="visually-hidden">(opens in a new tab)</span>
               </button>
-              <button className="btn btn-ghost" onClick={() => act('save')}>
-                <Bookmark size={17} aria-hidden="true" /> Save for later
-              </button>
-              <button className="btn btn-text card-pass" onClick={() => act('pass')}>
-                <X size={16} aria-hidden="true" /> Not interested
-              </button>
+            </div>
+
+            <div className="card-body">
+              <p className="card-blurb">{current.blurb}</p>
+              <div className={`card-panel panel-${f.verb.toLowerCase()}`}>
+                <span className="panel-verb">{f.verb}</span>
+                <span className="panel-len">{lengthLabel(current)}</span>
+                <span className="panel-kind">{SINGULAR[current.format]} · {current.source}</span>
+              </div>
             </div>
           </article>
         )}
       </div>
 
+      <div className="hand-actions">
+        <button className="pass-btn" onClick={() => act('pass')}>
+          <span className="pass-icon" aria-hidden="true"><X size={18} /></span>
+          Not interested
+        </button>
+        <button className="btn save-btn" onClick={() => act('save')}>
+          <Bookmark size={17} aria-hidden="true" /> Save for later
+        </button>
+      </div>
+
       {live.length > 1 && (
         <div className="hand-nav">
-          <button className="icon-btn" onClick={() => go(-1)} aria-label="Previous card">
-            <ArrowLeft size={20} aria-hidden="true" />
+          <button className="nav-arrow" onClick={() => go(-1)} aria-label="Previous card">
+            <ArrowLeft size={18} aria-hidden="true" />
           </button>
-          <p className="meta hand-hint">Swipe or use ← → to flip</p>
-          <button className="icon-btn" onClick={() => go(1)} aria-label="Next card">
-            <ArrowRight size={20} aria-hidden="true" />
+          <div className="hand-dots" aria-hidden="true">
+            {hand.map((id) => (
+              <span
+                key={id}
+                className={`dot${acted.includes(id) ? ' dot-acted' : ''}${current?.id === id ? ' dot-current' : ''}`}
+              />
+            ))}
+          </div>
+          <p className="meta hand-count">{index + 1} of {live.length}</p>
+          <button className="nav-arrow" onClick={() => go(1)} aria-label="Next card">
+            <ArrowRight size={18} aria-hidden="true" />
           </button>
         </div>
       )}
