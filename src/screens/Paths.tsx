@@ -1,10 +1,10 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { useApp } from '../lib/state';
 import { generator } from '../lib/generator/LocalTagGenerator';
 import type { PathPlan } from '../lib/generator/ContentGenerator';
 import { getItem } from '../lib/library';
-import { isPathDone, MAX_ACTIVE_PATHS, startPath } from '../lib/actions';
+import { isPathDone, markWhimPathed, MAX_ACTIVE_PATHS, startPath } from '../lib/actions';
 import { hiddenLabel, metaLine } from '../lib/format';
 import { interestLabel } from '../data/interests';
 import { PathCard } from '../components/PathCard';
@@ -14,9 +14,16 @@ import './paths.css';
 
 const EXAMPLES = ['the deep ocean', 'how typefaces work', 'why we sleep', 'stoicism', 'what makes a city walkable'];
 
-export function Paths({ initialTopic }: { initialTopic?: string }) {
+interface Props {
+  /** set when a whim is turned into a path */
+  seed?: { topic: string; whimId: string } | null;
+  onSeedUsed?: () => void;
+}
+
+export function Paths({ seed, onSeedUsed }: Props) {
   const { state, day, dispatch } = useApp();
-  const [topic, setTopic] = useState(initialTopic ?? '');
+  const [topic, setTopic] = useState('');
+  const [fromWhim, setFromWhim] = useState<string | null>(null);
   const [plan, setPlan] = useState<PathPlan | null>(null);
   const [building, setBuilding] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
@@ -40,9 +47,20 @@ export function Paths({ initialTopic }: { initialTopic?: string }) {
     setBuilding(false);
   };
 
+  // A whim arrived: build its path right away.
+  useEffect(() => {
+    if (!seed) return;
+    setFromWhim(seed.whimId);
+    build(undefined, seed.topic);
+    onSeedUsed?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [seed]);
+
   const begin = () => {
     if (!plan) return;
     dispatch({ type: 'update', fn: startPath(plan.topic, plan.itemIds, day) });
+    if (fromWhim) dispatch({ type: 'update', fn: markWhimPathed(fromWhim) });
+    setFromWhim(null);
     setPlan(null);
     setTopic('');
   };
@@ -132,7 +150,13 @@ export function Paths({ initialTopic }: { initialTopic?: string }) {
             <button className="btn btn-primary" onClick={begin} disabled={planItems.length === 0}>
               Start this path
             </button>
-            <button className="btn btn-text" onClick={() => setPlan(null)}>
+            <button
+              className="btn btn-text"
+              onClick={() => {
+                setPlan(null);
+                setFromWhim(null);
+              }}
+            >
               Try a different topic
             </button>
           </div>

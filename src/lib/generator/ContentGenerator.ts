@@ -31,6 +31,8 @@ export interface ContentGenerator {
   reasonFor(item: ContentItem, state: AppState): string;
   /** Async so a network-backed (Claude) generator can implement it later. */
   buildPath(topic: string, state: AppState): Promise<PathPlan>;
+  /** Up to 3 item ids that speak to a captured question. */
+  answerWhim(text: string, state: AppState): Promise<string[]>;
 }
 
 export const PATH_LENGTH = 5;

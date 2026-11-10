@@ -98,6 +98,7 @@
 }
 
 .capture-top {
+  white-space: nowrap;
   min-height: 42px;
   padding: 0 var(--space-4);
   border-color: var(--accent);

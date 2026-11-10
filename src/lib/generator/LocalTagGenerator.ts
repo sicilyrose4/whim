@@ -64,6 +64,16 @@ export class LocalTagGenerator implements ContentGenerator {
     return buildPathLocal(topic, state);
   }
 
+  async answerWhim(text: string, state: AppState): Promise<string[]> {
+    const skip = new Set([...state.notInterested, ...state.finished.map((f) => f.itemId)]);
+    return LIBRARY.filter((i) => !skip.has(i.id))
+      .map((i) => ({ i, s: textMatchScore(text, i) }))
+      .filter((x) => x.s >= 3) // at least one real keyword hit, not just a broad alias
+      .sort((a, b) => b.s - a.s || a.i.minutes - b.i.minutes)
+      .slice(0, 3)
+      .map((x) => x.i.id);
+  }
+
   reasonFor(item: ContentItem, state: AppState): string {
     const custom = state.customInterests.find((c) => textMatchScore(c, item) > 0);
     if (custom) return `Because you mentioned ${custom}`;

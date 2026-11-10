@@ -136,3 +136,26 @@ export function completePathSteps(s: AppState, itemId: string, day: number): App
   });
   return changed ? { ...s, paths } : s;
 }
+
+/* ───────── Whims ───────── */
+
+export const addWhim = (text: string, matchedItemIds: string[], day: number) => (s: AppState): AppState => ({
+  ...s,
+  whims: [
+    { id: `whim-${Date.now().toString(36)}`, text: text.trim(), createdDay: day, matchedItemIds },
+    ...s.whims,
+  ],
+});
+
+export const removeWhim = (id: string) => (s: AppState): AppState => ({
+  ...s,
+  whims: s.whims.filter((w) => w.id !== id),
+});
+
+export const markWhimPathed = (id: string) => (s: AppState): AppState => ({
+  ...s,
+  whims: s.whims.map((w) => (w.id === id ? { ...w, pathStarted: true } : w)),
+});
+
+/** A whim "drifts" overnight: it comes back the day after you catch it. */
+export const isWhimReady = (createdDay: number, today: number) => today > createdDay;

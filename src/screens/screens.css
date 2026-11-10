@@ -275,3 +275,64 @@
   color: var(--accent);
   text-decoration-color: currentColor;
 }
+
+/* Whims screen */
+.capture-inline {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  max-width: 760px;
+  min-height: 72px;
+  padding: 0 var(--space-5);
+  margin-bottom: var(--space-7);
+  border-radius: var(--radius-l);
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 24px;
+  text-align: left;
+  transition: border-color 200ms, box-shadow 300ms var(--ease-drift);
+}
+
+.capture-inline svg {
+  color: var(--accent);
+  flex: none;
+}
+
+.capture-inline:hover {
+  border-color: var(--accent);
+  box-shadow: var(--shadow-float);
+}
+
+.whims-empty {
+  max-width: 520px;
+  font-size: 19px;
+}
+
+.whims-section {
+  margin-bottom: var(--space-7);
+}
+
+.whims-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
+
+/* whims answered, on Today */
+.today-whims {
+  max-width: 640px;
+  margin-top: var(--space-7);
+}
+
+@media (max-width: 760px) {
+  .capture-inline {
+    font-size: 20px;
+    min-height: 60px;
+    margin-bottom: var(--space-6);
+  }
+}

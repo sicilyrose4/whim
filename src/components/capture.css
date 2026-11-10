@@ -1,0 +1,100 @@
+/* ───────── Quick capture ───────── */
+
+.capture {
+  width: min(600px, calc(100vw - 32px));
+  margin-top: 14vh;
+}
+
+.capture-h {
+  font-style: italic;
+  font-weight: 330;
+}
+
+.capture-input {
+  width: 100%;
+  resize: none;
+  border: none;
+  border-bottom: 1.5px solid var(--line);
+  background: transparent;
+  padding: var(--space-2) 0 var(--space-3);
+  font-family: var(--font-display);
+  font-variation-settings: 'SOFT' 100, 'opsz' 72;
+  font-size: clamp(24px, 3.4vw, 30px);
+  line-height: 1.3;
+  color: var(--ink);
+  transition: border-color 200ms;
+}
+
+.capture-input::placeholder {
+  color: color-mix(in srgb, var(--muted) 70%, transparent);
+  font-style: italic;
+}
+
+.capture-input:focus-visible {
+  outline: none;
+  border-bottom-color: var(--accent);
+}
+
+.capture-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.capture-hint {
+  text-transform: none;
+  letter-spacing: 0.02em;
+}
+
+.capture-actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.capture-caught {
+  align-items: flex-start;
+  padding-block: var(--space-7);
+}
+
+.caught-text {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 26px;
+  line-height: 1.3;
+  animation: drift-off 1600ms var(--ease-drift) both;
+}
+
+@keyframes drift-off {
+  0% { opacity: 1; transform: none; }
+  60% { opacity: 0.9; }
+  100% { opacity: 0; transform: translate(24px, -28px) rotate(-2deg); }
+}
+
+.caught-msg {
+  color: var(--muted);
+  animation: rise-in 600ms 300ms var(--ease-drift) both;
+}
+
+@media (max-width: 760px) {
+  .capture {
+    margin: auto 0 0;
+    width: 100vw;
+  }
+
+  .capture-hint {
+    display: none;
+  }
+
+  .capture-foot {
+    justify-content: flex-end;
+  }
+
+  .capture-actions {
+    width: 100%;
+  }
+
+  .capture-actions .btn {
+    flex: 1;
+  }
+}

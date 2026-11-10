@@ -48,6 +48,8 @@ export interface Whim {
   text: string;
   createdDay: number;
   matchedItemIds: string[];
+  /** set once the user turns it into a five-day path */
+  pathStarted?: boolean;
 }
 
 export interface AppState {

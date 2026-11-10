@@ -3,11 +3,13 @@ import { useApp } from './lib/state';
 import { Onboarding } from './onboarding/Onboarding';
 import { Shell, type Route } from './components/Shell';
 import { Today } from './screens/Today';
-import { Placeholder } from './screens/Placeholder';
 import { Settings } from './screens/Settings';
 import { FinishDialog } from './components/FinishDialog';
 import { Shelf } from './screens/Shelf';
 import { Paths } from './screens/Paths';
+import { Whims } from './screens/Whims';
+import { CaptureSheet } from './components/CaptureSheet';
+import type { Whim } from './lib/types';
 
 const ROUTES: Route[] = ['today', 'shelf', 'paths', 'whims', 'settings'];
 
@@ -19,6 +21,8 @@ function readHash(): Route {
 export default function App() {
   const { state } = useApp();
   const [route, setRoute] = useState<Route>(readHash);
+  const [captureOpen, setCaptureOpen] = useState(false);
+  const [pathSeed, setPathSeed] = useState<{ topic: string; whimId: string } | null>(null);
 
   useEffect(() => {
     const onHash = () => setRoute(readHash());
@@ -33,16 +37,24 @@ export default function App() {
     document.getElementById('main')?.focus({ preventScroll: true });
   };
 
+  const makePath = (w: Whim) => {
+    setPathSeed({ topic: w.text, whimId: w.id });
+    navigate('paths');
+  };
+
   if (!state.onboarded) return <Onboarding />;
 
   return (
-    <Shell route={route} onNavigate={navigate} onCapture={() => navigate('whims')}>
-      {route === 'today' && <Today onGoShelf={() => navigate('shelf')} onGoPaths={() => navigate('paths')} />}
+    <Shell route={route} onNavigate={navigate} onCapture={() => setCaptureOpen(true)}>
+      {route === 'today' && (
+        <Today onGoShelf={() => navigate('shelf')} onGoPaths={() => navigate('paths')} onGoWhims={() => navigate('whims')} onMakePath={makePath} />
+      )}
       {route === 'shelf' && <Shelf onGoToday={() => navigate('today')} />}
-      {route === 'paths' && <Paths />}
-      {route === 'whims' && <Placeholder title="Whims" stage={5} note="Quick capture for passing questions; they come back tomorrow with something to explore." />}
+      {route === 'paths' && <Paths seed={pathSeed} onSeedUsed={() => setPathSeed(null)} />}
+      {route === 'whims' && <Whims onCapture={() => setCaptureOpen(true)} onMakePath={makePath} />}
       {route === 'settings' && <Settings />}
       <FinishDialog />
+      <CaptureSheet open={captureOpen} onClose={() => setCaptureOpen(false)} />
     </Shell>
   );
 }
