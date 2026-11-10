@@ -17,9 +17,7 @@
   border-bottom: 1.5px solid var(--line);
   background: transparent;
   padding: var(--space-2) 0 var(--space-3);
-  font-family: var(--font-display);
-  font-variation-settings: 'SOFT' 100, 'opsz' 72;
-  font-size: clamp(24px, 3.4vw, 30px);
+  font-size: clamp(20px, 3vw, 24px);
   line-height: 1.3;
   color: var(--ink);
   transition: border-color 200ms;

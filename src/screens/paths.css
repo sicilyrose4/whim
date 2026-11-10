@@ -15,9 +15,8 @@
 }
 
 .path-form-label {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: 24px;
+  font-size: 18px;
+  font-weight: 600;
 }
 
 .path-form-row {
@@ -27,7 +26,7 @@
 
 .path-field {
   min-height: 56px;
-  font-size: 20px;
+  font-size: 18px;
   padding: 0 var(--space-5);
 }
 

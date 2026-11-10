@@ -40,7 +40,7 @@
 
 .ob-lede {
   color: var(--muted);
-  font-size: 19px;
+  font-size: 18px;
   max-width: 34ch;
 }
 
@@ -144,7 +144,7 @@
 
 .ob-sub {
   color: var(--muted);
-  font-size: 19px;
+  font-size: 17px;
   margin-top: calc(var(--space-3) * -1);
 }
 
@@ -191,7 +191,7 @@
   border-radius: var(--radius-pill);
   border: 1.5px solid var(--line);
   background: var(--surface);
-  font-size: 18px;
+  font-size: 17px;
   transition: border-color 200ms;
 }
 
@@ -344,15 +344,14 @@
 .ts-line-2 { width: 50%; opacity: 0.35; }
 
 .theme-name {
-  font-family: var(--font-display);
-  font-size: 19px;
+  font-size: 16px;
+  font-weight: 600;
   padding: 0 var(--space-1);
 }
 
 .theme-note {
-  font-size: 15px;
+  font-size: 14px;
   color: var(--muted);
-  font-style: italic;
   padding: 0 var(--space-1);
 }
 

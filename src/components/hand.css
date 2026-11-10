@@ -126,7 +126,7 @@
 }
 
 .card-by {
-  font-size: 18px;
+  font-size: 16px;
 }
 
 .card-source,
@@ -135,7 +135,7 @@
 }
 
 .card-blurb {
-  font-size: 20px;
+  font-size: 18px;
   line-height: 1.5;
   max-width: 38ch;
   margin-top: var(--space-1);
@@ -143,8 +143,7 @@
 
 .card-reason {
   align-self: flex-start;
-  font-size: 15px;
-  font-style: italic;
+  font-size: 14px;
   color: var(--muted);
   padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-pill);
@@ -190,7 +189,7 @@
   }
 
   .card-blurb {
-    font-size: 18px;
+    font-size: 17px;
   }
 
   .card-actions .btn {
@@ -228,7 +227,7 @@
 
 .hand-end-sub {
   color: var(--muted);
-  font-size: 19px;
+  font-size: 17px;
   max-width: 36ch;
   margin-bottom: var(--space-3);
 }

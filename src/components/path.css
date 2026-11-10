@@ -124,7 +124,7 @@
 }
 
 .path-step-by {
-  font-size: 17px;
+  font-size: 15px;
 }
 
 .path-step-actions {
@@ -139,7 +139,6 @@
   border-radius: var(--radius-m);
   border: 1.5px dashed var(--line);
   color: var(--muted);
-  font-style: italic;
 }
 
 .path-wait strong {

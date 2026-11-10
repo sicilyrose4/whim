@@ -14,7 +14,7 @@
 }
 
 .masthead-sub {
-  font-size: 20px;
+  font-size: 18px;
   color: var(--muted);
   max-width: 46ch;
 }
@@ -120,9 +120,8 @@
 }
 
 .control-legend {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: 19px;
+  font-size: 15px;
+  font-weight: 600;
   padding: 0;
   margin-bottom: var(--space-2);
 }
@@ -202,7 +201,7 @@
   .control-legend {
     float: left; /* lets the legend sit inline beside the row inside a fieldset */
     flex: none;
-    font-size: 16px;
+    font-size: 14px;
     margin: 0;
     width: 68px;
   }
@@ -290,9 +289,7 @@
   border: 1.5px solid var(--line);
   background: var(--surface);
   color: var(--muted);
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: 24px;
+  font-size: 19px;
   text-align: left;
   transition: border-color 200ms, box-shadow 300ms var(--ease-drift);
 }
@@ -331,7 +328,7 @@
 
 @media (max-width: 760px) {
   .capture-inline {
-    font-size: 20px;
+    font-size: 17px;
     min-height: 60px;
     margin-bottom: var(--space-6);
   }
