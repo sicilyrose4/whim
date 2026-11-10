@@ -113,13 +113,6 @@ export function Hand({ onGoShelf, toolbar }: Props) {
 
   return (
     <section className="hand" aria-roledescription="card stack" aria-label="Today’s stack">
-      <div className="hand-head">
-        <p className="hand-reason" aria-live="polite">
-          {reason?.lead} {reason?.value && <strong>{reason.value}</strong>}
-        </p>
-        {toolbar}
-      </div>
-
       {live.length > 1 && (
         <div className="hand-nav">
           <div className="hand-dots" aria-hidden="true">
@@ -132,6 +125,13 @@ export function Hand({ onGoShelf, toolbar }: Props) {
           </div>
         </div>
       )}
+
+      <div className="hand-head">
+        <p className="hand-reason" aria-live="polite">
+          {reason?.lead} {reason?.value && <strong>{reason.value}</strong>}
+        </p>
+        {toolbar}
+      </div>
 
       <div
         className="stack"
