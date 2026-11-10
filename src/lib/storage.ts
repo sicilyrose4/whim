@@ -30,6 +30,8 @@ export function initialState(): AppState {
     whims: [],
     hands: {},
     handActed: {},
+    handSig: {},
+    pendingFinish: null,
   };
 }
 

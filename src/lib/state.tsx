@@ -5,6 +5,7 @@ import { applyTheme } from './themes';
 
 type Action =
   | { type: 'patch'; patch: Partial<AppState> }
+  | { type: 'update'; fn: (s: AppState) => AppState }
   | { type: 'completeOnboarding'; patch: Pick<AppState, 'interests' | 'customInterests' | 'formats' | 'theme' | 'accent'> }
   | { type: 'skipDay' }
   | { type: 'reset' };
@@ -13,6 +14,8 @@ function reducer(state: AppState, action: Action): AppState {
   switch (action.type) {
     case 'patch':
       return { ...state, ...action.patch };
+    case 'update':
+      return action.fn(state);
     case 'completeOnboarding':
       return { ...state, ...action.patch, onboarded: true };
     case 'skipDay':

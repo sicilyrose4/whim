@@ -1,0 +1,26 @@
+import { FORMATS } from '../data/interests';
+import type { ContentItem } from './types';
+
+export function lengthLabel(item: ContentItem): string {
+  const m = item.minutes;
+  let base: string;
+  if (item.format === 'book') base = `~${Math.round(m / 60)} hrs`;
+  else if (m < 60) base = `${m} min`;
+  else {
+    const h = Math.floor(m / 60);
+    const r = m % 60;
+    base = r ? `${h} hr ${r} min` : `${h} hr`;
+  }
+  return item.lengthNote ? `${base} ${item.lengthNote}` : base;
+}
+
+export function formatInfo(item: ContentItem) {
+  return FORMATS.find((f) => f.id === item.format)!;
+}
+
+/** e.g. "WATCH · DOCUMENTARY · 85 MIN" */
+export function metaLine(item: ContentItem): string {
+  const f = formatInfo(item);
+  const singular = f.label.replace(/s$/, '').replace('Long-form video', 'Video');
+  return [f.verb, singular, lengthLabel(item)].join(' · ');
+}

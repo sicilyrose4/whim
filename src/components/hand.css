@@ -1,0 +1,234 @@
+/* ───────── Today's hand ───────── */
+
+.hand {
+  max-width: 640px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.hand-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.hand-played {
+  color: var(--accent);
+}
+
+.hand-dots {
+  display: flex;
+  gap: 6px;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--line);
+  transition: background 300ms, transform 300ms var(--ease-drift);
+}
+
+.dot-current {
+  background: var(--ink);
+  transform: scale(1.25);
+}
+
+.dot-acted {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--line);
+}
+
+/* stack */
+
+.stack {
+  position: relative;
+  display: grid;
+  padding-bottom: 20px; /* room for the peeking cards */
+  touch-action: pan-y;
+  border-radius: var(--radius-l);
+}
+
+.stack:focus-visible {
+  outline-offset: 6px;
+  border-radius: var(--radius-l);
+}
+
+.card {
+  grid-area: 1 / 1;
+  border-radius: var(--radius-l);
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.card-ghost {
+  pointer-events: none;
+}
+
+.card-ghost-1 {
+  transform: translateY(10px) scale(0.97);
+  opacity: 0.7;
+}
+
+.card-ghost-2 {
+  transform: translateY(20px) scale(0.94);
+  opacity: 0.4;
+}
+
+.card-live {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-6) var(--space-6) var(--space-5);
+  box-shadow: var(--shadow-float);
+  animation: card-in 520ms var(--ease-drift) both;
+  transition: transform 420ms var(--ease-drift), opacity 420ms var(--ease-drift);
+  user-select: none;
+  cursor: grab;
+}
+
+.card-live:active {
+  cursor: grabbing;
+}
+
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+
+.card-live.exit-save {
+  transform: translateY(-48px) scale(0.95);
+  opacity: 0;
+}
+
+.card-live.exit-pass {
+  transform: translateX(-70px) rotate(-5deg);
+  opacity: 0;
+}
+
+.card-live.exit-open {
+  transform: scale(1.03);
+  opacity: 0;
+}
+
+.card-meta {
+  color: var(--accent);
+}
+
+.card-title {
+  font-size: clamp(30px, 4.6vw, 44px);
+  font-weight: 380;
+  text-wrap: balance;
+}
+
+.card-by {
+  font-size: 18px;
+}
+
+.card-source,
+.card-sep {
+  color: var(--muted);
+}
+
+.card-blurb {
+  font-size: 20px;
+  line-height: 1.5;
+  max-width: 38ch;
+  margin-top: var(--space-1);
+}
+
+.card-reason {
+  align-self: flex-start;
+  font-size: 15px;
+  font-style: italic;
+  color: var(--muted);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--sunken);
+}
+
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
+}
+
+.card-open:disabled {
+  cursor: not-allowed;
+}
+
+.card-pass {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 16px;
+}
+
+.hand-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.hand-hint {
+  text-transform: none;
+  letter-spacing: 0.02em;
+}
+
+@media (max-width: 760px) {
+  .card-live {
+    padding: var(--space-5) var(--space-5) var(--space-4);
+  }
+
+  .card-blurb {
+    font-size: 18px;
+  }
+
+  .card-actions .btn {
+    flex: 1 1 auto;
+  }
+
+  .card-pass {
+    margin-left: 0;
+    flex-basis: 100%;
+  }
+
+  .hand-hint {
+    font-size: 11px;
+  }
+}
+
+/* end of hand */
+
+.hand-end {
+  max-width: 640px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-7) var(--space-6);
+  border-radius: var(--radius-l);
+  border: 1.5px dashed var(--line);
+}
+
+.hand-end-h {
+  font-size: clamp(32px, 5vw, 48px);
+  font-style: italic;
+  font-weight: 300;
+}
+
+.hand-end-sub {
+  color: var(--muted);
+  font-size: 19px;
+  max-width: 36ch;
+  margin-bottom: var(--space-3);
+}

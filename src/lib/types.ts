@@ -75,4 +75,8 @@ export interface AppState {
   hands: Record<number, string[]>;
   /** item ids the user has acted on (opened / saved / not interested) per day */
   handActed: Record<number, string[]>;
+  /** formats|time signature each day's hand was dealt with; a change re-deals unacted cards */
+  handSig: Record<number, string>;
+  /** item opened in a new tab; on return Whim asks "Did you finish …?" */
+  pendingFinish: string | null;
 }

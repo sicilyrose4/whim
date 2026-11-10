@@ -218,6 +218,15 @@ a {
   opacity: 0.72;
 }
 
+.pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
 /* Drifting haze — soft color fields behind every screen */
 .haze {
   position: fixed;

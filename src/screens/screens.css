@@ -56,3 +56,183 @@
   padding: var(--space-4) 0;
   border-bottom: 1px solid var(--line);
 }
+
+/* Today layout: side column (masthead + controls) and the hand */
+
+.today {
+  display: grid;
+  grid-template-columns: minmax(280px, 400px) minmax(0, 640px);
+  gap: var(--space-7);
+  align-items: start;
+  justify-content: space-between;
+}
+
+.today-side {
+  position: sticky;
+  top: 96px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.masthead-today {
+  padding: var(--space-5) 0 0;
+}
+
+.masthead-today .masthead-h {
+  font-size: clamp(40px, 5vw, 60px);
+}
+
+.today-main {
+  padding-top: var(--space-5);
+}
+
+@media (max-width: 1000px) {
+  .today {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+  }
+
+  .today-side {
+    position: static;
+  }
+
+  .today-main {
+    padding-top: 0;
+  }
+}
+
+/* Controls */
+
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.control-group {
+  border: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.control-legend {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 19px;
+  padding: 0;
+  margin-bottom: var(--space-2);
+}
+
+.seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius-m);
+  background: var(--sunken);
+  width: fit-content;
+  max-width: 100%;
+}
+
+.seg-btn {
+  min-height: 40px;
+  padding: 0 var(--space-3);
+  border: none;
+  border-radius: calc(var(--radius-m) - 4px);
+  background: transparent;
+  color: var(--muted);
+  font-size: 16px;
+  transition: background 200ms, color 200ms;
+}
+
+.seg-btn:hover {
+  color: var(--ink);
+}
+
+.seg-btn[aria-pressed='true'] {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--ink) 12%, transparent);
+}
+
+.pill-row-compact {
+  gap: 6px;
+}
+
+.pill-s {
+  min-height: 40px;
+  padding: 0 var(--space-3);
+  font-size: 16px;
+}
+
+/* Phone: keep the first card above the fold — compact masthead, one-line scrolling filter rows */
+@media (max-width: 760px) {
+  .masthead-today {
+    padding-top: var(--space-2);
+    gap: var(--space-1);
+  }
+
+  .masthead-today .masthead-h {
+    font-size: 34px;
+  }
+
+  .masthead-today .masthead-sub {
+    display: none;
+  }
+
+  .today-side {
+    gap: var(--space-3);
+  }
+
+  .controls {
+    gap: var(--space-2);
+  }
+
+  .control-group {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  .control-legend {
+    float: left; /* lets the legend sit inline beside the row inside a fieldset */
+    flex: none;
+    font-size: 16px;
+    margin: 0;
+    width: 68px;
+  }
+
+  .controls .seg,
+  .controls .pill-row-compact {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    width: auto;
+    min-width: 0;
+    flex: 1;
+    -webkit-mask-image: linear-gradient(to right, #000 85%, transparent);
+    mask-image: linear-gradient(to right, #000 85%, transparent);
+  }
+
+  .seg::-webkit-scrollbar,
+  .pill-row-compact::-webkit-scrollbar {
+    display: none;
+  }
+
+  .seg-btn,
+  .pill-s {
+    flex: none;
+    white-space: nowrap;
+    min-height: 38px;
+    font-size: 15px;
+  }
+
+  .seg {
+    padding: 3px;
+  }
+}
