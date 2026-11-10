@@ -1,0 +1,78 @@
+import type { AccentId, ThemeId } from './themes';
+
+export type Format = 'article' | 'longread' | 'podcast' | 'video' | 'documentary' | 'book';
+
+export interface ContentItem {
+  id: string;
+  title: string;
+  creator: string;
+  source: string;
+  year?: number;
+  /** A real URL, or the literal 'TODO_URL' when a specific link still needs checking. */
+  url: string;
+  format: Format;
+  /** Approximate time for one sitting-worth (episode, essay) or the whole book. */
+  minutes: number;
+  lengthNote?: string;
+  /** Interest ids from data/interests.ts */
+  topics: string[];
+  keywords: string[];
+  blurb: string;
+}
+
+/** "I have…" picker on Today, also the length filter on the Shelf. */
+export type TimeBudget = '10' | '30' | '60' | 'evening';
+
+export interface SavedEntry {
+  itemId: string;
+  savedDay: number;
+}
+
+export interface FinishedEntry {
+  itemId: string;
+  day: number;
+  note?: string;
+}
+
+export interface Path {
+  id: string;
+  topic: string;
+  createdDay: number;
+  itemIds: string[]; // exactly 5
+  /** day number each step was finished; index = step */
+  finishedOn: (number | null)[];
+}
+
+export interface Whim {
+  id: string;
+  text: string;
+  createdDay: number;
+  matchedItemIds: string[];
+}
+
+export interface AppState {
+  version: 1;
+  onboarded: boolean;
+  /** yyyy-mm-dd of first launch; "today" = days since this + dayOffset */
+  installDate: string;
+  dayOffset: number;
+
+  interests: string[];
+  customInterests: string[];
+  formats: Format[];
+  timeBudget: TimeBudget | null;
+
+  theme: ThemeId;
+  accent: AccentId;
+
+  saved: SavedEntry[];
+  notInterested: string[];
+  finished: FinishedEntry[];
+  paths: Path[];
+  whims: Whim[];
+
+  /** item ids dealt into the hand, keyed by day number */
+  hands: Record<number, string[]>;
+  /** item ids the user has acted on (opened / saved / not interested) per day */
+  handActed: Record<number, string[]>;
+}

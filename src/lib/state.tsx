@@ -1,0 +1,62 @@
+import { createContext, useContext, useEffect, useMemo, useReducer, type ReactNode } from 'react';
+import type { AppState } from './types';
+import { clearState, initialState, loadState, saveState } from './storage';
+import { applyTheme } from './themes';
+
+type Action =
+  | { type: 'patch'; patch: Partial<AppState> }
+  | { type: 'completeOnboarding'; patch: Pick<AppState, 'interests' | 'customInterests' | 'formats' | 'theme' | 'accent'> }
+  | { type: 'skipDay' }
+  | { type: 'reset' };
+
+function reducer(state: AppState, action: Action): AppState {
+  switch (action.type) {
+    case 'patch':
+      return { ...state, ...action.patch };
+    case 'completeOnboarding':
+      return { ...state, ...action.patch, onboarded: true };
+    case 'skipDay':
+      return { ...state, dayOffset: state.dayOffset + 1 };
+    case 'reset':
+      clearState();
+      return initialState();
+  }
+}
+
+/** Day number since install (plus any dev skips). Day 0 = first day. */
+export function currentDay(state: AppState): number {
+  const [y, m, d] = state.installDate.split('-').map(Number);
+  const install = new Date(y, m - 1, d).getTime();
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  return Math.max(0, Math.round((today - install) / 86_400_000)) + state.dayOffset;
+}
+
+interface Ctx {
+  state: AppState;
+  day: number;
+  dispatch: React.Dispatch<Action>;
+}
+
+const StateContext = createContext<Ctx | null>(null);
+
+export function StateProvider({ children }: { children: ReactNode }) {
+  const [state, dispatch] = useReducer(reducer, undefined, loadState);
+
+  useEffect(() => {
+    saveState(state);
+  }, [state]);
+
+  useEffect(() => {
+    applyTheme(state.theme, state.accent);
+  }, [state.theme, state.accent]);
+
+  const value = useMemo(() => ({ state, day: currentDay(state), dispatch }), [state]);
+  return <StateContext.Provider value={value}>{children}</StateContext.Provider>;
+}
+
+export function useApp() {
+  const ctx = useContext(StateContext);
+  if (!ctx) throw new Error('useApp must be used inside StateProvider');
+  return ctx;
+}
