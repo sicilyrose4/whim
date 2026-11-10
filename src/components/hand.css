@@ -2,8 +2,8 @@
 
 .hand {
   width: 100%;
-  max-width: 748px;
-  padding-inline: 64px; /* room for the arrows either side of the stack */
+  max-width: 756px;
+  padding-inline: 64px 72px; /* room for the arrows either side of the stack */
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -305,7 +305,7 @@
 }
 
 .nav-prev { left: -60px; }
-.nav-next { right: -82px; } /* past the cards peeking out on the right */
+.nav-next { right: -114px; } /* 16px past the farthest card peeking out (+54px) */
 
 /* end of stack */
 
