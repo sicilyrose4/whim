@@ -61,3 +61,25 @@ export const toggleFormat = (f: Format | 'all') => (s: AppState): AppState => {
   const next = s.formats.includes(f) ? s.formats.filter((x) => x !== f) : [...s.formats, f];
   return { ...s, formats: next.length ? next : [...ALL_FORMATS] };
 };
+
+/** Opened from anywhere other than the hand (Shelf, sheets): just wait to ask "Did you finish…?" */
+export const markOpened = (id: string) => (s: AppState): AppState => ({ ...s, pendingFinish: id });
+
+export const removeSaved = (id: string) => (s: AppState): AppState => ({
+  ...s,
+  saved: s.saved.filter((x) => x.itemId !== id),
+});
+
+export const setNote = (id: string, note: string) => (s: AppState): AppState => ({
+  ...s,
+  finished: s.finished.map((f) => (f.itemId === id ? { ...f, note: note.trim() || undefined } : f)),
+});
+
+export function daysAgoLabel(verb: string, then: number, now: number): string {
+  const d = now - then;
+  if (d <= 0) return `${verb} today`;
+  if (d === 1) return `${verb} yesterday`;
+  if (d < 7) return `${verb} ${d} days ago`;
+  const w = Math.floor(d / 7);
+  return `${verb} ${w} week${w > 1 ? 's' : ''} ago`;
+}

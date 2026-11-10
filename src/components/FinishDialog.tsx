@@ -1,7 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { useApp } from '../lib/state';
 import { getItem } from '../lib/library';
-import { finishItem, notFinishedYet } from '../lib/actions';
+import { finishItem, markOpened, notFinishedYet } from '../lib/actions';
+import type { AppState } from '../lib/types';
+
+/** Open the finish sheet straight at the note step (used by "Mark finished"). */
+export function askFinish(id: string, dispatch: (a: { type: 'update'; fn: (s: AppState) => AppState }) => void) {
+  dispatch({ type: 'update', fn: markOpened(id) });
+  window.dispatchEvent(new CustomEvent('whim:ask-finish'));
+}
 import './dialog.css';
 
 /**
@@ -17,6 +24,16 @@ export function FinishDialog() {
   const left = useRef(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const mountedWithPending = useRef(!!state.pendingFinish);
+  const direct = useRef(false);
+
+  useEffect(() => {
+    const onAsk = () => {
+      direct.current = true;
+      setShow(true);
+    };
+    window.addEventListener('whim:ask-finish', onAsk);
+    return () => window.removeEventListener('whim:ask-finish', onAsk);
+  }, []);
 
   // Show on return to the tab (or right away if the page was reloaded with one pending).
   useEffect(() => {
@@ -55,12 +72,13 @@ export function FinishDialog() {
     const d = dialog.current;
     if (!d) return;
     if (show && !d.open) {
-      setStep('ask');
+      setStep(direct.current ? 'note' : 'ask');
+      direct.current = false;
       setNote('');
       d.showModal();
     }
     if (!show && d.open) d.close();
-  }, [show]);
+  }, [show, pending?.id]);
 
   if (!pending) return null;
 

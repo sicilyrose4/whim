@@ -1,0 +1,213 @@
+/* ───────── Shelf ───────── */
+
+.shelf-head {
+  padding-bottom: var(--space-5);
+}
+
+.shelf-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+}
+
+.shelf-tabs .seg-btn {
+  font-size: 17px;
+  padding: 0 var(--space-4);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.count {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.shelf-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-6);
+  margin-bottom: var(--space-6);
+  padding-bottom: var(--space-5);
+  border-bottom: 1px solid var(--line);
+}
+
+.shelf-filters .control-group {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.shelf-filters .control-legend {
+  float: left;
+  margin: 0;
+  font-size: 17px;
+}
+
+.shelf-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--space-4);
+}
+
+.shelf-li {
+  display: flex;
+  animation: rise-in 560ms var(--ease-drift) both;
+}
+
+.shelf-card {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  min-height: 200px;
+  padding: var(--space-5);
+  border-radius: var(--radius-m);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  text-align: left;
+  overflow: hidden;
+  transition: transform 320ms var(--ease-drift), box-shadow 320ms var(--ease-drift), border-color 200ms;
+}
+
+/* a soft corner tint per format family so the grid reads at a glance */
+.shelf-card::after {
+  content: '';
+  position: absolute;
+  top: -40px;
+  right: -40px;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%);
+  pointer-events: none;
+}
+
+.shelf-card.fmt-podcast::after {
+  background: radial-gradient(circle, color-mix(in srgb, var(--haze-2) 90%, transparent), transparent 70%);
+}
+
+.shelf-card.fmt-video::after,
+.shelf-card.fmt-documentary::after {
+  background: radial-gradient(circle, color-mix(in srgb, var(--haze-1) 90%, transparent), transparent 70%);
+}
+
+.shelf-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-float);
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--line));
+}
+
+.shelf-title {
+  font-family: var(--font-display);
+  font-variation-settings: 'SOFT' 100, 'opsz' 72;
+  font-size: 26px;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.shelf-by {
+  color: var(--muted);
+  font-size: 17px;
+}
+
+.shelf-note {
+  font-style: italic;
+  font-size: 16px;
+  color: var(--ink);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.shelf-when {
+  margin-top: auto;
+  padding-top: var(--space-3);
+  text-transform: none;
+  letter-spacing: 0.02em;
+}
+
+.shelf-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  max-width: 520px;
+  padding: var(--space-6);
+  border: 1.5px dashed var(--line);
+  border-radius: var(--radius-l);
+}
+
+.shelf-empty-h {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 28px;
+}
+
+@media (max-width: 760px) {
+  .shelf-head {
+    padding: var(--space-2) 0 var(--space-4);
+  }
+
+  .shelf-head .masthead-h {
+    font-size: 40px;
+  }
+
+  .pick-btn {
+    width: 100%;
+  }
+
+  .shelf-filters {
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .shelf-filters .seg,
+  .shelf-filters .pill-row-compact {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    width: auto;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .shelf-filters .control-group {
+    flex-direction: row;
+    align-items: center;
+    min-width: 0;
+  }
+
+  .shelf-filters .control-legend {
+    float: left;
+    width: 68px;
+    font-size: 16px;
+    margin: 0;
+    flex: none;
+  }
+
+  .shelf-filters .seg-btn,
+  .shelf-filters .pill-s {
+    flex: none;
+    white-space: nowrap;
+  }
+
+  .shelf-grid {
+    grid-template-columns: 1fr;
+    gap: var(--space-3);
+  }
+
+  .shelf-card {
+    min-height: 0;
+  }
+}

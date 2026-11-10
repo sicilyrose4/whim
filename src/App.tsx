@@ -6,6 +6,7 @@ import { Today } from './screens/Today';
 import { Placeholder } from './screens/Placeholder';
 import { Settings } from './screens/Settings';
 import { FinishDialog } from './components/FinishDialog';
+import { Shelf } from './screens/Shelf';
 
 const ROUTES: Route[] = ['today', 'shelf', 'paths', 'whims', 'settings'];
 
@@ -36,7 +37,7 @@ export default function App() {
   return (
     <Shell route={route} onNavigate={navigate} onCapture={() => navigate('whims')}>
       {route === 'today' && <Today onGoShelf={() => navigate('shelf')} />}
-      {route === 'shelf' && <Placeholder title="Shelf" stage={3} note="Everything you save for later, with format and length filters." />}
+      {route === 'shelf' && <Shelf onGoToday={() => navigate('today')} />}
       {route === 'paths' && <Placeholder title="Paths" stage={4} note="Name a curiosity, get five pieces, one a day." />}
       {route === 'whims' && <Placeholder title="Whims" stage={5} note="Quick capture for passing questions; they come back tomorrow with something to explore." />}
       {route === 'settings' && <Settings />}

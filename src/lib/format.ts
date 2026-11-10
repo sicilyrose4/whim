@@ -1,6 +1,15 @@
 import { FORMATS } from '../data/interests';
 import type { ContentItem } from './types';
 
+const SINGULAR: Record<ContentItem['format'], string> = {
+  article: 'Article',
+  longread: 'Long read',
+  podcast: 'Podcast',
+  video: 'Video',
+  documentary: 'Documentary',
+  book: 'Book',
+};
+
 export function lengthLabel(item: ContentItem): string {
   const m = item.minutes;
   let base: string;
@@ -21,6 +30,5 @@ export function formatInfo(item: ContentItem) {
 /** e.g. "WATCH · DOCUMENTARY · 85 MIN" */
 export function metaLine(item: ContentItem): string {
   const f = formatInfo(item);
-  const singular = f.label.replace(/s$/, '').replace('Long-form video', 'Video');
-  return [f.verb, singular, lengthLabel(item)].join(' · ');
+  return [f.verb, SINGULAR[item.format], lengthLabel(item)].join(' · ');
 }
