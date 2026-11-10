@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
-import { ArrowUpRight, Bookmark, X } from 'lucide-react';
+import { ArrowUpRight, Bookmark, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { useApp } from '../lib/state';
 import { getItem, hasRealUrl } from '../lib/library';
 import { reasonParts } from '../lib/generator/LocalTagGenerator';
@@ -130,6 +130,16 @@ export function Hand({ onGoShelf, toolbar }: Props) {
         onPointerCancel={onPointerUp}
         aria-label={`Card ${index + 1} of ${live.length}. Use left and right arrow keys to flip through.`}
       >
+        {live.length > 1 && (
+          <>
+            <button className="nav-arrow nav-prev" onClick={() => go(-1)} aria-label="Previous card">
+              <ChevronLeft size={22} aria-hidden="true" />
+            </button>
+            <button className="nav-arrow nav-next" onClick={() => go(1)} aria-label="Next card">
+              <ChevronRight size={22} aria-hidden="true" />
+            </button>
+          </>
+        )}
         {live.length > 3 && <div className="card card-ghost card-ghost-3" aria-hidden="true" />}
         {live.length > 2 && <div className="card card-ghost card-ghost-2" aria-hidden="true" />}
         {live.length > 1 && <div className="card card-ghost card-ghost-1" aria-hidden="true" />}

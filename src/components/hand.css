@@ -2,7 +2,8 @@
 
 .hand {
   width: 100%;
-  max-width: 620px;
+  max-width: 748px;
+  padding-inline: 64px; /* room for the arrows either side of the stack */
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -279,6 +280,33 @@
   background: color-mix(in srgb, var(--accent) 85%, var(--ink));
 }
 
+/* arrows, centered on either side of the stack */
+
+.nav-arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  width: 44px;
+  height: 44px;
+  margin-top: -22px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  color: var(--muted);
+  display: grid;
+  place-items: center;
+  transition: background 200ms, color 200ms, border-color 200ms;
+}
+
+.nav-arrow:hover {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+}
+
+.nav-prev { left: -60px; }
+.nav-next { right: -82px; } /* past the cards peeking out on the right */
+
 /* end of stack */
 
 .hand-end {
@@ -305,6 +333,15 @@
 }
 
 @media (max-width: 760px) {
+  .hand {
+    padding-inline: 0;
+  }
+
+  /* phones flip by swiping */
+  .nav-arrow {
+    display: none;
+  }
+
   .stack,
   .hand-actions {
     margin-right: 22px;
