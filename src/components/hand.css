@@ -279,62 +279,6 @@
   background: color-mix(in srgb, var(--accent) 85%, var(--ink));
 }
 
-/* flip controls */
-
-.hand-nav {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-3);
-  margin-right: 48px;
-}
-
-.nav-arrow {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  border: 1px solid var(--line);
-  background: transparent;
-  color: var(--muted);
-  display: grid;
-  place-items: center;
-  transition: color 200ms, border-color 200ms;
-}
-
-.nav-arrow:hover {
-  color: var(--ink);
-  border-color: var(--ink);
-}
-
-.hand-dots {
-  display: flex;
-  gap: 6px;
-}
-
-.dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--line);
-  transition: background 300ms, transform 300ms var(--ease-drift);
-}
-
-.dot-current {
-  background: var(--ink);
-  transform: scale(1.3);
-}
-
-.dot-acted {
-  background: transparent;
-  box-shadow: inset 0 0 0 1.5px var(--line);
-}
-
-.hand-count {
-  min-width: 52px;
-  text-transform: none;
-  letter-spacing: 0.02em;
-}
-
 /* end of stack */
 
 .hand-end {
@@ -362,8 +306,7 @@
 
 @media (max-width: 760px) {
   .stack,
-  .hand-actions,
-  .hand-nav {
+  .hand-actions {
     margin-right: 22px;
   }
 

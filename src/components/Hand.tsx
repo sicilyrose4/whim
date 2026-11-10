@@ -113,19 +113,6 @@ export function Hand({ onGoShelf, toolbar }: Props) {
 
   return (
     <section className="hand" aria-roledescription="card stack" aria-label="Today’s stack">
-      {live.length > 1 && (
-        <div className="hand-nav">
-          <div className="hand-dots" aria-hidden="true">
-            {hand.map((id) => (
-              <span
-                key={id}
-                className={`dot${acted.includes(id) ? ' dot-acted' : ''}${current?.id === id ? ' dot-current' : ''}`}
-              />
-            ))}
-          </div>
-        </div>
-      )}
-
       <div className="hand-head">
         <p className="hand-reason" aria-live="polite">
           {reason?.lead} {reason?.value && <strong>{reason.value}</strong>}
