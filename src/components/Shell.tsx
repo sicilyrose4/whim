@@ -7,14 +7,15 @@ export type Route = 'today' | 'shelf' | 'paths' | 'history' | 'whims' | 'setting
 
 type NavId = Exclude<Route, 'settings'>;
 
-// Sidebar order follows the Figma redesign: My stack, Paths, Shelf, History, Whims.
+// Sidebar order: My stack, Whims, Paths, Shelf, History.
 const NAV: { id: NavId; label: string; short: string; Icon: typeof Layers }[] = [
   { id: 'today', label: 'My stack', short: 'Stack', Icon: Layers },
+  { id: 'whims', label: 'Whims', short: 'Whims', Icon: Feather },
   { id: 'paths', label: 'Paths', short: 'Paths', Icon: RouteIcon },
   { id: 'shelf', label: 'Shelf', short: 'Shelf', Icon: BookMarked },
   { id: 'history', label: 'History', short: 'History', Icon: History },
-  { id: 'whims', label: 'Whims', short: 'Whims', Icon: Feather },
 ];
+const nav = (id: NavId) => NAV.find((n) => n.id === id)!;
 
 interface Props {
   route: Route;
@@ -108,13 +109,13 @@ export function Shell({ route, onNavigate, onCapture, badges = {}, children }: P
 
       {/* Phone tab bar */}
       <nav className="tabbar" aria-label="Main">
-        {[NAV[0], NAV[1]].map((n) => (
+        {[nav('today'), nav('paths')].map((n) => (
           <TabButton key={n.id} n={n} route={route} onNavigate={onNavigate} badge={badge(n.id, n.label)} />
         ))}
         <button className="capture-tab" onClick={onCapture} aria-label="Catch a new whim">
           <Plus size={26} strokeWidth={2} aria-hidden="true" />
         </button>
-        {[NAV[2], NAV[3]].map((n) => (
+        {[nav('shelf'), nav('history')].map((n) => (
           <TabButton key={n.id} n={n} route={route} onNavigate={onNavigate} badge={badge(n.id, n.label)} />
         ))}
       </nav>

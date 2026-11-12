@@ -85,6 +85,8 @@ export interface AppState {
   handActed: Record<number, string[]>;
   /** formats|time signature each day's hand was dealt with; a change re-deals unacted cards */
   handSig: Record<number, string>;
+  /** every piece dealt today before a Refresh stack, so the next deal is all new */
+  handSeen?: Record<number, string[]>;
   /** item opened in a new tab; on return Whim asks "Did you finish …?" */
   pendingFinish: string | null;
   /** notices closed with × (e.g. "path:<id>:<step>", "whims:<day>") */

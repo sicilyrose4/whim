@@ -17,6 +17,19 @@ export function ensureHand(s: AppState, day: number): AppState {
   return { ...s, hands: { ...s.hands, [day]: ids }, handSig: { ...s.handSig, [day]: sig } };
 }
 
+/** Refresh stack: a whole new hand, leaving out everything shown today (saved pieces stay on the Shelf). */
+export const refreshHand = (day: number) => (s: AppState): AppState => {
+  const seen = [...new Set([...(s.handSeen?.[day] ?? []), ...(s.hands[day] ?? [])])];
+  const ids = generator.dealHand({ state: s, day, keep: [], size: HAND_SIZE, avoid: seen, seed: `refresh-${seen.length}` });
+  return {
+    ...s,
+    hands: { ...s.hands, [day]: ids },
+    handActed: { ...s.handActed, [day]: [] },
+    handSig: { ...s.handSig, [day]: handSignature(s) },
+    handSeen: { ...s.handSeen, [day]: seen },
+  };
+};
+
 const markActed = (s: AppState, day: number, id: string): AppState => ({
   ...s,
   handActed: { ...s.handActed, [day]: [...new Set([...(s.handActed[day] ?? []), id])] },

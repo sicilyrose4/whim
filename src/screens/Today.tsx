@@ -1,7 +1,7 @@
 import { useEffect, type ReactNode } from 'react';
-import { ArrowRight, X } from 'lucide-react';
+import { ArrowRight, Shuffle, X } from 'lucide-react';
 import { useApp } from '../lib/state';
-import { ensureHand, handSignature, isWhimReady } from '../lib/actions';
+import { ensureHand, handSignature, isWhimReady, refreshHand } from '../lib/actions';
 import { Hand } from '../components/Hand';
 import './screens.css';
 
@@ -63,10 +63,17 @@ export function Today({ onGoShelf, onGoWhims }: Props) {
       {/* the Figma drops the visible page header; the title stays for screen readers */}
       <h1 className="visually-hidden">My stack</h1>
 
-      {toastList && <div className="toast-anchor">{toastList}</div>}
+      {/* top right: notices, then Refresh stack (Figma 96:49) */}
+      <div className="toast-anchor">
+        {toastList}
+        <button className="btn refresh-btn" onClick={() => dispatch({ type: 'update', fn: refreshHand(day) })}>
+          <Shuffle size={18} aria-hidden="true" /> Refresh stack
+        </button>
+      </div>
 
       <div className="stack-screen">
-        <Hand onGoShelf={onGoShelf} />
+        {/* a new hand starts again at its first card */}
+        <Hand key={(state.hands[day] ?? []).join()} onGoShelf={onGoShelf} />
       </div>
     </div>
   );

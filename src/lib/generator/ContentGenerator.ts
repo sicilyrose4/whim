@@ -12,6 +12,10 @@ export interface HandContext {
   /** ids already in today's hand that should stay (cards the user has acted on) */
   keep: string[];
   size: number;
+  /** pieces to leave out unless there is nothing else (Refresh stack: everything already shown today) */
+  avoid?: string[];
+  /** varies the shuffle so each refresh deals differently */
+  seed?: string;
 }
 
 /**

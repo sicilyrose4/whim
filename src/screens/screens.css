@@ -473,3 +473,42 @@
     padding-top: var(--space-6);
   }
 }
+
+/* Refresh stack (Figma 96:49): a white pill, top right */
+.toast-anchor {
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.refresh-btn {
+  flex: none;
+  min-height: 48px;
+  padding: 0 var(--space-5);
+  background: #FFFFFF;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.refresh-btn:hover {
+  background: color-mix(in srgb, #FFFFFF 88%, var(--ink));
+}
+
+/* phones: Refresh stack on its own line, the notice full width under it */
+@media (max-width: 760px) {
+  .toast-anchor {
+    flex-direction: column-reverse;
+    align-items: flex-end;
+    gap: var(--space-2);
+  }
+
+  .toast-anchor .toasts {
+    width: 100%;
+  }
+
+  .refresh-btn {
+    min-height: 40px;
+    padding: 0 var(--space-4);
+    font-size: 15px;
+  }
+}

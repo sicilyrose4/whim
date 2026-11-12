@@ -88,8 +88,9 @@ export class LocalTagGenerator implements ContentGenerator {
     return r.value ? `${r.lead} ${r.value}` : r.lead;
   }
 
-  dealHand({ state, day, keep, size }: HandContext): string[] {
-    const rand = mulberry32(hashString(`${state.installDate}:${day}:${state.formats.join()}:${state.timeBudget}`));
+  dealHand({ state, day, keep, size, avoid = [], seed = '' }: HandContext): string[] {
+    const rand = mulberry32(hashString(`${state.installDate}:${day}:${state.formats.join()}:${state.timeBudget}:${seed}`));
+    const shown = new Set(avoid);
 
     // Items seen in the last 3 hands step aside so the hand stays fresh.
     const recent = new Set<string>();
@@ -107,8 +108,10 @@ export class LocalTagGenerator implements ContentGenerator {
 
     // Relax constraints step by step until the hand can be filled.
     const tiers: ContentItem[][] = [
-      pool.filter((i) => fitsTime(i, state.timeBudget) && !recent.has(i.id)),
-      pool.filter((i) => fitsTime(i, state.timeBudget)),
+      pool.filter((i) => fitsTime(i, state.timeBudget) && !recent.has(i.id) && !shown.has(i.id)),
+      pool.filter((i) => fitsTime(i, state.timeBudget) && !shown.has(i.id)),
+      // only once everything that fits has been shown today do repeats come back
+      ...(shown.size ? [pool.filter((i) => fitsTime(i, state.timeBudget))] : []),
     ];
 
     const need = size - keep.length;
