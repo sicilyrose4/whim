@@ -52,6 +52,8 @@ export interface Whim {
   text: string;
   createdDay: number;
   matchedItemIds: string[];
+  /** pieces saved for later or passed on from this whim's deck; they leave the deck */
+  actedItemIds?: string[];
   /** set once the user turns it into a five-day path */
   pathStarted?: boolean;
 }

@@ -156,6 +156,26 @@ export const removeWhim = (id: string) => (s: AppState): AppState => ({
   whims: s.whims.filter((w) => w.id !== id),
 });
 
+const markWhimActed = (s: AppState, whimId: string, itemId: string): AppState => ({
+  ...s,
+  whims: s.whims.map((w) =>
+    w.id === whimId ? { ...w, actedItemIds: [...new Set([...(w.actedItemIds ?? []), itemId])] } : w,
+  ),
+});
+
+/** Save a piece from a whim's deck to the Shelf; it leaves the deck. */
+export const saveFromWhim = (whimId: string, itemId: string, day: number) => (s: AppState): AppState => {
+  const next = markWhimActed(s, whimId, itemId);
+  if (next.saved.some((x) => x.itemId === itemId)) return next;
+  return { ...next, saved: [{ itemId, savedDay: day }, ...next.saved] };
+};
+
+/** Pass on a piece from a whim's deck; it leaves the deck and won't be suggested again. */
+export const passFromWhim = (whimId: string, itemId: string) => (s: AppState): AppState => {
+  const next = markWhimActed(s, whimId, itemId);
+  return { ...next, notInterested: [...new Set([...next.notInterested, itemId])] };
+};
+
 export const markWhimPathed = (id: string) => (s: AppState): AppState => ({
   ...s,
   whims: s.whims.map((w) => (w.id === id ? { ...w, pathStarted: true } : w)),

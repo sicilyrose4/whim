@@ -35,7 +35,7 @@ export function Whims({ onCapture, onMakePath }: { onCapture: () => void; onMake
         </div>
       </div>
       {w.matchedItemIds.length > 0 ? (
-        <WhimDeck itemIds={w.matchedItemIds} label={w.text} />
+        <WhimDeck whim={w} />
       ) : (
         <p className="whim-block-none">
           Nothing in Whim’s library speaks to this directly yet. A path can wander toward it through nearby ideas.

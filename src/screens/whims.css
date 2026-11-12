@@ -105,6 +105,30 @@
 .mini-deck .nav-prev { left: calc(var(--mini-gutter) * -1); }
 .mini-deck .nav-next { right: calc(var(--mini-gutter) * -1); }
 
+/* Not interested / Save for later, sized down to sit under the smaller deck */
+.whim-deck-actions {
+  gap: var(--space-5);
+  margin-top: -8px;
+  padding-top: 0;
+}
+
+.whim-deck-actions .pass-btn {
+  min-height: 44px;
+  font-size: 15px;
+  gap: var(--space-2);
+}
+
+.whim-deck-actions .pass-icon {
+  width: 34px;
+  height: 34px;
+}
+
+.whim-deck-actions .save-btn {
+  min-width: 180px;
+  min-height: 44px;
+  font-size: 15px;
+}
+
 /* a compact card to fit half the row */
 .mini-deck .card-top {
   padding: var(--space-4) var(--space-4) var(--space-4) var(--space-5);
