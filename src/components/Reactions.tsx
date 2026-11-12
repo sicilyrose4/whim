@@ -25,9 +25,9 @@ export function useLikes(item: ContentItem) {
 }
 
 /** The comment and heart shapes from the Figma (filled). The heart can also be drawn as an outline. */
-export function CommentIcon() {
+export function CommentIcon({ size = 1 }: { size?: number }) {
   return (
-    <svg width="22.56" height="22.07" viewBox="0 0 22.5557 22.0665" aria-hidden="true">
+    <svg width={22.56 * size} height={22.07 * size} viewBox="0 0 22.5557 22.0665" aria-hidden="true">
       <path
         fill="currentColor"
         d="M20.7109 0C21.1987 0 21.6754 .1666 22.0322 .5234C22.3889 .8803 22.5557 1.357 22.5557 1.8447V15.0508C22.5556 15.5386 22.3891 16.0162 22.0322 16.373C21.6754 16.7296 21.1985 16.8964 20.7109 16.8965H11.6504L7.0098 21.5371C6.4276 22.1192 5.6029 22.1761 4.9766 21.9258C4.3225 21.6641 3.7737 21.0286 3.7734 20.1455V16.8965H1.8447C1.3571 16.8965 .8803 16.7295 .5234 16.373C.1666 16.0162 0 15.5386 0 15.0508V1.8447C0 1.3568 .1665 .8804 .5234 .5234C.8804 .1665 1.3568 0 1.8447 0H20.7109Z"
@@ -42,7 +42,7 @@ export function HeartIcon({ outline = false, size = 1 }: { outline?: boolean; si
       <path
         fill={outline ? 'none' : 'currentColor'}
         stroke={outline ? 'currentColor' : 'none'}
-        strokeWidth={outline ? 1.6 : 0}
+        strokeWidth={outline ? 2.2 : 0}
         strokeLinejoin="round"
         d="M6.3447 0C8.0294 .0044 9.6436 .678 10.832 1.8721L11.7197 2.7578L12.5938 1.8818C13.1855 1.292 13.8876 .824 14.6602 .5059C15.4328 .1877 16.2611 .0252 17.0967 .0273C17.9321 .0296 18.7594 .1964 19.5303 .5186C20.301 .8407 21.0003 1.3124 21.5889 1.9053C22.7823 3.0936 23.4556 4.7074 23.46 6.3916C23.4643 8.0757 22.7994 9.6922 21.6123 10.8867L12.457 20.0371C12.2737 20.2204 12.0248 20.3232 11.7656 20.3232C11.5064 20.3232 11.2575 20.2203 11.0742 20.0371L1.8721 10.832C.678 9.6436 .0044 8.0294 0 6.3447C-.0043 4.6603 .6609 3.0432 1.8486 1.8486C3.0432 .6609 4.6602 -.0043 6.3447 0Z"
       />

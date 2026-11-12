@@ -175,7 +175,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 18px;
+  gap: 10px;
   transition: opacity 260ms;
 }
 
@@ -183,7 +183,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
+  gap: 1px;
   min-width: 34px;
   padding: 0;
   border: none;
@@ -217,20 +217,21 @@
   color: #000;
 }
 
-/* Not interested + Save for later, sitting on the bottom edge of the picture */
+/* Not interested + Save for later: big circles near the picture's bottom corners (Figma 139:2381) */
 .feed-actions {
   display: flex;
-  justify-content: center;
-  gap: 16px;
-  margin-top: -24px;
+  justify-content: space-between;
+  margin: -29px 9px 0 8px;
   position: relative;
   transition: opacity 260ms;
 }
 
 .feed-pass,
 .feed-save {
-  width: 48px;
-  height: 48px;
+  position: relative;
+  isolation: isolate;
+  width: 80px;
+  height: 69px;
   display: grid;
   place-items: center;
   border: none;
@@ -242,17 +243,11 @@
 .feed-save::before {
   content: '';
   position: absolute;
-  width: 40px;
-  height: 40px;
-  border-radius: 20px;
+  width: 57.5px;
+  height: 57.5px;
+  border-radius: 50%;
   z-index: -1;
   transition: transform 220ms var(--ease-drift);
-}
-
-.feed-pass,
-.feed-save {
-  position: relative;
-  isolation: isolate;
 }
 
 .feed-pass::before { background: #000; }
@@ -264,7 +259,7 @@
 }
 
 .feed-body {
-  margin-top: 19px;
+  margin-top: 21px;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -301,31 +296,6 @@
 .is-commenting :is(.feed-social, .feed-actions, .feed-body) {
   opacity: 0;
   pointer-events: none;
-}
-
-/* ── where you are: dashes down the left edge ── */
-.feed-dots {
-  position: fixed;
-  top: 50%;
-  left: max(8px, calc(50% - var(--app-w) / 2 + 8px));
-  z-index: 25; /* above the cards, under the tab bar and the comments */
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-  transform: translateY(-50%);
-  pointer-events: none;
-}
-
-.feed-dot {
-  width: 4px;
-  height: 13px;
-  border-radius: 38px;
-  background: rgba(0, 0, 0, 0.3);
-  transition: background 260ms;
-}
-
-.feed-dot.is-on {
-  background: #000;
 }
 
 /* ── the end of the stack ── */

@@ -11,7 +11,7 @@ import { ArrowUpRight, Bookmark, Lock, Shuffle, X } from 'lucide-react';
 import { useApp } from '../lib/state';
 import { getItem, hasRealUrl } from '../lib/library';
 import { reasonParts } from '../lib/generator/LocalTagGenerator';
-import { notInterested, openItem, refreshHand, saveForLater, toggleLike, HAND_SIZE } from '../lib/actions';
+import { notInterested, openItem, refreshHand, saveForLater, toggleLike } from '../lib/actions';
 import { formatInfo, lengthLabel } from '../lib/format';
 import { thumbFor } from '../lib/thumbs';
 import { canReact, CommentForm, CommentIcon, CommentList, HeartIcon, useComments, useLikes } from './Reactions';
@@ -244,8 +244,7 @@ export function Feed({ onGoShelf, onSheet }: Props) {
           style={pageStyle(last - index, drag, dragging)}
           {...(index < live.length ? { inert: '' } : {})}
         >
-          <p className="feed-end-meta">{Math.min(hand.length, HAND_SIZE)} of {HAND_SIZE} · all played</p>
-          <h2 id="feed-end-h" className="feed-end-h">That’s today’s stack.</h2>
+          <h2 id="feed-end-h" className="feed-end-h">That’s the end of today’s stack.</h2>
           <p className="feed-end-sub">
             {hand.length === 0
               ? 'Nothing fits right now. Try a fresh stack.'
@@ -269,15 +268,6 @@ export function Feed({ onGoShelf, onSheet }: Props) {
           </div>
         </section>
       </div>
-
-      {/* where you are in the stack: a dash per piece down the left edge */}
-      {live.length > 1 && (
-        <div className="feed-dots" aria-hidden="true">
-          {live.map((item, i) => (
-            <span key={item.id} className={`feed-dot${i === index ? ' is-on' : ''}`} />
-          ))}
-        </div>
-      )}
 
       {commentsFor && getItem(commentsFor) && (
         <CommentsSheet item={getItem(commentsFor)!} top={sheetTop} onClose={closeComments} />
@@ -390,7 +380,7 @@ function FeedPage({
               aria-label={`${comments} comments`}
             >
               <span className="feed-count">{comments}</span>
-              <CommentIcon />
+              <CommentIcon size={0.725} />
             </button>
             <button
               className={`feed-social-btn${liked ? ' is-liked' : ''}${unlocked ? '' : ' is-locked'}`}
@@ -403,7 +393,7 @@ function FeedPage({
               aria-label={unlocked ? `Like, ${likes} likes` : `${likes} likes. You can like it after you’ve finished it.`}
             >
               <span className="feed-count">{likes}</span>
-              <HeartIcon outline={!liked} />
+              <HeartIcon outline={!liked} size={0.69} />
             </button>
             {hint && (
               <p className="feed-hint" role="status">
@@ -415,10 +405,10 @@ function FeedPage({
 
         <div className="feed-actions">
           <button className="feed-pass" onClick={() => onAct('pass')} aria-label="Not interested">
-            <X size={18} strokeWidth={1.5} aria-hidden="true" />
+            <X size={26} strokeWidth={2} aria-hidden="true" />
           </button>
           <button className="feed-save" onClick={() => onAct('save')} aria-label="Save for later">
-            <Bookmark size={18} strokeWidth={1.5} aria-hidden="true" />
+            <Bookmark size={26} strokeWidth={2} aria-hidden="true" />
           </button>
         </div>
 
