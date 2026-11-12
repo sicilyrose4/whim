@@ -24,22 +24,18 @@
   min-height: 100dvh;
 }
 
-/* wordmark */
+/* logo placeholder: a plain rectangle until the real logo is designed */
 .wordmark {
-  font-family: var(--font-display);
-  font-weight: 400;
-  letter-spacing: -0.02em;
-  line-height: 1;
-  color: var(--ink);
+  display: inline-block;
+  vertical-align: middle;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--ink) 18%, transparent);
+  border: 1.5px dashed color-mix(in srgb, var(--ink) 45%, transparent);
 }
 
-.wordmark-dot {
-  color: var(--accent-ink);
-}
-
-.wordmark-s { font-size: 24px; }
-.wordmark-m { font-size: 30px; }
-.wordmark-xl { font-size: clamp(88px, 16vw, 148px); }
+.wordmark-s { width: 72px; height: 26px; }
+.wordmark-m { width: 96px; height: 34px; }
+.wordmark-xl { width: clamp(220px, 40vw, 360px); height: clamp(80px, 14vw, 128px); border-radius: 10px; }
 
 /* ── Sidebar ── */
 
@@ -339,7 +335,4 @@
   }
 }
 
-/* the Figma keeps the wordmark's teal dot on the pink look */
-[data-theme='blossom'] .wordmark-dot {
-  color: #1D6878;
-}
+

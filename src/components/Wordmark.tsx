@@ -1,8 +1,4 @@
-/** Type-only wordmark. Swap this component's contents for a real logo later. */
+/** Logo placeholder: a plain rectangle until the real logo is designed. Every logo spot uses this component. */
 export function Wordmark({ size = 'm' }: { size?: 's' | 'm' | 'xl' }) {
-  return (
-    <span className={`wordmark wordmark-${size}`} aria-label="Whim">
-      whim<span className="wordmark-dot" aria-hidden="true">.</span>
-    </span>
-  );
+  return <span className={`wordmark wordmark-${size}`} role="img" aria-label="Whim" />;
 }
