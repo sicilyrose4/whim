@@ -333,14 +333,12 @@ a {
   --muted: #5E6872;
 }
 
-/* ── Phone only (Figma 137:2358): the whole app is one phone-width column ── */
+/* ── Phone only (Figma 137:2358): the app fills the screen edge to edge ── */
 :root {
-  --app-w: 430px;
+  --app-w: 100vw;
 }
 
 #root {
-  max-width: var(--app-w);
-  margin-inline: auto;
   position: relative;
 }
 

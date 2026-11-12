@@ -133,16 +133,14 @@
   flex: 1 1 357px;
   min-height: 150px;
   max-height: 357px;
-  margin-top: 39px;
+  margin: 39px -40px 0; /* full bleed: the picture runs edge to edge */
   transition: max-height 420ms var(--ease-drift), margin-top 420ms var(--ease-drift);
 }
 
 .feed-frame {
   height: 100%;
   overflow: hidden;
-  border-radius: 32px;
   background: #D7E4E8;
-  transition: border-radius 420ms var(--ease-drift);
 }
 
 .feed-frame img {
@@ -167,11 +165,12 @@
   color: #5E6872;
 }
 
-/* comments and hearts, just right of the picture */
+/* comments and hearts, over the picture's top right corner */
 .feed-social {
   position: absolute;
-  top: 0;
-  left: calc(100% + 3px);
+  top: 14px;
+  right: 12px;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.45));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -188,7 +187,7 @@
   padding: 0;
   border: none;
   background: none;
-  color: #000;
+  color: #fff;
 }
 
 .feed-social-btn svg {
@@ -214,14 +213,14 @@
 .feed-count {
   font-size: 16px;
   line-height: 25px;
-  color: #000;
+  color: #fff;
 }
 
 /* Not interested + Save for later: big circles near the picture's bottom corners (Figma 139:2381) */
 .feed-actions {
   display: flex;
   justify-content: space-between;
-  margin: -29px 9px 0 8px;
+  margin: -29px -12px 0 -12px;
   position: relative;
   transition: opacity 260ms;
 }
@@ -287,10 +286,6 @@
   max-height: 146px;
   min-height: 146px;
   margin-top: 17px;
-}
-
-.is-commenting .feed-frame {
-  border-radius: 13.12px;
 }
 
 .is-commenting :is(.feed-social, .feed-actions, .feed-body) {
@@ -483,7 +478,7 @@
 }
 
 .feed-social-btn.is-locked {
-  color: rgba(0, 0, 0, 0.55);
+  color: rgba(255, 255, 255, 0.85);
 }
 
 /* "Watch it first, then you can like it" */
@@ -592,4 +587,21 @@
 
 .reactions .comments-input:focus-visible {
   outline-color: var(--accent);
+}
+
+/* no picture: the counts sit on a pale panel, so they stay dark */
+.feed-frame.is-blank + .feed-social {
+  filter: none;
+}
+
+.feed-frame.is-blank + .feed-social :is(.feed-social-btn, .feed-count) {
+  color: #1E2328;
+}
+
+.feed-frame.is-blank + .feed-social .feed-social-btn.is-locked {
+  color: rgba(30, 35, 40, 0.6);
+}
+
+.feed-frame.is-blank + .feed-social .feed-social-btn.is-liked {
+  color: #D667AB;
 }
