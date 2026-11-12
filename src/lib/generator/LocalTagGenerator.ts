@@ -23,7 +23,7 @@ function hashString(s: string) {
 
 const norm = (s: string) => s.toLowerCase().trim();
 
-const STOPWORDS = new Set(
+export const STOPWORDS = new Set(
   'the and for are but not you all any can had her was one our out has his how its may new now see two who why what when where which with from that this they them then than there their about into more most some such very just also does did do get got make makes made like want know think would could should really things thing stuff work works'.split(' '),
 );
 

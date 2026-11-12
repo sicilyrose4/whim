@@ -37,6 +37,25 @@ export function initialState(): AppState {
   };
 }
 
+/** Pieces with "web-" ids came from a test finder that no longer exists. Strip them out
+ *  (a whim left empty gets searched again on load; a path that used one is let go). */
+function withoutTestPieces(s: AppState): AppState {
+  const test = (id: string) => id.startsWith('web-');
+  const touched =
+    s.whims.some((w) => w.matchedItemIds.some(test)) ||
+    s.paths.some((p) => p.itemIds.some(test)) ||
+    s.saved.some((x) => test(x.itemId)) ||
+    s.finished.some((x) => test(x.itemId));
+  if (!touched) return s;
+  return {
+    ...s,
+    whims: s.whims.map((w) => ({ ...w, matchedItemIds: w.matchedItemIds.filter((id) => !test(id)) })),
+    paths: s.paths.filter((p) => !p.itemIds.some(test)),
+    saved: s.saved.filter((x) => !test(x.itemId)),
+    finished: s.finished.filter((x) => !test(x.itemId)),
+  };
+}
+
 export function loadState(): AppState {
   try {
     const raw = localStorage.getItem(KEY);
@@ -44,7 +63,7 @@ export function loadState(): AppState {
     const parsed = JSON.parse(raw) as Partial<AppState>;
     if (parsed.version !== 1) return initialState();
     // merge so newly added fields always exist
-    const merged = { ...initialState(), ...parsed } as AppState;
+    const merged = withoutTestPieces({ ...initialState(), ...parsed } as AppState);
     // v2: the pink Blossom look becomes the default, and My stack drops its time filter
     if (parsed.lookVersion !== LOOK_VERSION) {
       return { ...merged, theme: DEFAULT_THEME, accent: DEFAULT_ACCENT, timeBudget: null, lookVersion: LOOK_VERSION };

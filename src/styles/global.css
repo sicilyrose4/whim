@@ -183,14 +183,10 @@ a {
   min-height: 44px;
   padding: 0 var(--space-2);
   color: var(--muted);
-  text-decoration: underline;
-  text-decoration-color: var(--line);
-  text-underline-offset: 4px;
 }
 
 .btn-text:hover {
   color: var(--ink);
-  text-decoration-color: currentColor;
 }
 
 /* Pills: selectable chips (aria-pressed drives state) */

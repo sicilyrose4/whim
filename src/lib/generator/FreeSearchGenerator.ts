@@ -1,0 +1,360 @@
+import { rememberFound } from '../library';
+import type { AppState, ContentItem, Format } from '../types';
+import { PATH_LENGTH, type ContentGenerator, type HandContext, type PathPlan } from './ContentGenerator';
+import { LocalTagGenerator, STOPWORDS } from './LocalTagGenerator';
+
+/**
+ * Finds new pieces for whims and paths with free, keyless public search APIs,
+ * called straight from the browser (all four allow it). No server, no account, no cost.
+ *
+ *   articles          essays from long-form magazines (Aeon, Quanta, The Atlantic…),
+ *                     found through the Hacker News archive search
+ *   podcast episodes  iTunes Search
+ *   books             Open Library
+ *   (last resort)     Wikipedia, only when the others come up short
+ *
+ * There's no free keyless source for good video, so videos still come from the library.
+ * The daily stack also stays on the hand-picked library. Any failure falls back to it.
+ */
+
+const TIMEOUT = 8000;
+const EXTRA_STOP = new Set(['is', 'we', 'us', 'our', 'your', 'my', 'me', 'i', 'it', 'a', 'an', 'of', 'to', 'in', 'on', 'or', 'be', 'so', 'if', 'at', 'by']);
+
+/** "why do we dream?" → "dream" */
+export function searchTerms(text: string): string {
+  const words = text
+    .toLowerCase()
+    .replace(/[’']/g, '')
+    .split(/[^a-z0-9]+/)
+    .filter((w) => w.length > 1 && !STOPWORDS.has(w) && !EXTRA_STOP.has(w));
+  return (words.length ? words : [text.trim().toLowerCase()]).slice(0, 5).join(' ');
+}
+
+async function getJSON<T>(url: string): Promise<T> {
+  const res = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT) });
+  if (!res.ok) throw new Error(`${res.status}`);
+  return (await res.json()) as T;
+}
+
+const q = encodeURIComponent;
+
+/** First sentence or two of a description, without HTML. */
+function shortBlurb(text: string, max = 220): string {
+  const plain = text.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  if (plain.length <= max) return plain;
+  const cut = plain.slice(0, max);
+  const end = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('? '), cut.lastIndexOf('! '));
+  return end > 60 ? cut.slice(0, end + 1) : `${cut.replace(/\s+\S*$/, '')}…`;
+}
+
+const titleHasAll = (title: string, terms: string) => {
+  const t = title.toLowerCase();
+  return terms.split(' ').every((w) => t.includes(w.replace(/s$/, '')));
+};
+
+const mentionsAny = (text: string, terms: string) => {
+  const t = text.toLowerCase();
+  return terms.split(' ').some((w) => t.includes(w.replace(/s$/, '')));
+};
+
+function base(query: string, why: string): Pick<ContentItem, 'topics' | 'keywords' | 'why' | 'foundFor'> {
+  return { topics: [], keywords: searchTerms(query).split(' '), why, foundFor: query };
+}
+
+/* ───────── sources ───────── */
+
+interface ItunesEpisode {
+  trackId: number;
+  trackName: string;
+  collectionName: string;
+  artistName?: string;
+  trackViewUrl: string;
+  trackTimeMillis?: number;
+  releaseDate?: string;
+  description?: string;
+  shortDescription?: string;
+  artworkUrl600?: string;
+  artworkUrl160?: string;
+}
+
+async function podcasts(query: string, why: string): Promise<ContentItem[]> {
+  const terms = searchTerms(query);
+  // iTunes matches whole questions well ("why do we dream?" finds episodes with that title)
+  const search = (term: string) =>
+    getJSON<{ results: ItunesEpisode[] }>(
+      `https://itunes.apple.com/search?term=${q(term)}&media=podcast&entity=podcastEpisode&limit=20`,
+    ).then((d) => d.results);
+  let results = await search(query.replace(/[?!.]+$/, ''));
+  if (results.length < 5) results = [...results, ...(await search(terms))];
+  // episodes that name the topic lead; keep iTunes' order otherwise
+  results.sort((a, b) => Number(titleHasAll(b.trackName ?? '', terms)) - Number(titleHasAll(a.trackName ?? '', terms)));
+  const seenShows = new Set<string>();
+  const words = terms.split(' ');
+  // on topic: the episode title names at least half of what was asked about
+  const onTopic = (title: string) =>
+    words.filter((w) => title.toLowerCase().includes(w.replace(/s$/, ''))).length >= Math.ceil(words.length / 2);
+  return results
+    .filter((r) => r.trackViewUrl && r.trackName && (r.trackTimeMillis ?? 0) >= 12 * 60_000 && onTopic(r.trackName))
+    .filter((r) => (seenShows.has(r.collectionName) ? false : (seenShows.add(r.collectionName), true)))
+    .map((r) => ({
+      ...base(query, why),
+      id: `free-pod-${r.trackId}`,
+      title: r.trackName,
+      creator: r.collectionName,
+      source: r.collectionName,
+      year: r.releaseDate ? new Date(r.releaseDate).getFullYear() : undefined,
+      url: r.trackViewUrl,
+      format: 'podcast' as Format,
+      minutes: Math.round((r.trackTimeMillis ?? 30 * 60_000) / 60_000),
+      blurb: shortBlurb(r.shortDescription || r.description || `An episode of ${r.collectionName}.`),
+      thumb: (r.artworkUrl600 || r.artworkUrl160)?.replace(/^http:/, 'https:'),
+    }));
+}
+
+interface OpenLibraryDoc {
+  key: string;
+  subject?: string[];
+  title: string;
+  author_name?: string[];
+  first_publish_year?: number;
+  number_of_pages_median?: number;
+  cover_i?: number;
+  readinglog_count?: number;
+}
+
+const FICTION = /fiction|juvenile|novel|comic|picture book|children|fantasy|romance/;
+
+async function books(query: string, why: string): Promise<ContentItem[]> {
+  const terms = searchTerms(query);
+  const data = await getJSON<{ docs: OpenLibraryDoc[] }>(
+    `https://openlibrary.org/search.json?q=${q(terms)}&language=eng&limit=25&fields=key,title,subject,author_name,first_publish_year,number_of_pages_median,cover_i,readinglog_count`,
+  );
+  return data.docs
+    // nonfiction people actually read, with a cover, that's really about the topic
+    .filter((d) => d.cover_i && d.author_name?.length && (d.readinglog_count ?? 0) >= 30)
+    .filter((d) => {
+      const subjects = (d.subject ?? []).slice(0, 40).join(' ').toLowerCase();
+      return !FICTION.test(subjects) && mentionsAny(`${d.title} ${subjects}`, terms);
+    })
+    .map((d) => {
+      const pages = d.number_of_pages_median ?? 250;
+      const author = d.author_name![0];
+      return {
+        ...base(query, why),
+        id: `free-book-${d.key.split('/').pop()}`,
+        title: d.title,
+        creator: author,
+        source: 'Open Library',
+        year: d.first_publish_year,
+        url: `https://openlibrary.org${d.key}`,
+        format: 'book' as Format,
+        minutes: Math.round(pages * 1.5),
+        lengthNote: `${pages} pages`,
+        blurb: `A ${pages}-page book by ${author}${d.first_publish_year ? `, first published in ${d.first_publish_year}` : ''}.`,
+        thumb: `https://covers.openlibrary.org/b/id/${d.cover_i}-L.jpg`,
+      };
+    });
+}
+
+interface WikiPage {
+  pageid: number;
+  title: string;
+  index: number;
+  length?: number;
+  extract?: string;
+  thumbnail?: { source: string };
+}
+
+async function wikipedia(query: string, why: string): Promise<ContentItem[]> {
+  const terms = searchTerms(query);
+  const data = await getJSON<{ query?: { pages: Record<string, WikiPage> } }>(
+    `https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrsearch=${q(terms)}&gsrlimit=4` +
+      `&prop=extracts|pageimages|info&exintro=1&explaintext=1&exsentences=2&piprop=thumbnail&pithumbsize=600`,
+  );
+  return Object.values(data.query?.pages ?? {})
+    .sort((a, b) => a.index - b.index)
+    .filter((p) => !/disambiguation|^list of/i.test(p.title) && (p.extract?.length ?? 0) > 60)
+    .map((p) => ({
+      ...base(query, why),
+      id: `free-wiki-${p.pageid}`,
+      title: p.title,
+      creator: 'Wikipedia',
+      source: 'Wikipedia',
+      url: `https://en.wikipedia.org/?curid=${p.pageid}`,
+      format: 'article' as Format,
+      // article wikitext runs ~6 characters a word; read at ~230 words a minute
+      minutes: Math.min(45, Math.max(5, Math.round((p.length ?? 20_000) / 6 / 230))),
+      blurb: shortBlurb(p.extract ?? ''),
+      thumb: p.thumbnail?.source,
+    }));
+}
+
+/* Long-form magazines, free to read (no hard paywalls). Tier 1 leads. */
+const MAGAZINES_1 = [
+  'aeon.co', 'psyche.co', 'nautil.us', 'quantamagazine.org', 'theatlantic.com', 'newyorker.com', 'smithsonianmag.com',
+  'knowablemagazine.org', 'noemamag.com', 'hakaimagazine.com', 'undark.org', 'sapiens.org', 'emergencemagazine.org',
+  'orionmagazine.org', 'publicdomainreview.org', 'worksinprogress.co', 'asteriskmag.com', '99percentinvisible.org',
+  'atlasobscura.com', 'damninteresting.com', 'lithub.com', 'theparisreview.org', 'nybooks.com', 'lrb.co.uk',
+  'harpers.org', 'longreads.com', 'thebeliever.net', 'thewalrus.ca', 'granta.com', 'bigthink.com', 'mentalfloss.com',
+  'theconversation.com',
+];
+const MAGAZINES_2 = [
+  'theguardian.com', 'bbc.com', 'npr.org', 'scientificamerican.com', 'nationalgeographic.com', 'newscientist.com',
+  'vox.com', 'wired.com', 'technologyreview.com', 'theverge.com', 'popularmechanics.com',
+];
+
+const onList = (host: string, list: string[]) => list.some((d) => host === d || host.endsWith(`.${d}`));
+
+interface HnHit {
+  objectID: string;
+  title: string;
+  url?: string;
+  created_at_i: number;
+}
+
+async function magazines(query: string, why: string): Promise<ContentItem[]> {
+  const terms = searchTerms(query);
+  const words = terms.split(' ');
+  const data = await getJSON<{ hits: HnHit[] }>(
+    `https://hn.algolia.com/api/v1/search?query=${q(terms)}&tags=story&hitsPerPage=200`,
+  );
+  return data.hits
+    .map((h, rank) => {
+      let host = '';
+      try {
+        host = new URL(h.url ?? '').hostname.replace(/^www\./, '');
+      } catch {
+        /* no link */
+      }
+      const tier = onList(host, MAGAZINES_1) ? 1 : onList(host, MAGAZINES_2) ? 2 : 0;
+      return { h, host, tier, rank };
+    })
+    // a real magazine piece whose headline names every part of the topic
+    .filter(({ h, tier }) => tier > 0 && words.every((w) => new RegExp(`\\b${w.replace(/s$/, '')}`, 'i').test(h.title)))
+    .sort((a, b) => a.tier - b.tier || a.rank - b.rank)
+    .map(({ h, host }) => {
+      const name = MAGAZINE_NAMES[host.split('.').slice(-2).join('.')] ?? host;
+      return {
+        ...base(query, why),
+        id: `free-mag-${h.objectID}`,
+        title: h.title.replace(/\s*\((19|20)\d\d\)$/, ''),
+        creator: name,
+        source: name,
+        year: Number(h.title.match(/\(((?:19|20)\d\d)\)$/)?.[1]) || new Date(h.created_at_i * 1000).getFullYear(),
+        url: h.url!,
+        format: 'longread' as Format,
+        minutes: 15,
+        lengthNote: 'about 15 min',
+        blurb: `A piece from ${name} on ${query.trim().replace(/[?!.]+$/, '')}.`,
+      };
+    });
+}
+
+const MAGAZINE_NAMES: Record<string, string> = {
+  'aeon.co': 'Aeon', 'psyche.co': 'Psyche', 'nautil.us': 'Nautilus', 'quantamagazine.org': 'Quanta Magazine',
+  'theatlantic.com': 'The Atlantic', 'newyorker.com': 'The New Yorker', 'smithsonianmag.com': 'Smithsonian',
+  'knowablemagazine.org': 'Knowable Magazine', 'noemamag.com': 'Noema', 'hakaimagazine.com': 'Hakai Magazine',
+  'undark.org': 'Undark', 'sapiens.org': 'Sapiens', 'emergencemagazine.org': 'Emergence', 'orionmagazine.org': 'Orion',
+  'publicdomainreview.org': 'The Public Domain Review', 'worksinprogress.co': 'Works in Progress',
+  'asteriskmag.com': 'Asterisk', '99percentinvisible.org': '99% Invisible', 'atlasobscura.com': 'Atlas Obscura',
+  'damninteresting.com': 'Damn Interesting', 'lithub.com': 'Literary Hub', 'theparisreview.org': 'The Paris Review',
+  'nybooks.com': 'The New York Review', 'lrb.co.uk': 'London Review of Books', 'harpers.org': 'Harper’s',
+  'longreads.com': 'Longreads', 'thebeliever.net': 'The Believer', 'thewalrus.ca': 'The Walrus', 'granta.com': 'Granta',
+  'bigthink.com': 'Big Think', 'mentalfloss.com': 'Mental Floss', 'theconversation.com': 'The Conversation',
+  'theguardian.com': 'The Guardian', 'bbc.com': 'BBC', 'npr.org': 'NPR', 'scientificamerican.com': 'Scientific American',
+  'nationalgeographic.com': 'National Geographic', 'newscientist.com': 'New Scientist', 'vox.com': 'Vox',
+  'wired.com': 'Wired', 'technologyreview.com': 'MIT Technology Review', 'theverge.com': 'The Verge',
+  'popularmechanics.com': 'Popular Mechanics',
+};
+
+/* ───────── putting it together ───────── */
+
+type Source = (query: string, why: string) => Promise<ContentItem[]>;
+const SOURCES: { format: Format[]; run: Source }[] = [
+  { format: ['longread', 'article'], run: magazines },
+  { format: ['podcast'], run: podcasts },
+  { format: ['book'], run: books },
+];
+
+/** Search every source the person's formats allow, in parallel. Lists keep each source's own ranking.
+ *  Wikipedia comes back separately: it only fills in when the main sources come up short. */
+async function searchAll(query: string, state: AppState): Promise<{ main: ContentItem[][]; extra: ContentItem[] }> {
+  const why = `Because you wondered: ${query.trim()}`;
+  const skip = new Set([...state.notInterested, ...state.finished.map((f) => f.itemId)]);
+  const keep = (items: ContentItem[]) => items.filter((i) => !skip.has(i.id));
+  const allowed = SOURCES.filter((s) => s.format.some((f) => state.formats.includes(f)));
+  const wantWiki = state.formats.includes('article') || state.formats.includes('longread');
+  const [wiki, ...results] = await Promise.allSettled([
+    wantWiki ? wikipedia(query, why) : Promise.resolve([]),
+    ...allowed.map((s) => s.run(query, why)),
+  ]);
+  return {
+    main: results.map((r) => (r.status === 'fulfilled' ? keep(r.value) : [])),
+    extra: wiki.status === 'fulfilled' ? keep(wiki.value) : [],
+  };
+}
+
+/** Take round-robin across sources so one kind doesn't crowd out the rest. */
+function interleave(lists: ContentItem[][], n: number): ContentItem[] {
+  const out: ContentItem[] = [];
+  for (let k = 0; out.length < n && lists.some((l) => l.length > k); k++) {
+    for (const l of lists) if (l[k] && out.length < n) out.push(l[k]);
+  }
+  return out;
+}
+
+/** Gentle way in first (short reads and listens), the deepest piece (a book) last. */
+function orderGentle(items: ContentItem[]): ContentItem[] {
+  return [...items].sort((a, b) => (a.format === 'book' ? 1e5 : a.minutes) - (b.format === 'book' ? 1e5 : b.minutes));
+}
+
+export class FreeSearchGenerator implements ContentGenerator {
+  constructor(private local = new LocalTagGenerator()) {}
+
+  dealHand(ctx: HandContext): string[] {
+    return this.local.dealHand(ctx);
+  }
+
+  reasonFor(item: ContentItem, state: AppState): string {
+    return item.why ?? this.local.reasonFor(item, state);
+  }
+
+  async answerWhim(text: string, state: AppState): Promise<string[]> {
+    try {
+      const { main, extra } = await searchAll(text, state);
+      const picks = interleave(main, 3);
+      for (const i of extra) if (picks.length < 3) picks.push(i);
+      if (picks.length) {
+        rememberFound(picks);
+        const ids = picks.map((i) => i.id);
+        // short on results: let the library's best guesses fill in
+        if (ids.length < 3) for (const id of await this.local.answerWhim(text, state)) if (ids.length < 3) ids.push(id);
+        return ids;
+      }
+    } catch {
+      /* offline or a source is down: the library still answers */
+    }
+    return this.local.answerWhim(text, state);
+  }
+
+  async buildPath(topic: string, state: AppState): Promise<PathPlan> {
+    try {
+      const { main, extra } = await searchAll(topic, state);
+      // a path wants variety: up to two from any one source
+      const picks = interleave(main.map((l) => l.slice(0, 2)), PATH_LENGTH);
+      for (const i of extra.slice(0, 2)) if (picks.length < PATH_LENGTH) picks.push(i);
+      if (picks.length >= 3) {
+        rememberFound(picks);
+        const ids = orderGentle(picks).map((i) => i.id);
+        if (ids.length < PATH_LENGTH) {
+          const local = await this.local.buildPath(topic, state);
+          for (const id of local.itemIds) if (ids.length < PATH_LENGTH && !ids.includes(id)) ids.push(id);
+        }
+        return { topic, itemIds: ids, directMatches: Math.min(picks.length, PATH_LENGTH) };
+      }
+    } catch {
+      /* fall through */
+    }
+    return this.local.buildPath(topic, state);
+  }
+}

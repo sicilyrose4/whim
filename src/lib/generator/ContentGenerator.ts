@@ -15,9 +15,8 @@ export interface HandContext {
 }
 
 /**
- * Everything Whim needs from a "brain". The local implementation scores the
- * seed library by tags; a Claude-backed implementation can slot in later for
- * open-ended topics (see ClaudeGenerator.ts) without touching the UI.
+ * Everything Whim needs from a "brain". LocalTagGenerator scores the seed library by tags;
+ * FreeSearchGenerator adds free public search for whims and paths, without touching the UI.
  */
 export interface PathPlan {
   topic: string;

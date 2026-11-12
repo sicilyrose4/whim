@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useApp } from './lib/state';
-import { isWhimReady, settleWhimSearch } from './lib/actions';
-import { webGenerator } from './lib/generator';
+import { isWhimReady, setWhimMatches } from './lib/actions';
+import { generator } from './lib/generator';
 import { Onboarding } from './onboarding/Onboarding';
 import { Shell, type Route } from './components/Shell';
 import { Today } from './screens/Today';
@@ -38,16 +38,14 @@ export default function App() {
     document.title = state.onboarded ? `${names[route]} · Whim` : 'Whim · Follow a passing curiosity';
   }, [route, state.onboarded]);
 
-  // Whims caught with the finder on search the web in the background. A search that couldn't
-  // reach the finder stays pending and is tried again on the next visit.
-  const searching = useRef(new Set<string>());
+  // A whim with nothing found (caught offline, say) gets one more search per visit.
+  const retried = useRef(new Set<string>());
   useEffect(() => {
-    if (!webGenerator) return;
     for (const w of state.whims) {
-      if (w.search !== 'pending' || searching.current.has(w.id)) continue;
-      searching.current.add(w.id);
-      webGenerator.searchWhim(w.text, state).then((ids) => {
-        if (ids) dispatch({ type: 'update', fn: settleWhimSearch(w.id, ids) });
+      if (w.matchedItemIds.length || retried.current.has(w.id)) continue;
+      retried.current.add(w.id);
+      generator.answerWhim(w.text, state).then((ids) => {
+        if (ids.length) dispatch({ type: 'update', fn: setWhimMatches(w.id, ids) });
       });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

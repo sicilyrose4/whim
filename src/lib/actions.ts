@@ -138,28 +138,17 @@ export function completePathSteps(s: AppState, itemId: string, day: number): App
 
 /* ───────── Whims ───────── */
 
-export const addWhim =
-  (text: string, matchedItemIds: string[], day: number, search?: 'pending') =>
-  (s: AppState): AppState => ({
-    ...s,
-    whims: [
-      { id: `whim-${Date.now().toString(36)}`, text: text.trim(), createdDay: day, matchedItemIds, search },
-      ...s.whims,
-    ],
-  });
-
-/** The web search for a whim came back. Found pieces replace the library's guesses, which only fill in if the web came up short. */
-export const settleWhimSearch = (id: string, foundIds: string[]) => (s: AppState): AppState => ({
+export const addWhim = (text: string, matchedItemIds: string[], day: number) => (s: AppState): AppState => ({
   ...s,
-  whims: s.whims.map((w) =>
-    w.id === id
-      ? {
-          ...w,
-          search: 'done',
-          matchedItemIds: foundIds.length >= 3 ? foundIds.slice(0, 5) : [...new Set([...foundIds, ...w.matchedItemIds])].slice(0, 3),
-        }
-      : w,
-  ),
+  whims: [
+    { id: `whim-${Date.now().toString(36)}`, text: text.trim(), createdDay: day, matchedItemIds },
+    ...s.whims,
+  ],
+});
+
+export const setWhimMatches = (id: string, matchedItemIds: string[]) => (s: AppState): AppState => ({
+  ...s,
+  whims: s.whims.map((w) => (w.id === id ? { ...w, matchedItemIds } : w)),
 });
 
 export const removeWhim = (id: string) => (s: AppState): AppState => ({
@@ -172,5 +161,5 @@ export const markWhimPathed = (id: string) => (s: AppState): AppState => ({
   whims: s.whims.map((w) => (w.id === id ? { ...w, pathStarted: true } : w)),
 });
 
-/** A whim is back as soon as its search is done (right away when Whim runs on its library alone). */
-export const isWhimReady = (w: Whim) => w.search !== 'pending';
+/** A whim is back right away: its matches are ready as soon as it is caught. */
+export const isWhimReady = (_w: Whim) => true;

@@ -117,9 +117,6 @@
 
 .path-row-now .path-row-title {
   font-size: 19px;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  text-decoration-thickness: 1px;
 }
 
 .path-row-title:hover {

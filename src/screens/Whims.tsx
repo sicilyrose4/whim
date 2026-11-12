@@ -78,7 +78,7 @@ export function Whims({ onCapture, onMakePath }: { onCapture: () => void; onMake
                 <WhimDeck itemIds={w.matchedItemIds} label={w.text} />
               ) : (
                 <p className="whim-block-none">
-                  Whim couldn’t find anything that speaks to this directly yet. A path can wander toward it through nearby ideas.
+                  Nothing in Whim’s library speaks to this directly yet. A path can wander toward it through nearby ideas.
                 </p>
               )}
             </section>
@@ -86,21 +86,23 @@ export function Whims({ onCapture, onMakePath }: { onCapture: () => void; onMake
         )}
       </div>
 
-      {/* “Working on it…”: whims Whim is still searching for. Closes to the right with the tab on its edge. */}
+      {/* “Working on it…”: whims still being gathered. Closes to the right with the tab on its edge. */}
       <aside className="working" aria-labelledby="working-h" data-open={panelOpen}>
         <button
           className="working-tab"
           onClick={togglePanel}
           aria-expanded={panelOpen}
           aria-controls="working-body"
-          aria-label={panelOpen ? 'Close Working on it' : 'Open Working on it'}
+          aria-label={panelOpen ? 'Close the side panel' : 'Open the side panel'}
         >
           {panelOpen ? <ChevronRight size={20} aria-hidden="true" /> : <ChevronLeft size={20} aria-hidden="true" />}
         </button>
         <div id="working-body" className="working-body" hidden={!panelOpen}>
-          <h2 id="working-h" className="working-h">Working on it…</h2>
+          <h2 id="working-h" className="working-h">
+            {working.length === 0 ? 'Nothing in the works right now' : 'Working on it…'}
+          </h2>
           {working.length === 0 ? (
-            <p className="working-none">Nothing in the works right now. New whims wait here while Whim looks for things.</p>
+            <p className="working-none">Add a whim to get a curated stack.</p>
           ) : (
             <ul className="working-list">
               {working.map((w) => (

@@ -14,7 +14,14 @@ const FOUND_KEY = 'whim:found';
 
 function readFound(): Record<string, ContentItem> {
   try {
-    return JSON.parse(localStorage.getItem(FOUND_KEY) ?? '{}') as Record<string, ContentItem>;
+    const all = JSON.parse(localStorage.getItem(FOUND_KEY) ?? '{}') as Record<string, ContentItem>;
+    // "web-" pieces came from a test finder that no longer exists: drop them
+    const stale = Object.keys(all).filter((id) => id.startsWith('web-'));
+    if (stale.length) {
+      stale.forEach((id) => delete all[id]);
+      localStorage.setItem(FOUND_KEY, JSON.stringify(all));
+    }
+    return all;
   } catch {
     return {};
   }

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useApp } from '../lib/state';
-import { generator, webGenerator } from '../lib/generator';
+import { generator } from '../lib/generator';
 import { addWhim } from '../lib/actions';
 import './dialog.css';
 import './capture.css';
@@ -20,6 +20,7 @@ export function CaptureSheet({ open, onClose }: { open: boolean; onClose: () => 
   const ref = useRef<HTMLDialogElement>(null);
   const [text, setText] = useState('');
   const [caught, setCaught] = useState(false);
+  const [looking, setLooking] = useState(false);
   const [placeholder, setPlaceholder] = useState(PROMPTS[0]);
 
   useEffect(() => {
@@ -28,6 +29,7 @@ export function CaptureSheet({ open, onClose }: { open: boolean; onClose: () => 
     if (open && !d.open) {
       setText('');
       setCaught(false);
+      setLooking(false);
       setPlaceholder(PROMPTS[Math.floor(Math.random() * PROMPTS.length)]);
       d.showModal();
     }
@@ -37,10 +39,11 @@ export function CaptureSheet({ open, onClose }: { open: boolean; onClose: () => 
   const submit = async (e?: FormEvent) => {
     e?.preventDefault();
     const t = text.trim();
-    if (!t) return;
+    if (!t || looking) return;
+    setLooking(true); // free search takes a second or two
     const matches = await generator.answerWhim(t, state);
-    // with the finder on, the web search runs in the background (App picks up pending whims)
-    dispatch({ type: 'update', fn: addWhim(t, matches, day, webGenerator ? 'pending' : undefined) });
+    setLooking(false);
+    dispatch({ type: 'update', fn: addWhim(t, matches, day) });
     setCaught(true);
     window.setTimeout(() => ref.current?.close(), 1600);
   };
@@ -79,8 +82,8 @@ export function CaptureSheet({ open, onClose }: { open: boolean; onClose: () => 
               enterKeyHint="done"
               maxLength={240}
             />
-            <button type="submit" className="btn capture-save" disabled={!text.trim()}>
-              Save
+            <button type="submit" className="btn capture-save" disabled={!text.trim() || looking}>
+              {looking ? 'Looking…' : 'Save'}
             </button>
           </div>
         </form>

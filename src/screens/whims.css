@@ -2,6 +2,10 @@
 
 :root {
   --working-w: 443px;
+  /* panel closed: the same card as My stack (812px column − 2×72px arrow room − 2×48px peek) */
+  --mini-card: 572px;
+  /* room for the arrows: they sit 114px out from the card, and are 44px wide */
+  --mini-gutter: 136px;
 }
 
 .whims-main {
@@ -12,26 +16,36 @@
   transition: padding 420ms var(--ease-drift);
 }
 
+/* panel open: a compact 424px card (Figma 96:461) */
+.whims-panel-open {
+  --mini-card: 424px;
+}
+
 /* leave room for the open panel (it is fixed to the right edge) */
 .whims-panel-open .whims-main {
   padding-right: calc(var(--working-w) - var(--space-7));
 }
 
-/* one whim: its question, then its deck */
+/* one whim: its question, then its deck, centered in whatever room is left
+   (it slides back to the middle when the panel closes) */
 .whim-block {
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 38px;
 }
 
+/* the heading lines up with the card's left edge */
 .whim-block-head {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-2) var(--space-4);
-  max-width: 600px;
-  padding-left: 77px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  width: min(var(--mini-card), 100%);
+}
+
+.whim-block-actions {
+  margin-left: calc(var(--space-2) * -1);
 }
 
 .whim-block-h {
@@ -67,50 +81,53 @@
 }
 
 .whim-block-none {
-  max-width: 424px;
-  margin-left: 66px;
+  width: min(var(--mini-card), 100%);
   padding: var(--space-5);
   border: 1.5px dashed var(--line);
   border-radius: var(--radius-l);
   color: var(--ink);
 }
 
-/* the smaller deck: 424px cards with arrows tucked close */
+/* the smaller deck: 424px cards, with gutters wide enough that the arrows never leave it */
 .mini-deck {
-  padding-left: 66px;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  padding-inline: var(--mini-gutter);
 }
 
 .mini-deck .stack {
-  width: min(424px, 100%);
+  width: min(var(--mini-card), 100%);
   margin: 0;
+  transition: width 420ms var(--ease-drift);
 }
 
 /* 16px past the farthest card peeking out on each side, as on My stack */
 .mini-deck .nav-prev { left: -114px; }
 .mini-deck .nav-next { right: -114px; }
 
-.mini-deck .card-title {
+.whims-panel-open .mini-deck .card-title {
   font-size: clamp(28px, 3.4vw, 42px);
 }
 
-.mini-deck .card-body {
+.whims-panel-open .mini-deck .card-body {
   grid-template-columns: 1fr 143px;
   gap: 20px;
   min-height: 0;
   padding: 17px 30px 25px 32px;
 }
 
-.mini-deck .card-body-text {
+.whims-panel-open .mini-deck .card-body-text {
   padding-top: 7px;
 }
 
-.mini-deck .card-thumb,
-.mini-deck .card-panel {
+.whims-panel-open .mini-deck .card-thumb,
+.whims-panel-open .mini-deck .card-panel {
   height: 200px;
   min-height: 0;
 }
 
-.mini-deck .panel-verb {
+.whims-panel-open .mini-deck .panel-verb {
   font-size: 30px;
 }
 
@@ -121,6 +138,7 @@
   align-items: flex-start;
   gap: var(--space-3);
   max-width: 520px;
+  margin-inline: auto;
   color: var(--ink);
 }
 
@@ -184,8 +202,11 @@
   color: var(--muted);
 }
 
+/* nothing in the works: the header says so, this line says what to do */
 .working-none {
-  color: var(--muted);
+  margin-top: -23px;
+  font-size: 17px;
+  color: var(--ink);
 }
 
 .working-list {
@@ -262,8 +283,12 @@
     gap: var(--space-4);
   }
 
+  .whim-block {
+    align-items: stretch;
+  }
+
   .whim-block-head {
-    padding-left: 0;
+    width: auto;
   }
 
   .whim-block-h {
@@ -271,26 +296,27 @@
   }
 
   .mini-deck {
-    padding-left: 0;
+    padding-inline: 0;
   }
 
   .mini-deck .stack {
+    flex: 1;
     width: auto;
     margin-inline: 0 20px;
   }
 
-  .mini-deck .card-body {
+  .whims .mini-deck .card-body {
     grid-template-columns: 1fr 104px;
     padding: var(--space-4);
   }
 
-  .mini-deck .card-thumb,
-  .mini-deck .card-panel {
+  .whims .mini-deck .card-thumb,
+  .whims .mini-deck .card-panel {
     height: 132px;
   }
 
   .whim-block-none {
-    margin-left: 0;
+    width: auto;
   }
 
   .working,

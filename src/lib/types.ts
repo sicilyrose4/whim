@@ -18,7 +18,7 @@ export interface ContentItem {
   topics: string[];
   keywords: string[];
   blurb: string;
-  /** Pieces found on the web: their preview image, and why they fit the question. */
+  /** Pieces found by free search: their cover or artwork, and why they fit the question. */
   thumb?: string;
   why?: string;
   foundFor?: string;
@@ -52,10 +52,8 @@ export interface Whim {
   text: string;
   createdDay: number;
   matchedItemIds: string[];
-  /** set once the user turns it into a path */
+  /** set once the user turns it into a five-day path */
   pathStarted?: boolean;
-  /** web search for this whim: still looking, or done (matchedItemIds then holds what it found) */
-  search?: 'pending' | 'done';
 }
 
 export interface AppState {
