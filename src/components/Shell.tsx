@@ -1,17 +1,18 @@
 import type { ReactNode } from 'react';
-import { BookMarked, Feather, Layers, Plus, Route as RouteIcon, Settings } from 'lucide-react';
+import { BookMarked, Feather, History, Layers, Plus, Route as RouteIcon, Settings } from 'lucide-react';
 import { Wordmark } from './Wordmark';
 import './shell.css';
 
-export type Route = 'today' | 'shelf' | 'paths' | 'whims' | 'settings';
+export type Route = 'today' | 'shelf' | 'paths' | 'history' | 'whims' | 'settings';
 
 type NavId = Exclude<Route, 'settings'>;
 
-// Sidebar order follows the wireframe: My stack, Paths, Shelf, Whims.
+// Sidebar order follows the Figma redesign: My stack, Paths, Shelf, History, Whims.
 const NAV: { id: NavId; label: string; short: string; Icon: typeof Layers }[] = [
   { id: 'today', label: 'My stack', short: 'Stack', Icon: Layers },
   { id: 'paths', label: 'Paths', short: 'Paths', Icon: RouteIcon },
   { id: 'shelf', label: 'Shelf', short: 'Shelf', Icon: BookMarked },
+  { id: 'history', label: 'History', short: 'History', Icon: History },
   { id: 'whims', label: 'Whims', short: 'Whims', Icon: Feather },
 ];
 
@@ -51,7 +52,9 @@ export function Shell({ route, onNavigate, onCapture, badges = {}, children }: P
               aria-current={route === n.id ? 'page' : undefined}
               onClick={() => onNavigate(n.id)}
             >
-              <span className="side-dot" aria-hidden="true" />
+              <span className="side-icon" aria-hidden="true">
+                <n.Icon size={18} strokeWidth={1.8} />
+              </span>
               <span className="side-label">{n.label}</span>
               {badge(n.id, n.label)}
             </button>
@@ -78,6 +81,16 @@ export function Shell({ route, onNavigate, onCapture, badges = {}, children }: P
         <button className="topbar-home" onClick={() => onNavigate('today')} aria-label="Whim, go to My stack">
           <Wordmark size="m" />
         </button>
+        <div className="topbar-actions">
+        <button
+          className="icon-btn"
+          aria-label={badges.whims ? `Whims, ${badges.whims} came back` : 'Whims'}
+          aria-current={route === 'whims' ? 'page' : undefined}
+          onClick={() => onNavigate('whims')}
+        >
+          <Feather size={20} strokeWidth={1.6} aria-hidden="true" />
+          {badges.whims ? <span className="nav-badge topbar-badge" aria-hidden="true">{badges.whims}</span> : null}
+        </button>
         <button
           className="icon-btn"
           aria-label="Settings"
@@ -86,6 +99,7 @@ export function Shell({ route, onNavigate, onCapture, badges = {}, children }: P
         >
           <Settings size={20} strokeWidth={1.6} aria-hidden="true" />
         </button>
+        </div>
       </header>
 
       <main id="main" className="page" tabIndex={-1}>
@@ -94,13 +108,13 @@ export function Shell({ route, onNavigate, onCapture, badges = {}, children }: P
 
       {/* Phone tab bar */}
       <nav className="tabbar" aria-label="Main">
-        {[NAV[0], NAV[2]].map((n) => (
+        {[NAV[0], NAV[1]].map((n) => (
           <TabButton key={n.id} n={n} route={route} onNavigate={onNavigate} badge={badge(n.id, n.label)} />
         ))}
         <button className="capture-tab" onClick={onCapture} aria-label="Catch a new whim">
           <Plus size={26} strokeWidth={2} aria-hidden="true" />
         </button>
-        {[NAV[1], NAV[3]].map((n) => (
+        {[NAV[2], NAV[3]].map((n) => (
           <TabButton key={n.id} n={n} route={route} onNavigate={onNavigate} badge={badge(n.id, n.label)} />
         ))}
       </nav>

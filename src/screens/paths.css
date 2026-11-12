@@ -15,25 +15,49 @@
 }
 
 .path-form-label {
-  font-size: 18px;
-  font-weight: 600;
+  font-size: 28px;
+  font-weight: 400;
+  line-height: 1.55;
+  color: var(--on-bg);
+}
+
+/* first section on the page when there are no paths yet */
+.path-start:not(.path-start-below) {
+  padding-top: var(--space-6);
 }
 
 /* when a path is underway, the builder sits beneath it as a quieter second section */
 .path-start-below {
+  margin-top: var(--space-7);
   padding-top: var(--space-6);
-  border-top: 1px solid var(--line);
-}
-
-.path-start-below .path-form-label {
-  font-family: var(--font-display);
-  font-size: 28px;
-  font-weight: 400;
+  border-top: 1px solid var(--accent);
 }
 
 .path-form-hint {
   margin-top: calc(var(--space-2) * -1);
   font-size: 16px;
+  color: var(--on-bg-soft);
+}
+
+.path-suggest-label {
+  font-size: 12px;
+  line-height: 1.55;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+/* suggestion pills sit straight on the page colour: filled accent, pale text (Figma) */
+.pill.pill-suggest {
+  background: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 70%, white);
+  color: var(--well);
+}
+
+.pill.pill-suggest:hover {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--surface);
 }
 
 .path-preview {
@@ -49,11 +73,14 @@
   min-height: 56px;
   font-size: 18px;
   padding: 0 var(--space-5);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
 }
 
 .path-form-row .btn {
   min-height: 56px;
   flex: none;
+  font-weight: 500;
 }
 
 .path-suggest {
@@ -86,8 +113,7 @@
 
 .path-preview-h {
   font-size: clamp(34px, 5vw, 48px);
-  font-style: italic;
-  font-weight: 330;
+  font-weight: 400;
 }
 
 .path-preview-note {
@@ -122,7 +148,7 @@
   font-size: 12px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .preview-first {
@@ -154,9 +180,19 @@
   margin-bottom: var(--space-7);
 }
 
+.paths-current {
+  margin: var(--space-8) 0 0;
+}
+
+.paths-current + .path-start-below,
+.paths-current + .path-preview {
+  margin-top: var(--space-7);
+}
+
 .section-h {
   font-size: 28px;
   margin-bottom: var(--space-4);
+  color: var(--on-bg);
 }
 
 .paths-grid {

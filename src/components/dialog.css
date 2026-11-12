@@ -40,7 +40,7 @@
 
 .sheet-h em {
   font-style: italic;
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .sheet-actions {
@@ -68,7 +68,7 @@
 }
 
 .sheet-note:focus-visible {
-  border-color: var(--accent);
+  border-color: var(--accent-ink);
   border-radius: var(--radius-m);
 }
 

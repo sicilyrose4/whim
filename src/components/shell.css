@@ -17,7 +17,7 @@
 }
 
 :root {
-  --sidebar-w: 200px;
+  --sidebar-w: 207px;
 }
 
 .shell {
@@ -27,16 +27,14 @@
 /* wordmark */
 .wordmark {
   font-family: var(--font-display);
-  font-style: italic;
   font-weight: 400;
-  font-variation-settings: 'SOFT' 100, 'opsz' 144;
   letter-spacing: -0.02em;
   line-height: 1;
   color: var(--ink);
 }
 
 .wordmark-dot {
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .wordmark-s { font-size: 24px; }
@@ -53,11 +51,18 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
-  padding: var(--space-5) var(--space-4) var(--space-5);
-  background: color-mix(in srgb, var(--surface) 72%, transparent);
-  border-right: 1px solid var(--line);
+  padding: 22px 20px 35px;
+  background: var(--sidebar);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
+}
+
+[data-theme='blossom'] .sidebar {
+  gap: 40px;
+}
+
+:root:not([data-theme='blossom']) .sidebar {
+  border-right: 1px solid var(--line);
 }
 
 .side-logo {
@@ -84,7 +89,7 @@
   border: none;
   border-radius: var(--radius-m);
   background: transparent;
-  color: var(--muted);
+  color: var(--nav-muted);
   font-size: 16px;
   font-weight: 500;
   text-align: left;
@@ -100,22 +105,24 @@
   color: var(--ink);
 }
 
-/* hollow circle → filled when active, as in the wireframe */
-.side-dot {
-  width: 22px;
-  height: 22px;
+/* each item has its own icon; the current page's icon sits in a filled ink circle (the Figma's filled dot) */
+.side-icon {
+  width: 30px;
+  height: 30px;
+  margin: 0 -4px;
   flex: none;
+  display: grid;
+  place-items: center;
   border-radius: 50%;
-  border: 1.5px solid currentColor;
-  transition: background 250ms, border-color 250ms, transform 300ms var(--ease-drift);
+  transition: background 250ms, color 250ms, transform 300ms var(--ease-drift);
 }
 
-.side-item[aria-current='page'] .side-dot {
+.side-item[aria-current='page'] .side-icon {
   background: var(--ink);
-  border-color: var(--ink);
+  color: var(--surface);
 }
 
-.side-item:hover .side-dot {
+.side-item:hover .side-icon {
   transform: scale(1.08);
 }
 
@@ -156,7 +163,7 @@
   border: none;
   border-radius: var(--radius-m);
   background: var(--ink);
-  color: var(--bg);
+  color: var(--surface);
   font-size: 16px;
   font-weight: 600;
   transition: transform 260ms var(--ease-drift), background 200ms;
@@ -224,6 +231,26 @@
     -webkit-backdrop-filter: blur(14px);
   }
 
+  .topbar-actions {
+    display: flex;
+    gap: var(--space-2);
+  }
+
+  .topbar-actions .icon-btn {
+    position: relative;
+  }
+
+  .topbar-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 18px;
+    height: 18px;
+    line-height: 18px;
+    font-size: 11px;
+    padding: 0 4px;
+  }
+
   .topbar-home {
     background: none;
     border: none;
@@ -270,7 +297,7 @@
   }
 
   .nav-tab[aria-current='page'] {
-    color: var(--accent);
+    color: var(--accent-ink);
   }
 
   .nav-tab-icon {
@@ -310,4 +337,9 @@
   .capture-tab:active {
     transform: scale(0.94);
   }
+}
+
+/* the Figma keeps the wordmark's teal dot on the pink look */
+[data-theme='blossom'] .wordmark-dot {
+  color: #1D6878;
 }

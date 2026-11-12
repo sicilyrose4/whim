@@ -7,7 +7,7 @@
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: 28px;
 }
 
 .hand-head {
@@ -22,14 +22,19 @@
   justify-content: flex-end;
 }
 
+.hand-head:not(.hand-head-end) {
+  justify-content: center;
+}
+
 .hand-reason {
-  color: var(--muted);
+  color: var(--on-bg);
   font-size: 16px;
+  text-align: center;
 }
 
 .hand-reason strong {
-  color: var(--ink);
-  font-weight: 600;
+  color: var(--on-bg);
+  font-weight: 700;
 }
 
 /* stack: a deck. Cards already flipped past rest on the left, cards to come wait on the right. */
@@ -110,6 +115,7 @@
   justify-content: space-between;
   gap: var(--space-4);
   padding: var(--space-5) var(--space-5) var(--space-5) var(--space-6);
+  background: var(--surface);
 }
 
 .card-top-text {
@@ -122,7 +128,9 @@
 
 .card-title {
   font-size: clamp(30px, 3.8vw, 42px);
-  font-weight: 380;
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
   text-wrap: balance;
 }
 
@@ -145,9 +153,9 @@
   border: none;
   border-radius: var(--radius-pill);
   background: var(--ink);
-  color: var(--bg);
+  color: var(--surface);
   font-size: 17px;
-  font-weight: 600;
+  font-weight: 400;
   transition: background 200ms, transform 200ms var(--ease-drift);
 }
 
@@ -166,21 +174,57 @@
   cursor: not-allowed;
 }
 
-/* tinted body: description + type panel */
+/* tinted body: length + description on the left, a picture of the piece on the right */
 
 .card-body {
+  flex: 1;
   display: grid;
   grid-template-columns: 1fr 172px;
+  align-items: start;
   gap: var(--space-5);
-  padding: var(--space-5) var(--space-5) var(--space-5) var(--space-6);
-  background: color-mix(in srgb, var(--accent) 7%, var(--surface));
+  min-height: 280px;
+  padding: var(--space-5) var(--space-5) var(--space-6) var(--space-6);
+  background: var(--well);
   border-top: 1px solid color-mix(in srgb, var(--accent) 12%, var(--line));
+}
+
+[data-theme='blossom'] .card-body {
+  border-top-color: #BDCCD4;
+}
+
+.card-body-text {
+  display: flex;
+  flex-direction: column;
+  gap: 41px;
+  max-width: 318px;
+}
+
+.card-len {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.55;
+  letter-spacing: -0.01em;
 }
 
 .card-blurb {
   font-size: 18px;
   line-height: 1.55;
-  align-self: center;
+}
+
+.card-thumb {
+  height: 200px;
+  border-radius: var(--radius-m);
+  overflow: hidden;
+  background: #D7E4E8;
+}
+
+.card-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.8;
+  pointer-events: none;
 }
 
 .card-panel {
@@ -214,11 +258,10 @@
 .panel-verb {
   position: relative;
   font-family: var(--font-display);
-  font-style: italic;
-  font-weight: 330;
+  font-weight: 300;
   font-size: 40px;
   line-height: 1;
-  color: var(--accent);
+  color: var(--accent-ink);
   margin-bottom: auto;
 }
 
@@ -254,7 +297,7 @@
   padding: 0 var(--space-2);
   border: none;
   background: none;
-  color: var(--muted);
+  color: var(--on-bg);
   font-size: 17px;
   transition: color 200ms;
 }
@@ -273,6 +316,10 @@
   color: var(--ink);
 }
 
+[data-theme='blossom'] .pass-btn:hover {
+  color: var(--on-bg);
+}
+
 .pass-btn:hover .pass-icon {
   background: var(--ink);
   border-color: var(--ink);
@@ -280,12 +327,12 @@
 }
 
 .save-btn {
-  min-height: 56px;
+  min-height: 48px;
   min-width: 220px;
   background: var(--accent);
   color: var(--on-accent);
-  font-size: 17px;
-  font-weight: 600;
+  font-size: 16px;
+  font-weight: 500;
 }
 
 .save-btn:hover {
@@ -322,6 +369,19 @@
   background: var(--surface);
   border-color: var(--line);
   color: var(--muted);
+}
+
+/* pink look: translucent pink arrows with a pale rim, per the Figma */
+[data-theme='blossom'] .nav-arrow,
+[data-theme='blossom'] .nav-arrow:disabled {
+  background: #DCA7CC;
+  border-color: #FAE4F4;
+  color: #FFFFFF;
+}
+
+[data-theme='blossom'] .nav-arrow:not(:disabled):hover {
+  background: var(--ink);
+  border-color: var(--ink);
 }
 
 /* 16px past the farthest card peeking out on each side (48px margin + 54px peek - 48px margin) */
@@ -391,11 +451,24 @@
   .card-body {
     grid-template-columns: 1fr 104px;
     gap: var(--space-3);
+    min-height: 0;
     padding: var(--space-4) var(--space-4) var(--space-4) var(--space-5);
+  }
+
+  .card-body-text {
+    gap: var(--space-3);
+  }
+
+  .card-len {
+    font-size: 17px;
   }
 
   .card-blurb {
     font-size: 16px;
+  }
+
+  .card-thumb {
+    height: 132px;
   }
 
   .card-panel {

@@ -83,4 +83,6 @@ export interface AppState {
   pendingFinish: string | null;
   /** notices closed with × (e.g. "path:<id>:<step>", "whims:<day>") */
   dismissedNotices: string[];
+  /** which default look the user has been moved onto (see storage.ts) */
+  lookVersion?: number;
 }

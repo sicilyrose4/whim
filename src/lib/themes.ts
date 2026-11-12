@@ -2,8 +2,8 @@
 // Every theme defines the full token set; accents have a light-surface and a
 // dark-surface variant so contrast always holds (checked against AA for text).
 
-export type ThemeId = 'paper' | 'mist' | 'meadow' | 'dusk' | 'night' | 'tide';
-export type AccentId = 'amber' | 'rose' | 'moss' | 'sea' | 'iris' | 'clay';
+export type ThemeId = 'blossom' | 'paper' | 'mist' | 'meadow' | 'dusk' | 'night' | 'tide';
+export type AccentId = 'pink' | 'amber' | 'rose' | 'moss' | 'sea' | 'iris' | 'clay';
 
 export interface Theme {
   id: ThemeId;
@@ -19,6 +19,13 @@ export interface Theme {
     line: string;      // hairlines
     haze1: string;     // drifting background haze
     haze2: string;
+    /** optional extras; fall back to the base tokens when a theme leaves them out */
+    sidebar?: string;   // sidebar panel
+    onBg?: string;      // text set straight on the page colour
+    onBgSoft?: string;  // quieter text on the page colour
+    navMuted?: string;  // inactive nav items
+    well?: string;      // tinted lower half of cards
+    accentInk?: string; // accent used as text on light surfaces
   };
 }
 
@@ -30,6 +37,14 @@ export interface Accent {
 }
 
 export const THEMES: Theme[] = [
+  {
+    id: 'blossom', label: 'Blossom', note: 'Pink and bright', dark: false,
+    tokens: {
+      bg: '#DE95C2', surface: '#FBFCFD', sunken: '#FAE4F4', ink: '#1E2328', muted: '#5E6872', line: '#D3DAE0',
+      haze1: '#D6E4EE', haze2: '#EADFEA',
+      sidebar: '#D98ABB', onBg: '#FFFFFF', onBgSoft: '#FFEBF7', navMuted: '#5B394E', well: '#FAE4F4', accentInk: '#A8357C',
+    },
+  },
   {
     id: 'paper', label: 'Paper', note: 'Warm and quiet', dark: false,
     tokens: { bg: '#F6F2EA', surface: '#FFFDF8', sunken: '#EEE8DC', ink: '#24211C', muted: '#6B6458', line: '#DDD5C6', haze1: '#F2D9BF', haze2: '#DCE3EE' },
@@ -57,6 +72,7 @@ export const THEMES: Theme[] = [
 ];
 
 export const ACCENTS: Accent[] = [
+  { id: 'pink',  label: 'Pink',  onLight: '#D667AB', onDark: '#F3A6D2' },
   { id: 'amber', label: 'Amber', onLight: '#A6521A', onDark: '#F0A869' },
   { id: 'rose',  label: 'Rose',  onLight: '#A93D5A', onDark: '#F29AB0' },
   { id: 'moss',  label: 'Moss',  onLight: '#4B6E2E', onDark: '#A9D18A' },
@@ -65,8 +81,8 @@ export const ACCENTS: Accent[] = [
   { id: 'clay',  label: 'Clay',  onLight: '#8F4A3A', onDark: '#E7A592' },
 ];
 
-export const DEFAULT_THEME: ThemeId = 'paper';
-export const DEFAULT_ACCENT: AccentId = 'amber';
+export const DEFAULT_THEME: ThemeId = 'blossom';
+export const DEFAULT_ACCENT: AccentId = 'pink';
 
 export function getTheme(id: ThemeId): Theme {
   return THEMES.find((t) => t.id === id) ?? THEMES[0];
@@ -93,6 +109,12 @@ export function applyTheme(themeId: ThemeId, accentId: AccentId) {
     '--haze-1': t.haze1,
     '--haze-2': t.haze2,
     '--accent': a,
+    '--accent-ink': theme.dark ? a : t.accentInk && accent.id === 'pink' ? t.accentInk : a,
+    '--sidebar': t.sidebar ?? `color-mix(in srgb, ${t.surface} 72%, transparent)`,
+    '--on-bg': t.onBg ?? t.ink,
+    '--on-bg-soft': t.onBgSoft ?? t.muted,
+    '--nav-muted': t.navMuted ?? t.muted,
+    '--well': t.well ?? `color-mix(in srgb, ${a} 7%, ${t.surface})`,
     // Text that sits on a filled accent button
     '--on-accent': theme.dark ? t.bg : '#FFFFFF',
   };

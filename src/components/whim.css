@@ -18,7 +18,6 @@
   font-family: var(--font-display);
   font-style: italic;
   font-weight: 330;
-  font-variation-settings: 'SOFT' 100, 'opsz' 72;
   font-size: clamp(24px, 3vw, 30px);
   line-height: 1.25;
   text-wrap: balance;
@@ -48,7 +47,7 @@
 }
 
 .whim-ready .whim-when {
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .whim-answers {

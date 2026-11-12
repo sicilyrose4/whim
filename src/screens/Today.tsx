@@ -3,7 +3,6 @@ import { ArrowRight, X } from 'lucide-react';
 import { useApp } from '../lib/state';
 import { availableStep, ensureHand, handSignature, isPathDone, isWhimReady } from '../lib/actions';
 import { Hand } from '../components/Hand';
-import { TodayControls } from '../components/TodayControls';
 import './screens.css';
 
 interface Props {
@@ -12,7 +11,7 @@ interface Props {
   onGoWhims: () => void;
 }
 
-/** "My stack": one card at a time, centered, per the wireframe. */
+/** "My stack": one card at a time, centered, per the Figma redesign. */
 export function Today({ onGoShelf, onGoPaths, onGoWhims }: Props) {
   const { state, day, dispatch } = useApp();
   const sig = handSignature(state);
@@ -74,16 +73,13 @@ export function Today({ onGoShelf, onGoPaths, onGoWhims }: Props) {
 
   return (
     <div className="stack-page">
-      <header className="stack-header">
-        <h1 className="stack-title">My stack</h1>
-        <TodayControls />
-      </header>
+      {/* the Figma drops the visible page header; the title stays for screen readers */}
+      <h1 className="visually-hidden">My stack</h1>
 
       {toastList && <div className="toast-anchor">{toastList}</div>}
 
       <div className="stack-screen">
-      <Hand onGoShelf={onGoShelf} />
-
+        <Hand onGoShelf={onGoShelf} />
       </div>
     </div>
   );

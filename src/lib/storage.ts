@@ -3,6 +3,8 @@ import { ALL_FORMATS } from '../data/interests';
 import { DEFAULT_ACCENT, DEFAULT_THEME } from './themes';
 
 const KEY = 'whim:v1';
+/** bump to move everyone onto a new default look once */
+const LOOK_VERSION = 2;
 
 export function todayISO(): string {
   const d = new Date();
@@ -10,8 +12,6 @@ export function todayISO(): string {
 }
 
 export function initialState(): AppState {
-  const prefersDark =
-    typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: dark)').matches;
   return {
     version: 1,
     onboarded: false,
@@ -21,7 +21,7 @@ export function initialState(): AppState {
     customInterests: [],
     formats: [...ALL_FORMATS],
     timeBudget: null,
-    theme: prefersDark ? 'night' : DEFAULT_THEME,
+    theme: DEFAULT_THEME,
     accent: DEFAULT_ACCENT,
     saved: [],
     notInterested: [],
@@ -33,6 +33,7 @@ export function initialState(): AppState {
     handSig: {},
     pendingFinish: null,
     dismissedNotices: [],
+    lookVersion: LOOK_VERSION,
   };
 }
 
@@ -43,7 +44,12 @@ export function loadState(): AppState {
     const parsed = JSON.parse(raw) as Partial<AppState>;
     if (parsed.version !== 1) return initialState();
     // merge so newly added fields always exist
-    return { ...initialState(), ...parsed } as AppState;
+    const merged = { ...initialState(), ...parsed } as AppState;
+    // v2: the pink Blossom look becomes the default, and My stack drops its time filter
+    if (parsed.lookVersion !== LOOK_VERSION) {
+      return { ...merged, theme: DEFAULT_THEME, accent: DEFAULT_ACCENT, timeBudget: null, lookVersion: LOOK_VERSION };
+    }
+    return merged;
   } catch {
     return initialState();
   }

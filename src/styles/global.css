@@ -3,21 +3,28 @@
    Everything else that defines the look lives here. */
 
 :root {
-  /* fallback = Paper theme, so first paint is never unstyled */
-  --bg: #F6F2EA;
-  --surface: #FFFDF8;
-  --sunken: #EEE8DC;
-  --ink: #24211C;
-  --muted: #6B6458;
-  --line: #DDD5C6;
-  --haze-1: #F2D9BF;
-  --haze-2: #DCE3EE;
-  --accent: #A6521A;
+  /* fallback = Blossom theme, so first paint is never unstyled */
+  --bg: #DE95C2;
+  --surface: #FBFCFD;
+  --sunken: #FAE4F4;
+  --ink: #1E2328;
+  --muted: #5E6872;
+  --line: #D3DAE0;
+  --haze-1: #D6E4EE;
+  --haze-2: #EADFEA;
+  --accent: #D667AB;
+  --accent-ink: #A8357C;
   --on-accent: #FFFFFF;
+  --sidebar: #D98ABB;
+  --on-bg: #FFFFFF;
+  --on-bg-soft: #FFEBF7;
+  --nav-muted: #5B394E;
+  --well: #FAE4F4;
 
-  --font-display: 'Fraunces', 'Iowan Old Style', Georgia, serif;
-  --font-body: 'Instrument Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  /* One family throughout, per the Figma redesign. Outfit has no italic, so italics stay upright. */
+  --font-display: 'Outfit', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-body: 'Outfit', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'Outfit', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   --radius-s: 10px;
   --radius-m: 18px;
@@ -59,13 +66,13 @@ body {
   font-size: 17px;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
+  font-synthesis: none;
   transition: background-color 400ms var(--ease-drift), color 400ms var(--ease-drift);
 }
 
 h1, h2, h3, h4 {
   font-family: var(--font-display);
   font-weight: 400;
-  font-variation-settings: 'SOFT' 100, 'opsz' 96;
   line-height: 1.1;
   margin: 0;
   letter-spacing: -0.01em;
@@ -88,7 +95,7 @@ button {
 }
 
 a {
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 /* Visible, consistent focus everywhere */
@@ -202,12 +209,12 @@ a {
 }
 
 .pill:hover {
-  border-color: var(--accent);
+  border-color: var(--accent-ink);
 }
 
 .pill[aria-pressed='true'] {
   background: var(--accent);
-  border-color: var(--accent);
+  border-color: var(--accent-ink);
   color: var(--on-accent);
 }
 
@@ -308,4 +315,18 @@ a {
   .accent-dot[aria-pressed='true'] {
     outline: 3px solid Highlight;
   }
+}
+
+/* ── Blossom (pink) look: details from the Figma redesign ── */
+[data-theme='blossom'] .btn-primary {
+  background: var(--ink);
+  color: var(--surface);
+}
+
+[data-theme='blossom'] .btn-primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--ink) 82%, var(--accent));
+}
+
+[data-theme='blossom'] .masthead-sub {
+  color: var(--ink);
 }

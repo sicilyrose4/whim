@@ -77,12 +77,8 @@ export function Paths({ seed, onSeedUsed }: Props) {
 
   return (
     <div className="paths rise">
-      <header className="masthead">
-        <h1 className="masthead-h">Paths</h1>
-        {active.length === 0 && (
-          <p className="masthead-sub">Name something you’re curious about. Whim gives you five pieces, one a day, from a gentle start to the deep end.</p>
-        )}
-      </header>
+      {/* the Figma has no visible page title: current paths lead, then the builder */}
+      <h1 className="visually-hidden">Paths</h1>
 
       {/* ── active ── */}
       {active.length > 0 && (
@@ -110,9 +106,7 @@ export function Paths({ seed, onSeedUsed }: Props) {
                 <label htmlFor="path-topic" className="path-form-label">
                   I want to know more about…
                 </label>
-                {active.length > 0 && (
-                  <p className="muted path-form-hint">Five pieces, one a day, from a gentle start to the deep end.</p>
-                )}
+                <p className="path-form-hint">We’ll curate 5 pieces of content that feed your curiosity.</p>
                 <div className="path-form-row">
                   <input
                     id="path-topic"
@@ -129,10 +123,10 @@ export function Paths({ seed, onSeedUsed }: Props) {
                 </div>
               </form>
               <div className="path-suggest">
-                <p className="meta">Or try</p>
+                <p className="path-suggest-label">Or try</p>
                 <div className="pill-row pill-row-compact">
                   {[...new Set([...suggestions, ...EXAMPLES])].slice(0, 8).map((s) => (
-                    <button key={s} className="pill pill-s" onClick={() => build(undefined, s)}>
+                    <button key={s} className="pill pill-s pill-suggest" onClick={() => build(undefined, s)}>
                       {s}
                     </button>
                   ))}

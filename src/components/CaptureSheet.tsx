@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useApp } from '../lib/state';
 import { generator } from '../lib/generator/LocalTagGenerator';
 import { addWhim } from '../lib/actions';
@@ -14,7 +14,7 @@ const PROMPTS = [
   'How did people navigate before maps?',
 ];
 
-/** Two taps and a sentence: + → type → Enter. */
+/** + Whim: a card beside the sidebar (Figma) — type a topic or question, Enter or Save. */
 export function CaptureSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { state, day, dispatch } = useApp();
   const ref = useRef<HTMLDialogElement>(null);
@@ -44,13 +44,6 @@ export function CaptureSheet({ open, onClose }: { open: boolean; onClose: () => 
     window.setTimeout(() => ref.current?.close(), 1600);
   };
 
-  const onKey = (e: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault();
-      submit();
-    }
-  };
-
   return (
     <dialog
       ref={ref}
@@ -67,31 +60,27 @@ export function CaptureSheet({ open, onClose }: { open: boolean; onClose: () => 
           <p className="caught-msg">Caught. Let it drift. Whim will bring you something tomorrow.</p>
         </div>
       ) : (
-        <form className="sheet-body" onSubmit={submit}>
-          <h2 id="capture-h" className="sheet-h capture-h">What are you wondering?</h2>
-          <label htmlFor="capture-input" className="visually-hidden">Your question or passing thought</label>
-          <textarea
-            id="capture-input"
-            className="capture-input"
-            rows={2}
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            onKeyDown={onKey}
-            placeholder={placeholder}
-            autoFocus
-            enterKeyHint="done"
-            maxLength={240}
-          />
-          <div className="capture-foot">
-            <p className="meta capture-hint">Enter to catch it</p>
-            <div className="capture-actions">
-              <button type="button" className="btn btn-text" onClick={() => ref.current?.close()}>
-                Cancel
-              </button>
-              <button type="submit" className="btn btn-primary" disabled={!text.trim()}>
-                Catch it
-              </button>
-            </div>
+        <form className="sheet-body capture-body" onSubmit={submit}>
+          <h2 id="capture-h" className="capture-h">
+            Enter a topic you want to learn more about or a question you want answered.
+          </h2>
+          <div className="capture-row">
+            <label htmlFor="capture-input" className="visually-hidden">Your topic or question</label>
+            <input
+              id="capture-input"
+              className="capture-input"
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              placeholder="What are you wondering?"
+              title={`For example: ${placeholder}`}
+              autoComplete="off"
+              autoFocus
+              enterKeyHint="done"
+              maxLength={240}
+            />
+            <button type="submit" className="btn capture-save" disabled={!text.trim()}>
+              Save
+            </button>
           </div>
         </form>
       )}

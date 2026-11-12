@@ -5,6 +5,7 @@ import { getItem, hasRealUrl } from '../lib/library';
 import { reasonParts } from '../lib/generator/LocalTagGenerator';
 import { notInterested, openItem, saveForLater, HAND_SIZE } from '../lib/actions';
 import { formatInfo, lengthLabel, SINGULAR } from '../lib/format';
+import { thumbFor } from '../lib/thumbs';
 import type { ContentItem } from '../lib/types';
 import './hand.css';
 
@@ -209,18 +210,26 @@ export function Hand({ onGoShelf, toolbar }: Props) {
                   disabled={!hasRealUrl(item)}
                   title={hasRealUrl(item) ? undefined : 'Link still being checked'}
                 >
-                  Open <ArrowUpRight size={18} aria-hidden="true" />
+                  {fi.verb} <ArrowUpRight size={18} aria-hidden="true" />
                   <span className="visually-hidden">(opens in a new tab)</span>
                 </button>
               </div>
 
               <div className="card-body">
-                <p className="card-blurb">{item.blurb}</p>
-                <div className={`card-panel panel-${fi.verb.toLowerCase()}`}>
-                  <span className="panel-verb">{fi.verb}</span>
-                  <span className="panel-len">{lengthLabel(item)}</span>
-                  <span className="panel-kind">{SINGULAR[item.format]} · {item.source}</span>
+                <div className="card-body-text">
+                  <p className="card-len">{lengthLabel(item)}</p>
+                  <p className="card-blurb">{item.blurb}</p>
                 </div>
+                {thumbFor(item.id) ? (
+                  <div className="card-thumb">
+                    <img src={thumbFor(item.id)} alt="" loading={Math.abs(k) <= 1 ? 'eager' : 'lazy'} draggable={false} />
+                  </div>
+                ) : (
+                  <div className={`card-panel panel-${fi.verb.toLowerCase()}`}>
+                    <span className="panel-verb">{fi.verb}</span>
+                    <span className="panel-kind">{SINGULAR[item.format]} · {item.source}</span>
+                  </div>
+                )}
               </div>
             </article>
           );

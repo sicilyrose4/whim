@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Shuffle } from 'lucide-react';
 import { useApp } from '../lib/state';
 import { getItem } from '../lib/library';
@@ -20,9 +20,9 @@ const TIMES: { id: TimeBudget | null; label: string }[] = [
   { id: 'evening', label: 'An evening' },
 ];
 
-export function Shelf({ onGoToday }: { onGoToday: () => void }) {
+/** Shelf (saved for later) and History (finished) share this screen. */
+export function Shelf({ view, onGoToday }: { view: View; onGoToday: () => void }) {
   const { state, day } = useApp();
-  const [view, setView] = useState<View>('saved');
   const [format, setFormat] = useState<Format | null>(null);
   const [time, setTime] = useState<TimeBudget | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
@@ -59,43 +59,23 @@ export function Shelf({ onGoToday }: { onGoToday: () => void }) {
     setOpenId(choice.item.id);
   };
 
-  const switchView = (v: View) => {
-    setView(v);
+  // a fresh set of filters for each screen
+  useEffect(() => {
     setFormat(null);
     setTime(null);
-  };
+  }, [view]);
 
   return (
     <div className="shelf rise">
       <header className="masthead shelf-head">
-        <h1 className="masthead-h">Shelf</h1>
-        <p className="masthead-sub">
-          {view === 'saved'
-            ? savedItems.length
-              ? `${savedItems.length} ${savedItems.length === 1 ? 'thing' : 'things'} waiting for the right moment.`
-              : 'Things you save for later will wait here.'
-            : finishedItems.length
-              ? `${finishedItems.length} finished${finishedThisMonth ? `, ${finishedThisMonth} in the last month` : ''}.`
-              : 'What you finish, and anything you noted about it, lives here.'}
-        </p>
-      </header>
-
-      <div className="shelf-bar">
-        <div className="seg shelf-tabs" role="group" aria-label="Shelf view">
-          <button className="seg-btn" aria-pressed={view === 'saved'} onClick={() => switchView('saved')}>
-            Saved <span className="count">{savedItems.length}</span>
-          </button>
-          <button className="seg-btn" aria-pressed={view === 'finished'} onClick={() => switchView('finished')}>
-            Finished <span className="count">{finishedItems.length}</span>
-          </button>
-        </div>
-
-        {view === 'saved' && savedItems.length > 1 && (
-          <button className="btn btn-primary pick-btn" onClick={pickOne} disabled={!filtered.length}>
-            <Shuffle size={18} aria-hidden="true" /> Pick one for me
-          </button>
+        <h1 className="masthead-h">{view === 'saved' ? 'Shelf' : 'History'}</h1>
+        {view === 'finished' && (
+          <p className="masthead-sub">
+            Review content you’ve completed.
+            {finishedItems.length > 0 && finishedThisMonth > 0 && ` ${finishedThisMonth} in the last month.`}
+          </p>
         )}
-      </div>
+      </header>
 
       {source.length > 0 && (
         <div className="shelf-filters">
@@ -117,16 +97,23 @@ export function Shelf({ onGoToday }: { onGoToday: () => void }) {
               ))}
             </div>
           </fieldset>
-          <fieldset className="control-group">
-            <legend className="control-legend">I have…</legend>
-            <div className="seg">
-              {TIMES.map((t) => (
-                <button key={t.label} className="seg-btn" aria-pressed={time === t.id} onClick={() => setTime(t.id)}>
-                  {t.label}
-                </button>
-              ))}
-            </div>
-          </fieldset>
+          <div className="shelf-filter-row">
+            <fieldset className="control-group">
+              <legend className="control-legend">I have…</legend>
+              <div className="seg">
+                {TIMES.map((t) => (
+                  <button key={t.label} className="seg-btn" aria-pressed={time === t.id} onClick={() => setTime(t.id)}>
+                    {t.label}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+            {view === 'saved' && savedItems.length > 1 && (
+              <button className="btn btn-primary pick-btn" onClick={pickOne} disabled={!filtered.length}>
+                <Shuffle size={18} aria-hidden="true" /> Pick one for me
+              </button>
+            )}
+          </div>
         </div>
       )}
 
@@ -138,7 +125,7 @@ export function Shelf({ onGoToday }: { onGoToday: () => void }) {
               ? 'Tap “Save for later” on any card in today’s hand and it will wait here.'
               : 'When you come back from something you opened, tell Whim you finished it.'}
           </p>
-          <button className="btn btn-ghost" onClick={onGoToday}>Go to today’s hand</button>
+          <button className="btn btn-ghost" onClick={onGoToday}>Go to My stack</button>
         </section>
       ) : filtered.length === 0 ? (
         <section className="shelf-empty">

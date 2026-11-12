@@ -12,7 +12,7 @@ import { Whims } from './screens/Whims';
 import { CaptureSheet } from './components/CaptureSheet';
 import type { Whim } from './lib/types';
 
-const ROUTES: Route[] = ['today', 'shelf', 'paths', 'whims', 'settings'];
+const ROUTES: Route[] = ['today', 'shelf', 'paths', 'history', 'whims', 'settings'];
 
 function readHash(): Route {
   const h = window.location.hash.replace('#/', '') as Route;
@@ -33,7 +33,7 @@ export default function App() {
 
   // Each screen gets its own tab title (also announced by screen readers on navigation).
   useEffect(() => {
-    const names: Record<Route, string> = { today: 'My stack', shelf: 'Shelf', paths: 'Paths', whims: 'Whims', settings: 'Settings' };
+    const names: Record<Route, string> = { today: 'My stack', shelf: 'Shelf', paths: 'Paths', history: 'History', whims: 'Whims', settings: 'Settings' };
     document.title = state.onboarded ? `${names[route]} · Whim` : 'Whim · Follow a passing curiosity';
   }, [route, state.onboarded]);
 
@@ -62,7 +62,8 @@ export default function App() {
       {route === 'today' && (
         <Today onGoShelf={() => navigate('shelf')} onGoPaths={() => navigate('paths')} onGoWhims={() => navigate('whims')} />
       )}
-      {route === 'shelf' && <Shelf onGoToday={() => navigate('today')} />}
+      {route === 'shelf' && <Shelf view="saved" onGoToday={() => navigate('today')} />}
+      {route === 'history' && <Shelf view="finished" onGoToday={() => navigate('today')} />}
       {route === 'paths' && <Paths seed={pathSeed} onSeedUsed={() => setPathSeed(null)} />}
       {route === 'whims' && <Whims onCapture={() => setCaptureOpen(true)} onMakePath={makePath} />}
       {route === 'settings' && <Settings />}

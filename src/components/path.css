@@ -1,18 +1,35 @@
-/* ───────── Paths ───────── */
+/* ───────── Path card (Figma: white card, pink list of five days) ───────── */
 
 .path-card {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
-  padding: var(--space-6);
+  gap: 25px;
+  width: 100%;
+  max-width: 455px;
+  padding: 72px 23px 23px;
   border-radius: var(--radius-l);
   border: 1px solid var(--line);
   background: var(--surface);
 }
 
-.path-compact {
-  padding: var(--space-5);
-  gap: var(--space-3);
+.path-close {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  transition: background 200ms;
+}
+
+.path-close:hover {
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
 }
 
 .path-head {
@@ -21,148 +38,36 @@
   gap: var(--space-1);
 }
 
+.path-count {
+  font-size: 12px;
+  line-height: 1.55;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
 .path-topic {
   font-size: clamp(28px, 3.6vw, 36px);
-  font-weight: 360;
-  font-style: italic;
-  text-transform: none;
-}
-
-.path-compact .path-topic {
-  font-size: 26px;
-}
-
-/* trail of five dots joined by a line */
-.trail {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  position: relative;
-  max-width: 360px;
-}
-
-.trail::before {
-  content: '';
-  position: absolute;
-  left: 10px;
-  right: calc(20% - 10px);
-  top: 50%;
-  height: 1.5px;
-  background: var(--line);
-  transform: translateY(-50%);
-}
-
-.trail-step {
-  position: relative;
-  display: flex;
-}
-
-.trail-dot {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: var(--surface);
-  border: 1.5px solid var(--line);
-  color: var(--on-accent);
-  transition: background 300ms, border-color 300ms, transform 300ms var(--ease-drift);
-}
-
-.trail-done .trail-dot {
-  background: var(--accent);
-  border-color: var(--accent);
-}
-
-.trail-now .trail-dot {
-  border-color: var(--accent);
-  border-width: 2px;
-  box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 16%, transparent);
-  animation: breathe 3.2s ease-in-out infinite;
-}
-
-@keyframes breathe {
-  50% { box-shadow: 0 0 0 9px color-mix(in srgb, var(--accent) 6%, transparent); }
-}
-
-/* today's step */
-
-.path-step {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-4) var(--space-5);
-  border-radius: var(--radius-m);
-  background: var(--sunken);
-}
-
-.path-step-title,
-.path-row-title {
-  background: none;
-  border: none;
-  padding: 0;
-  text-align: left;
-  font-family: var(--font-display);
-  font-variation-settings: 'SOFT' 100, 'opsz' 72;
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
   color: var(--ink);
-  text-decoration: underline;
-  text-decoration-color: transparent;
-  text-underline-offset: 5px;
-  transition: text-decoration-color 200ms;
 }
-
-.path-step-title {
-  font-size: 26px;
-  line-height: 1.15;
-}
-
-.path-step-title:hover,
-.path-row-title:hover {
-  text-decoration-color: var(--accent);
-}
-
-.path-step-by {
-  font-size: 15px;
-}
-
-.path-step-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin-top: var(--space-2);
-}
-
-.path-wait {
-  padding: var(--space-4) var(--space-5);
-  border-radius: var(--radius-m);
-  border: 1.5px dashed var(--line);
-  color: var(--muted);
-}
-
-.path-wait strong {
-  color: var(--ink);
-  font-weight: 500;
-  font-style: normal;
-}
-
-/* full list */
 
 .path-list {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: flex;
-  flex-direction: column;
+  border-radius: var(--radius-s);
+  overflow: hidden;
+  background: color-mix(in srgb, var(--well) 55%, var(--surface));
+}
+
+[data-theme='blossom'] .path-list {
+  background: #FFF2FC;
 }
 
 .path-row {
-  display: grid;
-  grid-template-columns: 64px 1fr;
-  align-items: baseline;
-  gap: var(--space-3);
-  padding: var(--space-2) 0;
   border-bottom: 1px solid var(--line);
 }
 
@@ -170,41 +75,158 @@
   border-bottom: none;
 }
 
-.path-row-title {
-  font-size: 19px;
+.path-row-now {
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
 }
 
-.path-row-done .path-row-title {
-  color: var(--muted);
+[data-theme='blossom'] .path-row-now {
+  background: #F7D8EF;
+}
+
+.path-row-main {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 43px;
+  padding: 0 var(--space-2) 0 26px;
+}
+
+.path-row-icon {
+  flex: none;
+  width: 22px;
+  margin-right: 26px;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+}
+
+.path-row-now .path-row-icon {
+  color: color-mix(in srgb, var(--accent) 70%, var(--ink));
+}
+
+.path-row-title {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-1) 0;
+  border: none;
+  background: none;
+  color: var(--ink);
+  font-size: 17px;
+  text-align: left;
+}
+
+.path-row-now .path-row-title {
+  font-size: 19px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+
+.path-row-title:hover {
+  color: var(--accent-ink);
 }
 
 .path-row-hidden {
+  flex: 1;
+  min-width: 0;
   color: var(--muted);
-  font-style: italic;
+  font-size: 17px;
 }
 
-.path-abandon {
-  align-self: flex-start;
-  padding-left: 0;
+.path-row-check {
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: var(--accent-ink);
+}
+
+.path-row-toggle {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  margin-right: 8px;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  transition: background 200ms, transform 260ms var(--ease-drift);
+}
+
+.path-row-now .path-row-toggle {
+  color: #E69FCB;
+}
+
+.path-row-toggle:hover {
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+}
+
+.path-row-toggle[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+
+.path-row-toggle svg {
+  transition: transform 260ms var(--ease-drift);
+}
+
+.path-row-details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: 0 var(--space-4) var(--space-4) 74px;
+  animation: rise-in 320ms var(--ease-drift) both;
+}
+
+.path-row-label {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+}
+
+.path-row-by {
   font-size: 15px;
 }
 
-.path-done .path-topic::after {
-  content: ' ✓';
-  font-style: normal;
-  color: var(--accent);
+.path-step-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+
+.btn-s {
+  min-height: 40px;
+  padding: 0 var(--space-4);
+  font-size: 15px;
+}
+
+.path-wait {
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.path-wait strong {
+  color: var(--ink);
+  font-weight: 600;
 }
 
 @media (max-width: 760px) {
   .path-card {
-    padding: var(--space-5) var(--space-4);
+    max-width: none;
+    padding: 60px var(--space-4) var(--space-4);
   }
 
-  .path-step {
-    padding: var(--space-4);
+  .path-row-main {
+    padding-left: var(--space-4);
   }
 
-  .path-step-actions .btn {
-    flex: 1 1 auto;
+  .path-row-icon {
+    margin-right: var(--space-3);
+  }
+
+  .path-row-details {
+    padding-left: 50px;
   }
 }
