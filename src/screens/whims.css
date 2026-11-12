@@ -9,12 +9,22 @@
   padding: 85px 0 var(--space-7);
 }
 
-/* two decks to a row while each still gets a readable card; one when the window is narrower */
+/* two columns that each stack on their own (Whims.tsx picks one column when narrower).
+   The space between decks down a column matches the space between the two cards across a row:
+   the 32px column gap plus each deck's arrow gutter. */
 .whims-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(460px, 100%), 1fr));
-  gap: 96px 32px;
-  align-items: start;
+  --whims-col-gap: 32px;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--whims-col-gap);
+}
+
+.whims-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--whims-col-gap) + 2 * var(--mini-gutter));
 }
 
 /* one whim: its question, then its deck */
@@ -148,7 +158,7 @@
     padding: 0;
   }
 
-  .whims-grid {
+  .whims-col {
     gap: var(--space-7);
   }
 
