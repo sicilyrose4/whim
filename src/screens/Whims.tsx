@@ -20,10 +20,10 @@ function readPanelOpen() {
 const display = (text: string) => (text.trim().endsWith('?') ? `“${text.trim()}”` : text.trim());
 
 export function Whims({ onCapture, onMakePath }: { onCapture: () => void; onMakePath: (w: Whim) => void }) {
-  const { state, day, dispatch } = useApp();
+  const { state, dispatch } = useApp();
   const [panelOpen, setPanelOpen] = useState(readPanelOpen);
-  const working = state.whims.filter((w) => !isWhimReady(w.createdDay, day));
-  const ready = state.whims.filter((w) => isWhimReady(w.createdDay, day));
+  const working = state.whims.filter((w) => !isWhimReady(w));
+  const ready = state.whims.filter(isWhimReady);
 
   const togglePanel = () => {
     const next = !panelOpen;
@@ -48,8 +48,8 @@ export function Whims({ onCapture, onMakePath }: { onCapture: () => void; onMake
             </p>
             <p>
               {state.whims.length === 0
-                ? 'Next time a question crosses your mind, catch it with + Whim. It comes back the next day with things to explore.'
-                : 'Whims come back the day after you catch them, each with a few things to explore.'}
+                ? 'Next time a question crosses your mind, catch it with + Whim. Come back later to see a curated stack based on your whim.'
+                : 'Come back later to see a curated stack based on your whim.'}
             </p>
             <button className="btn btn-primary" onClick={onCapture}>Catch a whim</button>
           </section>
@@ -78,7 +78,7 @@ export function Whims({ onCapture, onMakePath }: { onCapture: () => void; onMake
                 <WhimDeck itemIds={w.matchedItemIds} label={w.text} />
               ) : (
                 <p className="whim-block-none">
-                  Nothing in Whim’s library speaks to this directly yet. A path can wander toward it through nearby ideas.
+                  Whim couldn’t find anything that speaks to this directly yet. A path can wander toward it through nearby ideas.
                 </p>
               )}
             </section>
@@ -86,7 +86,7 @@ export function Whims({ onCapture, onMakePath }: { onCapture: () => void; onMake
         )}
       </div>
 
-      {/* “Working on it…”: whims still drifting overnight. Closes to the right with the tab on its edge. */}
+      {/* “Working on it…”: whims Whim is still searching for. Closes to the right with the tab on its edge. */}
       <aside className="working" aria-labelledby="working-h" data-open={panelOpen}>
         <button
           className="working-tab"
@@ -100,7 +100,7 @@ export function Whims({ onCapture, onMakePath }: { onCapture: () => void; onMake
         <div id="working-body" className="working-body" hidden={!panelOpen}>
           <h2 id="working-h" className="working-h">Working on it…</h2>
           {working.length === 0 ? (
-            <p className="working-none">Nothing drifting right now. New whims wait here overnight.</p>
+            <p className="working-none">Nothing in the works right now. New whims wait here while Whim looks for things.</p>
           ) : (
             <ul className="working-list">
               {working.map((w) => (

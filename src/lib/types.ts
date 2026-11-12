@@ -18,6 +18,10 @@ export interface ContentItem {
   topics: string[];
   keywords: string[];
   blurb: string;
+  /** Pieces found on the web: their preview image, and why they fit the question. */
+  thumb?: string;
+  why?: string;
+  foundFor?: string;
 }
 
 /** "I have…" picker on Today, also the length filter on the Shelf. */
@@ -48,8 +52,10 @@ export interface Whim {
   text: string;
   createdDay: number;
   matchedItemIds: string[];
-  /** set once the user turns it into a five-day path */
+  /** set once the user turns it into a path */
   pathStarted?: boolean;
+  /** web search for this whim: still looking, or done (matchedItemIds then holds what it found) */
+  search?: 'pending' | 'done';
 }
 
 export interface AppState {

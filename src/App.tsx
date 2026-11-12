@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useApp } from './lib/state';
-import { isWhimReady } from './lib/actions';
+import { isWhimReady, settleWhimSearch } from './lib/actions';
+import { webGenerator } from './lib/generator';
 import { Onboarding } from './onboarding/Onboarding';
 import { Shell, type Route } from './components/Shell';
 import { Today } from './screens/Today';
@@ -20,7 +21,7 @@ function readHash(): Route {
 }
 
 export default function App() {
-  const { state, day } = useApp();
+  const { state, day, dispatch } = useApp();
   const [route, setRoute] = useState<Route>(readHash);
   const [captureOpen, setCaptureOpen] = useState(false);
   const [pathSeed, setPathSeed] = useState<{ topic: string; whimId: string } | null>(null);
@@ -37,6 +38,21 @@ export default function App() {
     document.title = state.onboarded ? `${names[route]} · Whim` : 'Whim · Follow a passing curiosity';
   }, [route, state.onboarded]);
 
+  // Whims caught with the finder on search the web in the background. A search that couldn't
+  // reach the finder stays pending and is tried again on the next visit.
+  const searching = useRef(new Set<string>());
+  useEffect(() => {
+    if (!webGenerator) return;
+    for (const w of state.whims) {
+      if (w.search !== 'pending' || searching.current.has(w.id)) continue;
+      searching.current.add(w.id);
+      webGenerator.searchWhim(w.text, state).then((ids) => {
+        if (ids) dispatch({ type: 'update', fn: settleWhimSearch(w.id, ids) });
+      });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.whims]);
+
   const navigate = (r: Route) => {
     window.location.hash = `/${r}`;
     setRoute(r);
@@ -51,7 +67,7 @@ export default function App() {
 
   // quiet counts beside nav items
   const badges = {
-    whims: state.whims.filter((w) => isWhimReady(w.createdDay, day) && day - w.createdDay <= 3 && !w.pathStarted).length,
+    whims: state.whims.filter((w) => isWhimReady(w) && day - w.createdDay <= 3 && !w.pathStarted).length,
   };
 
   if (!state.onboarded) return <Onboarding />;

@@ -22,7 +22,7 @@ export function Today({ onGoShelf, onGoWhims }: Props) {
     }
   }, [day, sig, state.hands, state.handSig, dispatch]);
 
-  const whimsBack = state.whims.filter((w) => isWhimReady(w.createdDay, day) && day - w.createdDay <= 3 && !w.pathStarted);
+  const whimsBack = state.whims.filter((w) => isWhimReady(w) && day - w.createdDay <= 3 && !w.pathStarted);
   const dismissed = state.dismissedNotices ?? [];
 
   // Returned whims, shown as a toast in the top right until opened or closed. (Path pieces are always open, so they don't nag.)

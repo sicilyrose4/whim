@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { useApp } from '../lib/state';
-import { generator } from '../lib/generator/LocalTagGenerator';
+import { generator, webGenerator } from '../lib/generator';
 import type { PathPlan } from '../lib/generator/ContentGenerator';
 import { getItem } from '../lib/library';
 import { isPathDone, markWhimPathed, MAX_ACTIVE_PATHS, startPath } from '../lib/actions';
@@ -117,16 +117,21 @@ export function Paths({ seed, onSeedUsed }: Props) {
                     autoComplete="off"
                   />
                   <button type="submit" className="btn btn-primary" disabled={!topic.trim() || building}>
-                    {building ? 'Gathering…' : 'Build my path'}
+                    {building ? (webGenerator ? 'Searching…' : 'Gathering…') : 'Build my path'}
                     {!building && <ArrowRight size={18} aria-hidden="true" />}
                   </button>
                 </div>
               </form>
+              {building && webGenerator && (
+                <p className="path-searching" role="status">
+                  Whim is looking around the web for five good pieces. This takes about a minute.
+                </p>
+              )}
               <div className="path-suggest">
                 <p className="path-suggest-label">Or try</p>
                 <div className="pill-row pill-row-compact">
                   {[...new Set([...suggestions, ...EXAMPLES])].slice(0, 8).map((s) => (
-                    <button key={s} className="pill pill-s pill-suggest" onClick={() => build(undefined, s)}>
+                    <button key={s} className="pill pill-s pill-suggest" onClick={() => build(undefined, s)} disabled={building}>
                       {s}
                     </button>
                   ))}

@@ -248,3 +248,19 @@
     white-space: nowrap;
   }
 }
+
+/* while the finder searches the web for a path */
+.path-searching {
+  margin-top: var(--space-3);
+  font-size: 16px;
+  color: var(--on-bg-soft);
+  animation: searching-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes searching-pulse {
+  50% { opacity: 0.55; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .path-searching { animation: none; }
+}

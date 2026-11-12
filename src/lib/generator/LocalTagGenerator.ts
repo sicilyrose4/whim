@@ -216,4 +216,3 @@ async function buildPathLocal(topic: string, state: AppState): Promise<PathPlan>
   return { topic, itemIds: orderGentle(picked).map((i) => i.id), directMatches };
 }
 
-export const generator: ContentGenerator = new LocalTagGenerator();

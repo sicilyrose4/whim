@@ -1,6 +1,6 @@
 // Pure state transitions used by screens via dispatch({ type: 'update', fn }).
-import type { AppState, Format, Path, TimeBudget } from './types';
-import { generator } from './generator/LocalTagGenerator';
+import type { AppState, Format, Path, TimeBudget, Whim } from './types';
+import { generator } from './generator';
 import { ALL_FORMATS } from '../data/interests';
 
 export const HAND_SIZE = 7;
@@ -138,12 +138,28 @@ export function completePathSteps(s: AppState, itemId: string, day: number): App
 
 /* ───────── Whims ───────── */
 
-export const addWhim = (text: string, matchedItemIds: string[], day: number) => (s: AppState): AppState => ({
+export const addWhim =
+  (text: string, matchedItemIds: string[], day: number, search?: 'pending') =>
+  (s: AppState): AppState => ({
+    ...s,
+    whims: [
+      { id: `whim-${Date.now().toString(36)}`, text: text.trim(), createdDay: day, matchedItemIds, search },
+      ...s.whims,
+    ],
+  });
+
+/** The web search for a whim came back. Found pieces replace the library's guesses, which only fill in if the web came up short. */
+export const settleWhimSearch = (id: string, foundIds: string[]) => (s: AppState): AppState => ({
   ...s,
-  whims: [
-    { id: `whim-${Date.now().toString(36)}`, text: text.trim(), createdDay: day, matchedItemIds },
-    ...s.whims,
-  ],
+  whims: s.whims.map((w) =>
+    w.id === id
+      ? {
+          ...w,
+          search: 'done',
+          matchedItemIds: foundIds.length >= 3 ? foundIds.slice(0, 5) : [...new Set([...foundIds, ...w.matchedItemIds])].slice(0, 3),
+        }
+      : w,
+  ),
 });
 
 export const removeWhim = (id: string) => (s: AppState): AppState => ({
@@ -156,5 +172,5 @@ export const markWhimPathed = (id: string) => (s: AppState): AppState => ({
   whims: s.whims.map((w) => (w.id === id ? { ...w, pathStarted: true } : w)),
 });
 
-/** A whim "drifts" overnight: it comes back the day after you catch it. */
-export const isWhimReady = (createdDay: number, today: number) => today > createdDay;
+/** A whim is back as soon as its search is done (right away when Whim runs on its library alone). */
+export const isWhimReady = (w: Whim) => w.search !== 'pending';

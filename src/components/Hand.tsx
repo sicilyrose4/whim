@@ -228,7 +228,9 @@ export function CardFace({
   onOpen: () => void;
 }) {
   const fi = formatInfo(item);
-  const thumb = thumbFor(item.id);
+  const [broken, setBroken] = useState(false);
+  // found pieces use the site's own preview image; if that site blocks it, fall back to the panel
+  const thumb = broken ? undefined : thumbFor(item.id);
   return (
     <article
       className={`card deck-card${isCurrent ? ' card-live' : ' card-behind'}`}
@@ -264,7 +266,14 @@ export function CardFace({
         </div>
         {thumb ? (
           <div className="card-thumb">
-            <img src={thumb} alt="" loading={eager ? 'eager' : 'lazy'} draggable={false} />
+            <img
+              src={thumb}
+              alt=""
+              loading={eager ? 'eager' : 'lazy'}
+              draggable={false}
+              referrerPolicy="no-referrer"
+              onError={() => setBroken(true)}
+            />
           </div>
         ) : (
           <div className={`card-panel panel-${fi.verb.toLowerCase()}`}>

@@ -1,0 +1,12 @@
+# Whim's content finder: a tiny Cloudflare Worker that asks Claude (with web search)
+# for real pieces about a whim or path topic. The API key lives here, never in the app.
+name = "whim-finder"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+# Sites allowed to call the finder (comma separated). Add your own if the app moves.
+ALLOWED_ORIGINS = "https://sicilyrose4.github.io,http://localhost:5190,http://127.0.0.1:5190"
+
+# The Anthropic key is a secret, set once with:  npx wrangler secret put ANTHROPIC_API_KEY

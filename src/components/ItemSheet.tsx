@@ -5,7 +5,7 @@ import { getItem, hasRealUrl } from '../lib/library';
 import { daysAgoLabel, markOpened, removeSaved, saveForLater, setNote } from '../lib/actions';
 import { metaLine } from '../lib/format';
 import { interestLabel } from '../data/interests';
-import { generator } from '../lib/generator/LocalTagGenerator';
+import { generator } from '../lib/generator';
 import { askFinish } from './FinishDialog';
 import './dialog.css';
 

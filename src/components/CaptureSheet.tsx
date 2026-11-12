@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useApp } from '../lib/state';
-import { generator } from '../lib/generator/LocalTagGenerator';
+import { generator, webGenerator } from '../lib/generator';
 import { addWhim } from '../lib/actions';
 import './dialog.css';
 import './capture.css';
@@ -39,7 +39,8 @@ export function CaptureSheet({ open, onClose }: { open: boolean; onClose: () => 
     const t = text.trim();
     if (!t) return;
     const matches = await generator.answerWhim(t, state);
-    dispatch({ type: 'update', fn: addWhim(t, matches, day) });
+    // with the finder on, the web search runs in the background (App picks up pending whims)
+    dispatch({ type: 'update', fn: addWhim(t, matches, day, webGenerator ? 'pending' : undefined) });
     setCaught(true);
     window.setTimeout(() => ref.current?.close(), 1600);
   };
@@ -57,7 +58,7 @@ export function CaptureSheet({ open, onClose }: { open: boolean; onClose: () => 
       {caught ? (
         <div className="sheet-body capture-caught" role="status">
           <p className="caught-text">“{text.trim()}”</p>
-          <p className="caught-msg">Caught. Let it drift. Whim will bring you something tomorrow.</p>
+          <p className="caught-msg">Caught. Come back later to see a curated stack based on your whim.</p>
         </div>
       ) : (
         <form className="sheet-body capture-body" onSubmit={submit}>

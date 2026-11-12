@@ -1,9 +1,44 @@
 import raw from '../data/library.json';
 import type { ContentItem } from './types';
 
+/** The hand-picked seed library. The daily stack only ever deals from this. */
 export const LIBRARY = raw as ContentItem[];
 
 const byId = new Map(LIBRARY.map((i) => [i.id, i]));
+
+/* ───────── Pieces found on the web for whims and paths ─────────
+ * Kept in their own localStorage key so the main state stays small, and loaded
+ * into the same lookup as the library so Shelf, History and paths just work. */
+
+const FOUND_KEY = 'whim:found';
+
+function readFound(): Record<string, ContentItem> {
+  try {
+    return JSON.parse(localStorage.getItem(FOUND_KEY) ?? '{}') as Record<string, ContentItem>;
+  } catch {
+    return {};
+  }
+}
+
+const found = readFound();
+for (const item of Object.values(found)) byId.set(item.id, item);
+
+export function rememberFound(items: ContentItem[]) {
+  for (const item of items) {
+    found[item.id] = item;
+    byId.set(item.id, item);
+  }
+  try {
+    localStorage.setItem(FOUND_KEY, JSON.stringify(found));
+  } catch {
+    /* storage full: the pieces still work for this visit */
+  }
+}
+
+/** Library + found pieces, e.g. to tell the finder what you already have. */
+export function allItems(): ContentItem[] {
+  return [...byId.values()];
+}
 
 export function getItem(id: string): ContentItem | undefined {
   return byId.get(id);
