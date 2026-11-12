@@ -5,7 +5,7 @@ import { generator } from '../lib/generator/LocalTagGenerator';
 import type { PathPlan } from '../lib/generator/ContentGenerator';
 import { getItem } from '../lib/library';
 import { isPathDone, markWhimPathed, MAX_ACTIVE_PATHS, startPath } from '../lib/actions';
-import { hiddenLabel, metaLine } from '../lib/format';
+import { metaLine } from '../lib/format';
 import { interestLabel } from '../data/interests';
 import { PathCard } from '../components/PathCard';
 import { ItemSheet } from '../components/ItemSheet';
@@ -143,7 +143,7 @@ export function Paths({ seed, onSeedUsed }: Props) {
             {plan.itemIds.length < 5
               ? `Whim could only gather ${plan.itemIds.length} pieces for this one so far.`
               : plan.directMatches >= 5
-                ? 'Five pieces, mixed formats, shortest first. Day 1 is ready now; the rest reveal one day at a time.'
+                ? 'Five pieces, mixed formats, in a suggested order from a gentle start to the deep end. Take them whenever you like.'
                 : plan.directMatches === 0
                   ? `Whim doesn’t know much about “${plan.topic}” yet, so this path wanders through nearby ideas from your interests.`
                   : `Whim found ${plan.directMatches} ${plan.directMatches === 1 ? 'piece' : 'pieces'} right on “${plan.topic}” and added ${5 - plan.directMatches} nearby ones from your interests.`}
@@ -152,15 +152,11 @@ export function Paths({ seed, onSeedUsed }: Props) {
           <ol className="preview-list">
             {planItems.map((item, k) => (
               <li key={item.id} className="preview-row">
-                <span className="preview-day">Day {k + 1}</span>
-                {k === 0 ? (
-                  <span className="preview-first">
-                    <span className="preview-title">{item.title}</span>
-                    <span className="meta">{metaLine(item)}</span>
-                  </span>
-                ) : (
-                  <span className="preview-hidden">{hiddenLabel(item)}</span>
-                )}
+                <span className="preview-day">{k === 0 ? 'Start here' : k + 1}</span>
+                <span className="preview-first">
+                  <span className="preview-title">{item.title}</span>
+                  <span className="meta">{metaLine(item)}</span>
+                </span>
               </li>
             ))}
           </ol>
@@ -189,7 +185,7 @@ export function Paths({ seed, onSeedUsed }: Props) {
             {completed.map((p) => (
               <li key={p.id} className="done-path">
                 <span className="done-path-topic">{p.topic}</span>
-                <span className="meta">5 pieces · finished day {Math.max(...(p.finishedOn as number[])) + 1}</span>
+                <span className="meta">5 pieces · finished</span>
               </li>
             ))}
           </ul>

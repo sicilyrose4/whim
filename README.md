@@ -20,7 +20,7 @@ Open http://localhost:5190. On a phone on the same Wi‑Fi, use the "Network" ad
 | Onboarding | Interests (pills + "Other"), formats, theme + accent |
 | Today | 7-card hand (Open / Save for later / Not interested), "I have…" time picker, format pills, path steps, whims that came back |
 | Shelf | Saved and Finished, format + length filters, "Pick one for me", item drawer with notes |
-| Paths | Name a topic → 5 pieces, one unlocks the day after you finish the last |
+| Paths | Name a topic → 5 pieces in a suggested order; all open any time, the next unfinished one is highlighted |
 | Whims | Quick capture (+), answers arrive the next day, turn any whim into a path |
 | Settings | Quiet tally, edit interests/formats/look, **Next day →** (demo), **Reset demo data** |
 

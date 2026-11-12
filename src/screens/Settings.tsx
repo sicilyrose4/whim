@@ -96,7 +96,7 @@ export function Settings() {
 
       <section id="set-demo" className="settings-block" aria-labelledby="demo-h">
         <h2 id="demo-h" className="settings-h" tabIndex={-1}>Demo tools</h2>
-        <p className="muted settings-note">For presenting: hands, path steps and whims all move on a day at a time.</p>
+        <p className="muted settings-note">For presenting: the daily stack and whims move on a day at a time.</p>
         <div className="settings-row">
           <div>
             <p>Skip ahead a day</p>

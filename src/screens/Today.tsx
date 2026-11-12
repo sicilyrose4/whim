@@ -1,18 +1,17 @@
 import { useEffect, type ReactNode } from 'react';
 import { ArrowRight, X } from 'lucide-react';
 import { useApp } from '../lib/state';
-import { availableStep, ensureHand, handSignature, isPathDone, isWhimReady } from '../lib/actions';
+import { ensureHand, handSignature, isWhimReady } from '../lib/actions';
 import { Hand } from '../components/Hand';
 import './screens.css';
 
 interface Props {
   onGoShelf: () => void;
-  onGoPaths: () => void;
   onGoWhims: () => void;
 }
 
 /** "My stack": one card at a time, centered, per the Figma redesign. */
-export function Today({ onGoShelf, onGoPaths, onGoWhims }: Props) {
+export function Today({ onGoShelf, onGoWhims }: Props) {
   const { state, day, dispatch } = useApp();
   const sig = handSignature(state);
 
@@ -23,22 +22,11 @@ export function Today({ onGoShelf, onGoPaths, onGoWhims }: Props) {
     }
   }, [day, sig, state.hands, state.handSig, dispatch]);
 
-  const readyPaths = state.paths.filter((p) => !isPathDone(p) && availableStep(p, day) !== null);
   const whimsBack = state.whims.filter((w) => isWhimReady(w.createdDay, day) && day - w.createdDay <= 3 && !w.pathStarted);
   const dismissed = state.dismissedNotices ?? [];
 
-  // Ready path steps and returned whims, shown as toasts in the top right until opened or closed.
+  // Returned whims, shown as a toast in the top right until opened or closed. (Path pieces are always open, so they don't nag.)
   const notices: { key: string; tag: string; text: ReactNode; label: string; go: () => void }[] = [
-    ...readyPaths.map((p) => {
-      const k = availableStep(p, day)!;
-      return {
-        key: `path:${p.id}:${k}`,
-        tag: 'Path',
-        text: <>Day {k + 1} of <em>{p.topic}</em> is ready</>,
-        label: `Day ${k + 1} of ${p.topic} is ready`,
-        go: onGoPaths,
-      };
-    }),
     ...(whimsBack.length
       ? [{
           key: `whims:${whimsBack.map((w) => w.id).join(',')}`,

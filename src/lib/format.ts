@@ -32,9 +32,3 @@ export function metaLine(item: ContentItem): string {
   const f = formatInfo(item);
   return [f.verb, SINGULAR[item.format], lengthLabel(item)].join(' · ');
 }
-
-/** "An article · 25 min" — used for path steps that haven't unlocked yet. */
-export function hiddenLabel(item: ContentItem): string {
-  const noun = SINGULAR[item.format].toLowerCase();
-  return `${/^[aeiou]/.test(noun) ? 'An' : 'A'} ${noun} · ${lengthLabel(item)}`;
-}

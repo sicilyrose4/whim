@@ -20,7 +20,7 @@ interface Props {
   route: Route;
   onNavigate: (r: Route) => void;
   onCapture: () => void;
-  /** small counts shown beside nav items (e.g. path steps ready, whims back) */
+  /** small counts shown beside nav items (e.g. whims back) */
   badges?: Partial<Record<NavId, number>>;
   children: ReactNode;
 }

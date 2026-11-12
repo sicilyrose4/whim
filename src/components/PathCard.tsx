@@ -2,12 +2,13 @@ import { useState } from 'react';
 import { ArrowUpRight, Book, Check, ChevronDown, FileText, Mic, SquarePlay, X } from 'lucide-react';
 import { useApp } from '../lib/state';
 import { getItem, hasRealUrl } from '../lib/library';
-import { abandonPath, availableStep, isPathDone, markOpened } from '../lib/actions';
-import { hiddenLabel, metaLine } from '../lib/format';
+import { abandonPath, isPathDone, markOpened, nextStep } from '../lib/actions';
+import { metaLine } from '../lib/format';
 import { askFinish } from './FinishDialog';
 import type { ContentItem, Format, Path } from '../lib/types';
 import './path.css';
 
+/** The suggested order runs from a gentle start to the deep end. */
 const STEP_LABEL = ['A gentle way in', 'Going a little deeper', 'Another angle', 'Getting into it', 'The deep end'];
 
 const FORMAT_ICON: Record<Format, typeof Mic> = {
@@ -24,12 +25,11 @@ interface Props {
   onOpenItem?: (id: string) => void;
 }
 
-/** One path: five rows, one per day. Today's piece is highlighted; the rest stay hidden until their day. */
+/** One path: five pieces in a suggested order. All are open any time; the next unfinished one is highlighted. */
 export function PathCard({ path, onOpenItem }: Props) {
-  const { day, dispatch } = useApp();
+  const { dispatch } = useApp();
   const items = path.itemIds.map(getItem) as ContentItem[];
-  const now = availableStep(path, day);
-  const nextIndex = path.finishedOn.findIndex((d) => d === null);
+  const now = nextStep(path);
   const done = isPathDone(path);
   const doneCount = path.finishedOn.filter((d) => d !== null).length;
   const [expanded, setExpanded] = useState<number | null>(null);
@@ -59,11 +59,10 @@ export function PathCard({ path, onOpenItem }: Props) {
         <h3 id={`path-h-${path.id}`} className="path-topic">{path.topic}</h3>
       </header>
 
-      <ol className="path-list" aria-label="Five days">
+      <ol className="path-list" aria-label="Five pieces, in a suggested order">
         {items.map((item, k) => {
           const isDone = path.finishedOn[k] !== null;
           const isNow = k === now;
-          const revealed = isDone || isNow || done;
           const Icon = FORMAT_ICON[item.format];
           const isOpen = expanded === k;
           const detailsId = `path-${path.id}-day-${k}`;
@@ -73,14 +72,10 @@ export function PathCard({ path, onOpenItem }: Props) {
                 <span className="path-row-icon" aria-hidden="true">
                   <Icon size={20} strokeWidth={1.6} />
                 </span>
-                <span className="visually-hidden">Day {k + 1}: </span>
-                {revealed ? (
-                  <button className="path-row-title" onClick={() => onOpenItem?.(item.id)}>
-                    {item.title}
-                  </button>
-                ) : (
-                  <span className="path-row-hidden">{hiddenLabel(item)}</span>
-                )}
+                <span className="visually-hidden">{k + 1}{isNow ? ', up next' : ''}: </span>
+                <button className="path-row-title" onClick={() => onOpenItem?.(item.id)}>
+                  {item.title}
+                </button>
                 {isDone && (
                   <span className="path-row-check" title="Finished">
                     <Check size={16} strokeWidth={2.4} aria-hidden="true" />
@@ -91,7 +86,7 @@ export function PathCard({ path, onOpenItem }: Props) {
                   className="path-row-toggle"
                   aria-expanded={isOpen}
                   aria-controls={detailsId}
-                  aria-label={`${isOpen ? 'Hide' : 'Show'} day ${k + 1} details`}
+                  aria-label={`${isOpen ? 'Hide' : 'Show'} details for ${item.title}`}
                   onClick={() => setExpanded(isOpen ? null : k)}
                 >
                   <ChevronDown size={18} aria-hidden="true" />
@@ -100,28 +95,20 @@ export function PathCard({ path, onOpenItem }: Props) {
 
               {isOpen && (
                 <div id={detailsId} className="path-row-details">
-                  <p className="path-row-label">Day {k + 1} · {STEP_LABEL[k]}</p>
-                  {revealed ? (
-                    <>
-                      <p className="path-row-by">
-                        {item.creator} · <span className="muted">{metaLine(item)}</span>
-                      </p>
-                      {isNow && (
-                        <div className="path-step-actions">
-                          <button className="btn btn-primary btn-s" onClick={() => open(item)} disabled={!hasRealUrl(item)}>
-                            Open <ArrowUpRight size={16} aria-hidden="true" />
-                            <span className="visually-hidden">(opens in a new tab)</span>
-                          </button>
-                          <button className="btn btn-ghost btn-s" onClick={() => askFinish(item.id, dispatch)}>
-                            <Check size={16} aria-hidden="true" /> Mark done
-                          </button>
-                        </div>
-                      )}
-                    </>
-                  ) : (
-                    <p className="path-row-by muted">
-                      {k === nextIndex && now === null ? 'Unlocks tomorrow.' : 'Unlocks once the days before it are done.'}
-                    </p>
+                  <p className="path-row-label">{isNow ? 'Up next' : isDone ? 'Finished' : STEP_LABEL[k]}</p>
+                  <p className="path-row-by">
+                    {item.creator} · <span className="muted">{metaLine(item)}</span>
+                  </p>
+                  {!isDone && (
+                    <div className="path-step-actions">
+                      <button className="btn btn-primary btn-s" onClick={() => open(item)} disabled={!hasRealUrl(item)}>
+                        Open <ArrowUpRight size={16} aria-hidden="true" />
+                        <span className="visually-hidden">(opens in a new tab)</span>
+                      </button>
+                      <button className="btn btn-ghost btn-s" onClick={() => askFinish(item.id, dispatch)}>
+                        <Check size={16} aria-hidden="true" /> Mark done
+                      </button>
+                    </div>
                   )}
                 </div>
               )}
@@ -129,12 +116,6 @@ export function PathCard({ path, onOpenItem }: Props) {
           );
         })}
       </ol>
-
-      {now === null && !done && (
-        <p className="path-wait">
-          Nice work. <strong>Day {nextIndex + 1}</strong> unlocks tomorrow.
-        </p>
-      )}
     </article>
   );
 }

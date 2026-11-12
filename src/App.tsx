@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useApp } from './lib/state';
-import { availableStep, isPathDone, isWhimReady } from './lib/actions';
+import { isWhimReady } from './lib/actions';
 import { Onboarding } from './onboarding/Onboarding';
 import { Shell, type Route } from './components/Shell';
 import { Today } from './screens/Today';
@@ -51,7 +51,6 @@ export default function App() {
 
   // quiet counts beside nav items
   const badges = {
-    paths: state.paths.filter((p) => !isPathDone(p) && availableStep(p, day) !== null).length,
     whims: state.whims.filter((w) => isWhimReady(w.createdDay, day) && day - w.createdDay <= 3 && !w.pathStarted).length,
   };
 
@@ -60,7 +59,7 @@ export default function App() {
   return (
     <Shell route={route} onNavigate={navigate} onCapture={() => setCaptureOpen(true)} badges={badges}>
       {route === 'today' && (
-        <Today onGoShelf={() => navigate('shelf')} onGoPaths={() => navigate('paths')} onGoWhims={() => navigate('whims')} />
+        <Today onGoShelf={() => navigate('shelf')} onGoWhims={() => navigate('whims')} />
       )}
       {route === 'shelf' && <Shelf view="saved" onGoToday={() => navigate('today')} />}
       {route === 'history' && <Shelf view="finished" onGoToday={() => navigate('today')} />}

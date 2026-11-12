@@ -96,13 +96,11 @@ export const MAX_ACTIVE_PATHS = 3;
 
 export const isPathDone = (p: Path) => p.finishedOn.every((d) => d !== null);
 
-/** Index of the step you can do now, or null. A step unlocks the day after the previous one is finished. */
-export function availableStep(p: Path, today: number): number | null {
+/** The suggested next piece: the first one not finished yet, or null when the path is done.
+ *  Every piece is open from the start; the order is only a suggestion. */
+export function nextStep(p: Path): number | null {
   const next = p.finishedOn.findIndex((d) => d === null);
-  if (next === -1) return null;
-  if (next === 0) return 0;
-  const prev = p.finishedOn[next - 1]!;
-  return prev < today ? next : null;
+  return next === -1 ? null : next;
 }
 
 export const startPath = (topic: string, itemIds: string[], day: number) => (s: AppState): AppState => ({
@@ -129,7 +127,7 @@ export function completePathSteps(s: AppState, itemId: string, day: number): App
   let changed = false;
   const paths = s.paths.map((p) => {
     const k = p.itemIds.indexOf(itemId);
-    if (k === -1 || p.finishedOn[k] !== null || availableStep(p, day) !== k) return p;
+    if (k === -1 || p.finishedOn[k] !== null) return p;
     changed = true;
     const finishedOn = [...p.finishedOn];
     finishedOn[k] = day;
