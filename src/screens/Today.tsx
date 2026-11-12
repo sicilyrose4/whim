@@ -59,8 +59,7 @@ export function Today({ onGoShelf, onGoPaths, onGoWhims }: Props) {
           {notices.map((n) => (
             <li key={n.key} className="toast">
               <button className="toast-main" onClick={n.go}>
-                <span className="toast-tag">{n.tag}</span>
-                <span className="toast-text">{n.text}</span>
+                  <span className="toast-text">{n.text}</span>
                 <ArrowRight size={16} aria-hidden="true" className="toast-arrow" />
               </button>
               <button className="toast-close" onClick={() => dismiss(n.key)} aria-label={`Dismiss: ${n.label}`}>

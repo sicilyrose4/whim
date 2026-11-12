@@ -9,7 +9,7 @@ import { thumbFor } from '../lib/thumbs';
 import type { ContentItem } from '../lib/types';
 import './hand.css';
 
-type Exit = 'save' | 'pass' | 'open';
+export type Exit = 'save' | 'pass' | 'open';
 
 /** Where a card sits in the deck. k = its distance from the current card:
  *  negative = already flipped past (left), positive = still to come (right). */
@@ -18,7 +18,7 @@ const PEEK_PHONE = [0, 8, 14, 18];
 const SCALE = [1, 0.96, 0.92, 0.88];
 const FADE = [1, 0.9, 0.65, 0.4];
 
-function deckStyle(k: number, drag: number, exit: Exit | null, phone: boolean): CSSProperties {
+export function deckStyle(k: number, drag: number, exit: Exit | null, phone: boolean): CSSProperties {
   if (k === 0) {
     if (exit === 'save') return { transform: 'translateY(-56px) scale(0.94)', opacity: 0, zIndex: 10 };
     if (exit === 'pass') return { transform: 'translateY(64px) rotate(-4deg) scale(0.96)', opacity: 0, zIndex: 10 };
@@ -44,7 +44,7 @@ interface Props {
   toolbar?: ReactNode;
 }
 
-function useMediaQuery(q: string) {
+export function useMediaQuery(q: string) {
   const [match, setMatch] = useState(() => window.matchMedia(q).matches);
   useEffect(() => {
     const m = window.matchMedia(q);
@@ -185,53 +185,15 @@ export function Hand({ onGoShelf, toolbar }: Props) {
         {live.map((item, i) => {
           const k = i - index;
           const isCurrent = k === 0;
-          const fi = formatInfo(item);
           return (
-            <article
+            <CardFace
               key={item.id}
-              className={`card deck-card${isCurrent ? ' card-live' : ' card-behind'}`}
+              item={item}
+              isCurrent={isCurrent}
+              eager={Math.abs(k) <= 1}
               style={deckStyle(k, isCurrent ? drag : 0, isCurrent && exiting?.id === item.id ? exiting.kind : null, phone)}
-              aria-labelledby={isCurrent ? `card-title-${item.id}` : undefined}
-              aria-hidden={isCurrent ? undefined : true}
-              {...(isCurrent ? {} : { inert: '' })}
-            >
-              <div className="card-top">
-                <div className="card-top-text">
-                  <h2 id={`card-title-${item.id}`} className="card-title">{item.title}</h2>
-                  <p className="card-by">
-                    {item.creator}
-                    <span className="card-sep" aria-hidden="true"> · </span>
-                    <span className="card-source">{item.year ?? item.source}</span>
-                  </p>
-                </div>
-                <button
-                  className="card-open"
-                  onClick={() => act('open')}
-                  disabled={!hasRealUrl(item)}
-                  title={hasRealUrl(item) ? undefined : 'Link still being checked'}
-                >
-                  {fi.verb} <ArrowUpRight size={18} aria-hidden="true" />
-                  <span className="visually-hidden">(opens in a new tab)</span>
-                </button>
-              </div>
-
-              <div className="card-body">
-                <div className="card-body-text">
-                  <p className="card-len">{lengthLabel(item)}</p>
-                  <p className="card-blurb">{item.blurb}</p>
-                </div>
-                {thumbFor(item.id) ? (
-                  <div className="card-thumb">
-                    <img src={thumbFor(item.id)} alt="" loading={Math.abs(k) <= 1 ? 'eager' : 'lazy'} draggable={false} />
-                  </div>
-                ) : (
-                  <div className={`card-panel panel-${fi.verb.toLowerCase()}`}>
-                    <span className="panel-verb">{fi.verb}</span>
-                    <span className="panel-kind">{SINGULAR[item.format]} · {item.source}</span>
-                  </div>
-                )}
-              </div>
-            </article>
+              onOpen={() => act('open')}
+            />
           );
         })}
       </div>
@@ -248,5 +210,69 @@ export function Hand({ onGoShelf, toolbar }: Props) {
 
       <p className="visually-hidden" aria-live="polite">{announce}</p>
     </section>
+  );
+}
+
+/** One card in a deck: title + action button on top, length, blurb and picture below. */
+export function CardFace({
+  item,
+  isCurrent,
+  eager,
+  style,
+  onOpen,
+}: {
+  item: ContentItem;
+  isCurrent: boolean;
+  eager: boolean;
+  style: CSSProperties;
+  onOpen: () => void;
+}) {
+  const fi = formatInfo(item);
+  const thumb = thumbFor(item.id);
+  return (
+    <article
+      className={`card deck-card${isCurrent ? ' card-live' : ' card-behind'}`}
+      style={style}
+      aria-labelledby={isCurrent ? `card-title-${item.id}` : undefined}
+      aria-hidden={isCurrent ? undefined : true}
+      {...(isCurrent ? {} : { inert: '' })}
+    >
+      <div className="card-top">
+        <div className="card-top-text">
+          <h2 id={`card-title-${item.id}`} className="card-title">{item.title}</h2>
+          <p className="card-by">
+            {item.creator}
+            <span className="card-sep" aria-hidden="true"> · </span>
+            <span className="card-source">{item.year ?? item.source}</span>
+          </p>
+        </div>
+        <button
+          className="card-open"
+          onClick={onOpen}
+          disabled={!hasRealUrl(item)}
+          title={hasRealUrl(item) ? undefined : 'Link still being checked'}
+        >
+          {fi.verb} <ArrowUpRight size={18} aria-hidden="true" />
+          <span className="visually-hidden">(opens in a new tab)</span>
+        </button>
+      </div>
+
+      <div className="card-body">
+        <div className="card-body-text">
+          <p className="card-len">{lengthLabel(item)}</p>
+          <p className="card-blurb">{item.blurb}</p>
+        </div>
+        {thumb ? (
+          <div className="card-thumb">
+            <img src={thumb} alt="" loading={eager ? 'eager' : 'lazy'} draggable={false} />
+          </div>
+        ) : (
+          <div className={`card-panel panel-${fi.verb.toLowerCase()}`}>
+            <span className="panel-verb">{fi.verb}</span>
+            <span className="panel-kind">{SINGULAR[item.format]} · {item.source}</span>
+          </div>
+        )}
+      </div>
+    </article>
   );
 }
