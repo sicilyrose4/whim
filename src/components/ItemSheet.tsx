@@ -7,6 +7,7 @@ import { metaLine } from '../lib/format';
 import { interestLabel } from '../data/interests';
 import { generator } from '../lib/generator';
 import { askFinish } from './FinishDialog';
+import { Reactions } from './Reactions';
 import './dialog.css';
 
 /** Detail drawer for any item: right-side panel on desktop, bottom sheet on phones. */
@@ -114,6 +115,9 @@ export function ItemSheet({ itemId, onClose }: { itemId: string | null; onClose:
               )}
             </section>
           )}
+
+          {/* finished: heart it and join the comments */}
+          {finished && <Reactions item={item} />}
 
           <div className="drawer-actions">
             <button className="btn btn-primary" onClick={open} disabled={!hasRealUrl(item)}>

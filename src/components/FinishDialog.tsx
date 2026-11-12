@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { useApp } from '../lib/state';
 import { getItem } from '../lib/library';
-import { finishItem, markOpened, notFinishedYet } from '../lib/actions';
-import type { AppState } from '../lib/types';
+import { finishItem, markOpened, notFinishedYet, setNote as setItemNote } from '../lib/actions';
+import { Reactions } from './Reactions';
+import type { AppState, ContentItem } from '../lib/types';
 
 /** Open the finish sheet straight at the note step (used by "Mark finished"). */
 export function askFinish(id: string, dispatch: (a: { type: 'update'; fn: (s: AppState) => AppState }) => void) {
@@ -25,6 +26,9 @@ export function FinishDialog() {
   const dialog = useRef<HTMLDialogElement>(null);
   const mountedWithPending = useRef(!!state.pendingFinish);
   const direct = useRef(false);
+  // once you say you finished it, the piece is marked finished right away (so you can heart and comment);
+  // it's held here because it's no longer pending
+  const [held, setHeld] = useState<ContentItem | null>(null);
 
   useEffect(() => {
     const onAsk = () => {
@@ -38,7 +42,7 @@ export function FinishDialog() {
   // Show on return to the tab (or right away if the page was reloaded with one pending).
   useEffect(() => {
     if (!pending) {
-      setShow(false);
+      if (!held) setShow(false);
       return;
     }
     if (mountedWithPending.current) {
@@ -66,29 +70,45 @@ export function FinishDialog() {
       window.removeEventListener('blur', blur);
       window.removeEventListener('focus', back);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pending]);
+
+  const finished = () => {
+    if (!pending) return;
+    setHeld(pending);
+    dispatch({ type: 'update', fn: finishItem(day, pending.id) });
+    setStep('note');
+  };
 
   useEffect(() => {
     const d = dialog.current;
     if (!d) return;
     if (show && !d.open) {
-      setStep(direct.current ? 'note' : 'ask');
-      direct.current = false;
       setNote('');
+      if (direct.current) finished();
+      else setStep('ask');
+      direct.current = false;
       d.showModal();
     }
     if (!show && d.open) d.close();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [show, pending?.id]);
 
-  if (!pending) return null;
+  const item = held ?? pending;
+  if (!item) return null;
 
-  const notYet = () => {
-    dispatch({ type: 'update', fn: notFinishedYet(day, pending.id) });
+  const close = () => {
     setShow(false);
+    setHeld(null);
   };
-  const done = (withNote: boolean) => {
-    dispatch({ type: 'update', fn: finishItem(day, pending.id, withNote ? note : undefined) });
-    setShow(false);
+  const notYet = () => {
+    if (held) return close(); // already finished: just close
+    dispatch({ type: 'update', fn: notFinishedYet(day, item.id) });
+    close();
+  };
+  const done = () => {
+    if (note.trim()) dispatch({ type: 'update', fn: setItemNote(item.id, note.trim()) });
+    close();
   };
 
   return (
@@ -105,10 +125,10 @@ export function FinishDialog() {
         <div className="sheet-body">
           <p className="meta">Welcome back</p>
           <h2 id="finish-h" className="sheet-h">
-            Did you finish <em>{pending.title}</em>?
+            Did you finish <em>{item.title}</em>?
           </h2>
           <div className="sheet-actions">
-            <button className="btn btn-primary" onClick={() => setStep('note')} autoFocus>
+            <button className="btn btn-primary" onClick={finished} autoFocus>
               Yes, I finished it
             </button>
             <button className="btn btn-ghost" onClick={notYet}>
@@ -117,17 +137,22 @@ export function FinishDialog() {
           </div>
         </div>
       ) : (
-        <form
-          className="sheet-body"
-          onSubmit={(e) => {
-            e.preventDefault();
-            done(true);
-          }}
-        >
-          <p className="meta">Finished · {pending.title}</p>
-          <h2 id="finish-h" className="sheet-h">Anything you want to remember?</h2>
-          <label htmlFor="finish-note" className="visually-hidden">
-            Note about {pending.title} (optional)
+        <div className="sheet-body">
+          <p className="meta">Finished · {item.title}</p>
+          <h2 id="finish-h" className="sheet-h">How was it?</h2>
+
+          {/* now that you've finished it: heart it and leave a comment for others */}
+          <Reactions item={item} showList={false} />
+
+          <form
+            className="finish-note-form"
+            onSubmit={(e) => {
+              e.preventDefault();
+              done();
+            }}
+          >
+          <label htmlFor="finish-note" className="finish-note-label">
+            A private note, just for you <span className="muted">(optional)</span>
           </label>
           <textarea
             id="finish-note"
@@ -135,18 +160,15 @@ export function FinishDialog() {
             rows={3}
             value={note}
             onChange={(e) => setNote(e.target.value)}
-            placeholder="A line, a question it left you with… (optional)"
-            autoFocus
+            placeholder="A line, a question it left you with…"
           />
           <div className="sheet-actions">
-            <button type="submit" className="btn btn-primary" disabled={!note.trim()}>
-              Save note
-            </button>
-            <button type="button" className="btn btn-text" onClick={() => done(false)}>
-              Skip
+            <button type="submit" className="btn btn-primary">
+              Done
             </button>
           </div>
-        </form>
+          </form>
+        </div>
       )}
     </dialog>
   );

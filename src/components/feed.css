@@ -4,30 +4,36 @@
   position: relative;
 }
 
-/* one piece per screen; swipe up for the next */
+/* one piece per screen, stacked like cards; each swipe is one animated step (Feed.tsx pageStyle) */
 .feed {
+  position: relative;
   height: 100dvh;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scroll-snap-type: y mandatory;
-  scrollbar-width: none;
+  overflow: hidden;
+  touch-action: none;
   outline: none;
 }
 
-.feed::-webkit-scrollbar {
-  display: none;
-}
-
-.feed-locked {
-  overflow: hidden;
-}
-
 .feed-page {
-  height: 100dvh;
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
+  position: absolute;
+  inset: 0;
   padding: calc(env(safe-area-inset-top) + 44px) 40px calc(env(safe-area-inset-bottom) + 92px);
   color: #1E2328;
+  background: var(--bg);
+  box-shadow: 0 -18px 40px -12px rgba(55, 38, 49, 0.18);
+  transform-origin: 50% 30%;
+  will-change: transform;
+  transition:
+    transform 620ms cubic-bezier(0.2, 0.85, 0.22, 1),
+    opacity 620ms cubic-bezier(0.2, 0.85, 0.22, 1),
+    border-radius 620ms cubic-bezier(0.2, 0.85, 0.22, 1);
+}
+
+/* each card carries the wash and the two soft ovals, so they travel with it */
+[data-theme='blossom'] .feed-page {
+  background:
+    radial-gradient(150px 190px at 3px 211px, #FFEEEB 0%, rgba(255, 238, 235, 0) 100%),
+    radial-gradient(150px 190px at calc(100% + 4px) calc(100% - 140px), #D1D0EC 0%, rgba(209, 208, 236, 0) 100%),
+    linear-gradient(180deg, #F2DAD5 0%, #DDDAF2 100%);
 }
 
 .feed-card {
@@ -302,7 +308,7 @@
   position: fixed;
   top: 50%;
   left: max(8px, calc(50% - var(--app-w) / 2 + 8px));
-  z-index: 5;
+  z-index: 25; /* above the cards, under the tab bar and the comments */
   display: flex;
   flex-direction: column;
   gap: 9px;
@@ -491,6 +497,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .feed-page,
   .feed-card,
   .feed-media,
   .comments,
@@ -498,4 +505,121 @@
     transition: none;
     animation: none;
   }
+}
+
+/* ── view-only until you've finished it ── */
+.feed-social {
+  width: 34px;
+}
+
+.feed-social-btn.is-locked {
+  color: rgba(0, 0, 0, 0.55);
+}
+
+/* "Watch it first, then you can like it" */
+.feed-hint {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  margin-top: 10px;
+  width: max-content;
+  max-width: 240px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: #1E2328;
+  color: #FAF9FD;
+  font-size: 13.63px;
+  line-height: 18px;
+  animation: hint-in 260ms var(--ease-drift);
+  z-index: 3;
+}
+
+@keyframes hint-in {
+  from { opacity: 0; transform: translateY(-4px); }
+}
+
+.comments-locked {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-4) 28px calc(env(safe-area-inset-bottom) + var(--space-5));
+  border-top: 1px solid rgba(250, 249, 253, 0.1);
+  color: rgba(250, 249, 253, 0.7);
+  font-size: 14px;
+}
+
+/* ── heart + comments once finished, on a light surface (History, finish popup) ── */
+.reactions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.like-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 15px;
+  transition: background 200ms, border-color 200ms, color 200ms;
+}
+
+.like-pill.is-liked {
+  border-color: #D667AB;
+  background: color-mix(in srgb, #D667AB 12%, transparent);
+  color: #A8357C;
+}
+
+.like-pill.is-liked svg {
+  color: #D667AB;
+  animation: heart-pop 420ms var(--ease-drift);
+}
+
+.like-count {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.reactions-h {
+  margin-top: var(--space-2);
+}
+
+.reactions .reactions-list {
+  flex: none;
+  width: 100%;
+  max-height: 240px;
+  padding: 0;
+  gap: 14px;
+}
+
+.reactions .comment-text {
+  color: var(--ink);
+}
+
+.reactions .reactions-form {
+  width: 100%;
+  padding: 0;
+  border: none;
+}
+
+.reactions .comments-input {
+  border-color: var(--line);
+  background: var(--sunken);
+  color: var(--ink);
+}
+
+.reactions .comments-input::placeholder {
+  color: var(--muted);
+}
+
+.reactions .comments-input:focus-visible {
+  outline-color: var(--accent);
 }

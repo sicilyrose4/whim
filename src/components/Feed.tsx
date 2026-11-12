@@ -1,38 +1,69 @@
-import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type PointerEvent } from 'react';
-import { ArrowUpRight, Bookmark, Send, Shuffle, X } from 'lucide-react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type PointerEvent,
+  type WheelEvent,
+} from 'react';
+import { ArrowUpRight, Bookmark, Lock, Shuffle, X } from 'lucide-react';
 import { useApp } from '../lib/state';
 import { getItem, hasRealUrl } from '../lib/library';
 import { reasonParts } from '../lib/generator/LocalTagGenerator';
-import { addComment, notInterested, openItem, refreshHand, saveForLater, toggleLike, HAND_SIZE } from '../lib/actions';
+import { notInterested, openItem, refreshHand, saveForLater, toggleLike, HAND_SIZE } from '../lib/actions';
 import { formatInfo, lengthLabel } from '../lib/format';
 import { thumbFor } from '../lib/thumbs';
-import { sampleComments, sampleLikes, type Comment } from '../lib/social';
+import { canReact, CommentForm, CommentIcon, CommentList, HeartIcon, useComments, useLikes } from './Reactions';
 import type { ContentItem } from '../lib/types';
 import './feed.css';
 
 type Exit = 'save' | 'pass' | 'open';
 
-/** The comment and heart shapes from the Figma (filled, unlike the outline icons elsewhere). */
-function CommentIcon() {
-  return (
-    <svg width="22.56" height="22.07" viewBox="0 0 22.5557 22.0665" aria-hidden="true">
-      <path
-        fill="currentColor"
-        d="M20.7109 0C21.1987 0 21.6754 .1666 22.0322 .5234C22.3889 .8803 22.5557 1.357 22.5557 1.8447V15.0508C22.5556 15.5386 22.3891 16.0162 22.0322 16.373C21.6754 16.7296 21.1985 16.8964 20.7109 16.8965H11.6504L7.0098 21.5371C6.4276 22.1192 5.6029 22.1761 4.9766 21.9258C4.3225 21.6641 3.7737 21.0286 3.7734 20.1455V16.8965H1.8447C1.3571 16.8965 .8803 16.7295 .5234 16.373C.1666 16.0162 0 15.5386 0 15.0508V1.8447C0 1.3568 .1665 .8804 .5234 .5234C.8804 .1665 1.3568 0 1.8447 0H20.7109Z"
-      />
-    </svg>
-  );
-}
-
-function HeartIcon() {
-  return (
-    <svg width="23.46" height="20.32" viewBox="0 0 23.46 20.3233" aria-hidden="true">
-      <path
-        fill="currentColor"
-        d="M6.3447 0C8.0294 .0044 9.6436 .678 10.832 1.8721L11.7197 2.7578L12.5938 1.8818C13.1855 1.292 13.8876 .824 14.6602 .5059C15.4328 .1877 16.2611 .0252 17.0967 .0273C17.9321 .0296 18.7594 .1964 19.5303 .5186C20.301 .8407 21.0003 1.3124 21.5889 1.9053C22.7823 3.0936 23.4556 4.7074 23.46 6.3916C23.4643 8.0757 22.7994 9.6922 21.6123 10.8867L12.457 20.0371C12.2737 20.2204 12.0248 20.3232 11.7656 20.3232C11.5064 20.3232 11.2575 20.2203 11.0742 20.0371L1.8721 10.832C.678 9.6436 .0044 8.0294 0 6.3447C-.0043 4.6603 .6609 3.0432 1.8486 1.8486C3.0432 .6609 4.6602 -.0043 6.3447 0Z"
-      />
-    </svg>
-  );
+/**
+ * Where a page sits for its distance k from the current one, with p = how far you've dragged
+ * (a fraction of the screen; negative = pulling the next one up).
+ * The next piece slides up over the current one like a card; the current one sinks back and dims.
+ */
+function pageStyle(k: number, p: number, dragging: boolean): CSSProperties {
+  let t = 'translateY(100%)';
+  let o = 1;
+  let r = 28;
+  if (k === 0) {
+    r = 0;
+    if (p < 0) {
+      t = `translateY(${p * 10}%) scale(${1 + p * 0.08})`;
+      o = 1 + p * 0.55;
+      r = -p * 28;
+    } else if (p > 0) {
+      t = `translateY(${p * 100}%)`;
+      r = p * 28;
+    } else t = 'none';
+  } else if (k === 1) {
+    if (p < 0) {
+      t = `translateY(${100 + p * 100}%)`;
+      r = 28 * (1 + p);
+    }
+  } else if (k === -1) {
+    // resting behind, sunk back; pulls forward as you drag down
+    const q = Math.max(0, p);
+    t = `translateY(${-10 + q * 10}%) scale(${0.92 + q * 0.08})`;
+    o = 0.45 + q * 0.55;
+    r = 28 * (1 - q);
+  } else if (k < -1) {
+    t = 'translateY(-10%) scale(0.92)';
+    o = 0;
+  }
+  return {
+    transform: t,
+    opacity: o,
+    borderRadius: `${r}px ${r}px 0 0`,
+    zIndex: 10 + k,
+    // only the card coming up over another casts a shadow (none peeking up from below at rest)
+    boxShadow: k === 0 || (k === 1 && p < 0) ? undefined : 'none',
+    visibility: Math.abs(k) > 1 && !(k === 2 && p < 0) ? 'hidden' : undefined,
+    transition: dragging ? 'none' : undefined,
+  };
 }
 
 interface Props {
@@ -55,10 +86,74 @@ export function Feed({ onGoShelf, onSheet }: Props) {
   const [announce, setAnnounce] = useState('');
   const feed = useRef<HTMLDivElement>(null);
   const reduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const last = live.length; // the end-of-stack page
 
-  const onScroll = () => {
-    const el = feed.current;
-    if (el) setIndex(Math.round(el.scrollTop / el.clientHeight));
+  // a piece that leaves the stack can leave the index past the end
+  useEffect(() => {
+    if (index > last) setIndex(last);
+  }, [index, last]);
+
+  // ── moving between pieces: drag, flick, wheel or keys; each move is one animated step ──
+  const [drag, setDrag] = useState(0); // fraction of the screen, negative = pulling up
+  const [dragging, setDragging] = useState(false);
+  const gesture = useRef<{ y: number; x: number; t: number; lastY: number; lastT: number; active: boolean } | null>(null);
+  const justDragged = useRef(false);
+  const wheelLock = useRef(0);
+  const wheelSum = useRef(0);
+
+  const go = (d: number) => setIndex((i) => Math.min(last, Math.max(0, i + d)));
+
+  const onPointerDown = (e: PointerEvent) => {
+    if (commentsFor) return;
+    gesture.current = { y: e.clientY, x: e.clientX, t: e.timeStamp, lastY: e.clientY, lastT: e.timeStamp, active: false };
+  };
+  const onPointerMove = (e: PointerEvent) => {
+    const g = gesture.current;
+    if (!g) return;
+    const dy = e.clientY - g.y;
+    if (!g.active) {
+      // only a clear vertical drag counts, so taps on buttons still work
+      if (Math.abs(dy) < 8 || Math.abs(dy) < Math.abs(e.clientX - g.x)) return;
+      g.active = true;
+      setDragging(true);
+      (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    }
+    const h = feed.current?.clientHeight || window.innerHeight;
+    let p = dy / h;
+    // a soft stop past the first piece and the end page
+    if ((index === 0 && p > 0) || (index === last && p < 0)) p *= 0.25;
+    setDrag(Math.max(-1, Math.min(1, p)));
+    g.lastY = e.clientY;
+    g.lastT = e.timeStamp;
+  };
+  const onPointerUp = (e: PointerEvent) => {
+    const g = gesture.current;
+    gesture.current = null;
+    if (!g?.active) return;
+    const v = (e.clientY - g.y) / Math.max(1, e.timeStamp - g.t); // px per ms
+    const flick = Math.abs(v) > 0.45;
+    if ((drag < -0.18 || (flick && v < 0)) && index < last) go(1);
+    else if ((drag > 0.18 || (flick && v > 0)) && index > 0) go(-1);
+    setDragging(false);
+    setDrag(0);
+    justDragged.current = true;
+    window.setTimeout(() => (justDragged.current = false), 0);
+  };
+  const onWheel = (e: WheelEvent) => {
+    if (commentsFor) return;
+    const now = performance.now();
+    if (now < wheelLock.current) return;
+    wheelSum.current += e.deltaY;
+    if (Math.abs(wheelSum.current) > 40) {
+      go(wheelSum.current > 0 ? 1 : -1);
+      wheelSum.current = 0;
+      wheelLock.current = now + 650; // one step per swipe of the wheel or trackpad
+    }
+  };
+  const onKey = (e: ReactKeyboardEvent) => {
+    if (commentsFor || (e.target as HTMLElement).closest('input, textarea')) return;
+    if (['ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); go(1); }
+    if (['ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); go(-1); }
   };
 
   const current = live[index];
@@ -108,7 +203,19 @@ export function Feed({ onGoShelf, onSheet }: Props) {
       <div
         ref={feed}
         className={`feed${commentsFor ? ' feed-locked' : ''}`}
-        onScroll={onScroll}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerUp}
+        onWheel={onWheel}
+        onKeyDown={onKey}
+        // a drag that ends over a button shouldn't also press it
+        onClickCapture={(e) => {
+          if (justDragged.current) {
+            e.stopPropagation();
+            e.preventDefault();
+          }
+        }}
         tabIndex={0}
         aria-roledescription="feed"
         aria-label={
@@ -122,6 +229,7 @@ export function Feed({ onGoShelf, onSheet }: Props) {
             key={item.id}
             item={item}
             isCurrent={i === index}
+            style={pageStyle(i - index, drag, dragging)}
             exit={exiting?.id === item.id ? exiting.kind : null}
             commenting={commentsFor === item.id}
             onAct={(kind) => act(item, kind)}
@@ -130,7 +238,12 @@ export function Feed({ onGoShelf, onSheet }: Props) {
           />
         ))}
 
-        <section className="feed-page feed-end" aria-labelledby="feed-end-h" {...(index < live.length ? { inert: '' } : {})}>
+        <section
+          className="feed-page feed-end"
+          aria-labelledby="feed-end-h"
+          style={pageStyle(last - index, drag, dragging)}
+          {...(index < live.length ? { inert: '' } : {})}
+        >
           <p className="feed-end-meta">{Math.min(hand.length, HAND_SIZE)} of {HAND_SIZE} · all played</p>
           <h2 id="feed-end-h" className="feed-end-h">That’s today’s stack.</h2>
           <p className="feed-end-sub">
@@ -145,7 +258,6 @@ export function Feed({ onGoShelf, onSheet }: Props) {
               className="btn feed-refresh"
               onClick={() => {
                 dispatch({ type: 'update', fn: refreshHand(day) });
-                feed.current?.scrollTo({ top: 0 });
                 setIndex(0);
               }}
             >
@@ -179,6 +291,7 @@ export function Feed({ onGoShelf, onSheet }: Props) {
 function FeedPage({
   item,
   isCurrent,
+  style,
   exit,
   commenting,
   onAct,
@@ -187,6 +300,7 @@ function FeedPage({
 }: {
   item: ContentItem;
   isCurrent: boolean;
+  style: CSSProperties;
   exit: Exit | null;
   commenting: boolean;
   onAct: (kind: Exit) => void;
@@ -199,15 +313,24 @@ function FeedPage({
   const fi = formatInfo(item);
   const thumb = broken ? undefined : thumbFor(item.id);
   const reason = reasonParts(item, state);
-  const liked = (state.liked ?? []).includes(item.id);
-  const likes = sampleLikes(item) + (liked ? 1 : 0);
-  const comments = sampleComments(item).length + (state.comments?.[item.id]?.length ?? 0);
+  const { liked, count: likes } = useLikes(item);
+  const comments = useComments(item).length;
+  // hearts and comments open up once you've finished it; until then the counts are just to look at
+  const unlocked = canReact(state, item.id);
+  const [hint, setHint] = useState(false);
+  const hintTimer = useRef<number>();
+  const showHint = () => {
+    setHint(true);
+    window.clearTimeout(hintTimer.current);
+    hintTimer.current = window.setTimeout(() => setHint(false), 2400);
+  };
   // long titles step down so they still sit beside the Watch button
   const titleSize = item.title.length > 34 ? 'is-long' : item.title.length > 16 ? 'is-mid' : '';
 
   return (
     <section
       ref={page}
+      style={style}
       className={`feed-page${commenting ? ' is-commenting' : ''}${exit ? ` exit-${exit}` : ''}`}
       aria-labelledby={`feed-title-${item.id}`}
       {...(isCurrent ? {} : { inert: '' })}
@@ -270,17 +393,23 @@ function FeedPage({
               <CommentIcon />
             </button>
             <button
-              className={`feed-social-btn${liked ? ' is-liked' : ''}`}
+              className={`feed-social-btn${liked ? ' is-liked' : ''}${unlocked ? '' : ' is-locked'}`}
               onClick={(e) => {
                 e.stopPropagation();
-                dispatch({ type: 'update', fn: toggleLike(item.id) });
+                if (unlocked) dispatch({ type: 'update', fn: toggleLike(item.id) });
+                else showHint();
               }}
-              aria-pressed={liked}
-              aria-label={`Like, ${likes} likes`}
+              aria-pressed={unlocked ? liked : undefined}
+              aria-label={unlocked ? `Like, ${likes} likes` : `${likes} likes. You can like it after you’ve finished it.`}
             >
               <span className="feed-count">{likes}</span>
-              <HeartIcon />
+              <HeartIcon outline={!liked} />
             </button>
+            {hint && (
+              <p className="feed-hint" role="status">
+                {fi.verb} it first, then you can like it
+              </p>
+            )}
           </div>
         </div>
 
@@ -304,16 +433,14 @@ function FeedPage({
 
 /** The dark comments sheet (Figma "stack screen comments"). Drag it down, tap above it, or press Escape to close. */
 function CommentsSheet({ item, top, onClose }: { item: ContentItem; top: number; onClose: () => void }) {
-  const { state, day, dispatch } = useApp();
-  const [draft, setDraft] = useState('');
+  const { state } = useApp();
   const [drag, setDrag] = useState(0);
   const dragStart = useRef<number | null>(null);
   const closeBtn = useRef<HTMLButtonElement>(null);
 
-  const mine: Comment[] = (state.comments?.[item.id] ?? [])
-    .map((c, i) => ({ id: `${item.id}-m${i}`, name: 'you', text: c.text, tone: '#D667AB', mine: true }))
-    .reverse();
-  const list = [...mine, ...sampleComments(item)];
+  const list = useComments(item);
+  const unlocked = canReact(state, item.id);
+  const verb = formatInfo(item).verb;
 
   // focus the sheet once when it opens; Escape closes it
   const closeRef = useRef(onClose);
@@ -324,14 +451,6 @@ function CommentsSheet({ item, top, onClose }: { item: ContentItem; top: number;
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
-
-  const send = (e: FormEvent) => {
-    e.preventDefault();
-    const text = draft.trim();
-    if (!text) return;
-    dispatch({ type: 'update', fn: addComment(item.id, text, day) });
-    setDraft('');
-  };
 
   const onDown = (e: PointerEvent) => {
     dragStart.current = e.clientY;
@@ -364,35 +483,16 @@ function CommentsSheet({ item, top, onClose }: { item: ContentItem; top: number;
         <span aria-hidden="true" />
       </button>
 
-      <ul className="comments-list">
-        {list.map((c) => (
-          <li key={c.id} className={`comment${c.mine ? ' is-mine' : ''}`}>
-            <span className="comment-avatar" style={{ background: c.tone }} aria-hidden="true">
-              {c.name[0].toUpperCase()}
-            </span>
-            <p className="comment-text">
-              <span className="visually-hidden">{c.name}: </span>
-              {c.text}
-            </p>
-          </li>
-        ))}
-      </ul>
+      <CommentList comments={list} />
 
-      <form className="comments-form" onSubmit={send}>
-        <label htmlFor="comment-input" className="visually-hidden">Add a comment</label>
-        <input
-          id="comment-input"
-          className="comments-input"
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          placeholder="Add a comment…"
-          maxLength={200}
-          autoComplete="off"
-        />
-        <button className="comments-send" type="submit" disabled={!draft.trim()} aria-label="Post comment">
-          <Send size={16} aria-hidden="true" />
-        </button>
-      </form>
+      {/* reading is open to everyone; adding yours waits until you've finished it */}
+      {unlocked ? (
+        <CommentForm item={item} id="comment-input" />
+      ) : (
+        <p className="comments-locked">
+          <Lock size={15} aria-hidden="true" /> {verb} it first, then add yours.
+        </p>
+      )}
     </section>
   );
 }
