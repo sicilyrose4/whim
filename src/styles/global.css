@@ -8,7 +8,7 @@
   --surface: #FBFCFD;
   --sunken: #FAE4F4;
   --ink: #1E2328;
-  --muted: #5E6872;
+  --muted: #621E4B;
   --line: #D3DAE0;
   --haze-1: #D6E4EE;
   --haze-2: #EADFEA;
@@ -18,7 +18,7 @@
   --sidebar: #D98ABB;
   --on-bg: #FFFFFF;
   --on-bg-soft: #FFEBF7;
-  --nav-muted: #5B394E;
+  --nav-muted: #621E4B;
   --well: #FAE4F4;
 
   /* One family throughout, per the Figma redesign. Outfit has no italic, so italics stay upright. */
@@ -327,6 +327,8 @@ a {
   background: color-mix(in srgb, var(--ink) 82%, var(--accent));
 }
 
-[data-theme='blossom'] .masthead-sub {
-  color: var(--ink);
+/* Muted text is a deep plum on the pink page; on white surfaces it stays the Figma grey. */
+[data-theme='blossom'] :is(.sheet, .card, .path-card, .path-preview, .shelf-card, .working, .stat, .theme-card,
+  .pill, .seg-btn[aria-pressed='true'], .field, .path-field, .capture-input, .capture-inline, .ob-back, .nav-arrow) {
+  --muted: #5E6872;
 }
