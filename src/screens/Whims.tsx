@@ -1,46 +1,20 @@
-import { useState } from 'react';
-import { ChevronLeft, ChevronRight, Route as RouteIcon, X } from 'lucide-react';
+import { Route as RouteIcon } from 'lucide-react';
 import { useApp } from '../lib/state';
 import { isWhimReady, removeWhim } from '../lib/actions';
 import { WhimDeck } from '../components/WhimDeck';
 import type { Whim } from '../lib/types';
 import './whims.css';
 
-const PANEL_KEY = 'whim:working-panel';
-
-function readPanelOpen() {
-  try {
-    return localStorage.getItem(PANEL_KEY) !== 'closed';
-  } catch {
-    return true;
-  }
-}
-
-/** A whim reads as a question when it is one; topics stay plain (Figma: “can dogs…?” vs Financial literacy). */
-const display = (text: string) => (text.trim().endsWith('?') ? `“${text.trim()}”` : text.trim());
-
 export function Whims({ onCapture, onMakePath }: { onCapture: () => void; onMakePath: (w: Whim) => void }) {
   const { state, dispatch } = useApp();
-  const [panelOpen, setPanelOpen] = useState(readPanelOpen);
-  const working = state.whims.filter((w) => !isWhimReady(w));
   const ready = state.whims.filter(isWhimReady);
 
-  const togglePanel = () => {
-    const next = !panelOpen;
-    setPanelOpen(next);
-    try {
-      localStorage.setItem(PANEL_KEY, next ? 'open' : 'closed');
-    } catch {
-      /* the panel still toggles for this visit */
-    }
-  };
-
   return (
-    <div className={`whims${panelOpen ? ' whims-panel-open' : ''}`}>
+    <div className="whims">
       <h1 className="visually-hidden">Whims</h1>
 
-      {/* the entrance animation lives here, not on .whims: a transform would trap the fixed panel */}
-      <div className="whims-main rise">
+      {/* every whim's deck, two to a row */}
+      <div className={`whims-main rise${ready.length ? ' whims-grid' : ''}`}>
         {ready.length === 0 ? (
           <section className="whims-empty">
             <p className="whims-empty-h">
@@ -86,41 +60,6 @@ export function Whims({ onCapture, onMakePath }: { onCapture: () => void; onMake
         )}
       </div>
 
-      {/* “Working on it…”: whims still being gathered. Closes to the right with the tab on its edge. */}
-      <aside className="working" aria-labelledby="working-h" data-open={panelOpen}>
-        <button
-          className="working-tab"
-          onClick={togglePanel}
-          aria-expanded={panelOpen}
-          aria-controls="working-body"
-          aria-label={panelOpen ? 'Close the side panel' : 'Open the side panel'}
-        >
-          {panelOpen ? <ChevronRight size={20} aria-hidden="true" /> : <ChevronLeft size={20} aria-hidden="true" />}
-        </button>
-        <div id="working-body" className="working-body" hidden={!panelOpen}>
-          <h2 id="working-h" className="working-h">
-            {working.length === 0 ? 'Nothing in the works right now' : 'Working on it…'}
-          </h2>
-          {working.length === 0 ? (
-            <p className="working-none">Add a whim to get a curated stack.</p>
-          ) : (
-            <ul className="working-list">
-              {working.map((w) => (
-                <li key={w.id} className="working-card">
-                  <p className="working-text">{display(w.text)}</p>
-                  <button
-                    className="working-x"
-                    onClick={() => dispatch({ type: 'update', fn: removeWhim(w.id) })}
-                    aria-label={`Never mind: ${w.text}`}
-                  >
-                    <X size={16} aria-hidden="true" />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      </aside>
     </div>
   );
 }

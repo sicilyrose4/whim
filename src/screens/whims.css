@@ -1,38 +1,29 @@
-/* ───────── Whims (Figma 96:461): a deck per answered whim, "Working on it…" panel on the right ───────── */
+/* ───────── Whims (Figma 96:461): a deck per answered whim, two to a row ───────── */
 
 :root {
-  --working-w: 443px;
-  /* panel closed: the same card as My stack (812px column − 2×72px arrow room − 2×48px peek) */
-  --mini-card: 572px;
-  /* room for the arrows: they sit 114px out from the card, and are 44px wide */
-  --mini-gutter: 136px;
+  /* room either side of a deck for its arrows: 44px arrow + 24px clear of the peeking cards */
+  --mini-gutter: 68px;
 }
 
 .whims-main {
-  display: flex;
-  flex-direction: column;
-  gap: 130px;
   padding: 85px 0 var(--space-7);
-  transition: padding 420ms var(--ease-drift);
 }
 
-/* panel open: a compact 424px card (Figma 96:461) */
-.whims-panel-open {
-  --mini-card: 424px;
+/* two decks to a row while each still gets a readable card; one when the window is narrower */
+.whims-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(460px, 100%), 1fr));
+  gap: 96px 32px;
+  align-items: start;
 }
 
-/* leave room for the open panel (it is fixed to the right edge) */
-.whims-panel-open .whims-main {
-  padding-right: calc(var(--working-w) - var(--space-7));
-}
-
-/* one whim: its question, then its deck, centered in whatever room is left
-   (it slides back to the middle when the panel closes) */
+/* one whim: its question, then its deck */
 .whim-block {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 38px;
+  gap: 28px;
+  min-width: 0;
 }
 
 /* the heading lines up with the card's left edge */
@@ -41,25 +32,24 @@
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-2);
-  width: min(var(--mini-card), 100%);
-}
-
-.whim-block-actions {
-  margin-left: calc(var(--space-2) * -1);
-}
-
-.whim-block-h {
-  font-size: 28px;
-  font-weight: 400;
-  line-height: 1.1;
-  letter-spacing: -0.01em;
-  color: var(--ink);
-  text-wrap: balance;
+  width: 100%;
+  max-width: calc(572px + 2 * var(--mini-gutter));
+  padding-inline: var(--mini-gutter);
 }
 
 .whim-block-actions {
   display: flex;
   gap: var(--space-1);
+  margin-left: calc(var(--space-2) * -1);
+}
+
+.whim-block-h {
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  text-wrap: balance;
 }
 
 .whim-block-btn {
@@ -81,14 +71,15 @@
 }
 
 .whim-block-none {
-  width: min(var(--mini-card), 100%);
+  width: calc(100% - 2 * var(--mini-gutter));
+  max-width: 572px;
   padding: var(--space-5);
   border: 1.5px dashed var(--line);
   border-radius: var(--radius-l);
   color: var(--ink);
 }
 
-/* the smaller deck: 424px cards, with gutters wide enough that the arrows never leave it */
+/* the smaller deck, with gutters wide enough that the arrows never leave it */
 .mini-deck {
   display: flex;
   justify-content: center;
@@ -97,32 +88,41 @@
 }
 
 .mini-deck .stack {
-  width: min(var(--mini-card), 100%);
+  width: min(572px, 100%);
   margin: 0;
-  transition: width 420ms var(--ease-drift);
 }
 
-/* 16px past the farthest card peeking out on each side, as on My stack */
-.mini-deck .nav-prev { left: -114px; }
-.mini-deck .nav-next { right: -114px; }
+.mini-deck .nav-prev { left: calc(var(--mini-gutter) * -1); }
+.mini-deck .nav-next { right: calc(var(--mini-gutter) * -1); }
 
-.whims-panel-open .mini-deck .card-title {
-  font-size: clamp(28px, 3.4vw, 42px);
+/* a compact card to fit half the row */
+.mini-deck .card-top {
+  padding: var(--space-4) var(--space-4) var(--space-4) var(--space-5);
 }
 
-.whims-panel-open .mini-deck .card-body {
-  grid-template-columns: 1fr 143px;
-  gap: 20px;
+.mini-deck .card-title {
+  font-size: clamp(24px, 2.2vw, 32px);
+}
+
+.mini-deck .card-open {
+  min-height: 40px;
+  padding: 0 var(--space-4);
+  font-size: 15px;
+}
+
+.mini-deck .card-body {
+  grid-template-columns: 1fr 112px;
+  gap: var(--space-4);
   min-height: 0;
-  padding: 17px 30px 25px 32px;
+  padding: var(--space-4) var(--space-4) var(--space-5) var(--space-5);
 }
 
-.whims-panel-open .mini-deck .card-body-text {
-  padding-top: 7px;
+.mini-deck .card-body-text {
+  gap: var(--space-4);
 }
 
-.whims-panel-open .mini-deck .card-thumb {
-  height: 200px;
+.mini-deck .card-thumb {
+  height: 156px;
   min-height: 0;
 }
 
@@ -142,152 +142,23 @@
   line-height: 1.2;
 }
 
-/* ── Working on it… ── */
-
-.working {
-  position: fixed;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 18;
-  width: var(--working-w);
-  background: var(--surface);
-  transform: translateX(100%);
-  transition: transform 420ms var(--ease-drift);
-}
-
-.working[data-open='true'] {
-  transform: none;
-}
-
-.working-tab {
-  position: absolute;
-  top: 50%;
-  right: 100%;
-  width: 32px;
-  height: 92px;
-  margin-top: -46px;
-  border: none;
-  border-radius: 12px 0 0 12px;
-  background: #6D6D6D;
-  color: #FFFFFF;
-  display: grid;
-  place-items: center;
-  transition: background 200ms;
-}
-
-.working-tab:hover {
-  background: var(--ink);
-}
-
-.working-body {
-  height: 100%;
-  overflow-y: auto;
-  padding: 85px 26px var(--space-7);
-}
-
-.working-h {
-  margin-bottom: 35px;
-  font-family: var(--font-body);
-  font-size: 18px;
-  font-weight: 400;
-  line-height: 1.55;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-/* nothing in the works: the header says so, this line says what to do */
-.working-none {
-  margin-top: -23px;
-  font-size: 17px;
-  color: var(--ink);
-}
-
-.working-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 45px;
-}
-
-.working-card {
-  position: relative;
-  padding: 24px 44px 24px 32px;
-  border: 1px dashed var(--line);
-  border-radius: var(--radius-l);
-}
-
-.working-text {
-  font-size: 30px;
-  font-weight: 300;
-  line-height: 1.25;
-  color: var(--muted);
-  text-wrap: balance;
-  animation: whim-float 6s ease-in-out infinite;
-}
-
-.working-x {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  width: 32px;
-  height: 32px;
-  border: none;
-  border-radius: 50%;
-  background: none;
-  color: var(--muted);
-  display: grid;
-  place-items: center;
-  opacity: 0;
-  transition: opacity 200ms, background 200ms;
-}
-
-.working-card:hover .working-x,
-.working-x:focus-visible {
-  opacity: 1;
-}
-
-.working-x:hover {
-  background: color-mix(in srgb, var(--ink) 7%, transparent);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .working-text { animation: none; }
-  .working, .whims-main { transition: none; }
-}
-
-/* ── Phone: the panel becomes a section at the top; decks swipe ── */
+/* ── Phone: one column; decks swipe ── */
 @media (max-width: 760px) {
-  .whims {
-    display: flex;
-    flex-direction: column-reverse;
-    justify-content: flex-end;
-    gap: var(--space-6);
-  }
-
-  .whims-main,
-  .whims-panel-open .whims-main {
-    gap: var(--space-7);
+  .whims-main {
     padding: 0;
   }
 
-  .whim-block {
-    gap: var(--space-4);
+  .whims-grid {
+    gap: var(--space-7);
   }
 
   .whim-block {
     align-items: stretch;
+    gap: var(--space-4);
   }
 
   .whim-block-head {
-    width: auto;
-  }
-
-  .whim-block-h {
-    font-size: 24px;
+    padding-inline: 0;
   }
 
   .mini-deck {
@@ -312,46 +183,4 @@
   .whim-block-none {
     width: auto;
   }
-
-  .working,
-  .working[data-open='true'] {
-    position: static;
-    width: auto;
-    transform: none;
-    border-radius: var(--radius-l);
-  }
-
-  .working-tab {
-    display: none;
-  }
-
-  .working-body,
-  .working-body[hidden] {
-    display: block;
-    padding: var(--space-5);
-  }
-
-  .working-h {
-    margin-bottom: var(--space-4);
-    font-size: 14px;
-  }
-
-  .working-list {
-    gap: var(--space-3);
-  }
-
-  .working-card {
-    padding: var(--space-4) 40px var(--space-4) var(--space-5);
-  }
-
-  .working-text {
-    font-size: 22px;
-  }
-
-  .working-x {
-    opacity: 1;
-  }
-}
-@keyframes whim-float {
-  50% { transform: translate(6px, -4px); opacity: 0.75; }
 }

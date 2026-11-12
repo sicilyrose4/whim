@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useApp } from '../lib/state';
 import { getItem, hasRealUrl } from '../lib/library';
 import { markOpened } from '../lib/actions';
-import { CardFace, deckStyle, useMediaQuery } from './Hand';
+import { CardFace, deckStyle } from './Hand';
 import type { ContentItem } from '../lib/types';
 import './hand.css';
 
@@ -14,7 +14,6 @@ export function WhimDeck({ itemIds, label }: { itemIds: string[]; label: string 
   const [index, setIndex] = useState(0);
   const [drag, setDrag] = useState(0);
   const dragStart = useRef<number | null>(null);
-  const phone = useMediaQuery('(max-width: 760px)');
 
   const go = (d: number) => setIndex((i) => Math.min(items.length - 1, Math.max(0, i + d)));
 
@@ -75,7 +74,8 @@ export function WhimDeck({ itemIds, label }: { itemIds: string[]; label: string 
               item={item}
               isCurrent={k === 0}
               eager={Math.abs(k) <= 1}
-              style={deckStyle(k, k === 0 ? drag : 0, null, phone)}
+              // two decks share a row, so the cards behind peek out by the small amount
+              style={deckStyle(k, k === 0 ? drag : 0, null, true)}
               onOpen={() => open(item)}
             />
           );
