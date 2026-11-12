@@ -121,14 +121,9 @@
   padding-top: 7px;
 }
 
-.whims-panel-open .mini-deck .card-thumb,
-.whims-panel-open .mini-deck .card-panel {
+.whims-panel-open .mini-deck .card-thumb {
   height: 200px;
   min-height: 0;
-}
-
-.whims-panel-open .mini-deck .panel-verb {
-  font-size: 30px;
 }
 
 /* empty state */
@@ -310,8 +305,7 @@
     padding: var(--space-4);
   }
 
-  .whims .mini-deck .card-thumb,
-  .whims .mini-deck .card-panel {
+  .whims .mini-deck .card-thumb {
     height: 132px;
   }
 

@@ -4,7 +4,7 @@ import { useApp } from '../lib/state';
 import { getItem, hasRealUrl } from '../lib/library';
 import { reasonParts } from '../lib/generator/LocalTagGenerator';
 import { notInterested, openItem, saveForLater, HAND_SIZE } from '../lib/actions';
-import { formatInfo, lengthLabel, SINGULAR } from '../lib/format';
+import { formatInfo, lengthLabel } from '../lib/format';
 import { thumbFor } from '../lib/thumbs';
 import type { ContentItem } from '../lib/types';
 import './hand.css';
@@ -259,12 +259,13 @@ export function CardFace({
         </button>
       </div>
 
-      <div className="card-body">
+      {/* no picture: leave the space out and let the text use the full width */}
+      <div className={`card-body${thumb ? '' : ' card-body-solo'}`}>
         <div className="card-body-text">
           <p className="card-len">{lengthLabel(item)}</p>
           <p className="card-blurb">{item.blurb}</p>
         </div>
-        {thumb ? (
+        {thumb && (
           <div className="card-thumb">
             <img
               src={thumb}
@@ -274,11 +275,6 @@ export function CardFace({
               referrerPolicy="no-referrer"
               onError={() => setBroken(true)}
             />
-          </div>
-        ) : (
-          <div className={`card-panel panel-${fi.verb.toLowerCase()}`}>
-            <span className="panel-verb">{fi.verb}</span>
-            <span className="panel-kind">{SINGULAR[item.format]} · {item.source}</span>
           </div>
         )}
       </div>

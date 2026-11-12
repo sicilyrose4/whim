@@ -18,7 +18,7 @@
   font-size: 28px;
   font-weight: 400;
   line-height: 1.55;
-  color: var(--on-bg);
+  color: var(--ink); /* same as a whim's heading */
 }
 
 /* first section on the page when there are no paths yet */
@@ -36,7 +36,8 @@
 .path-form-hint {
   margin-top: calc(var(--space-2) * -1);
   font-size: 16px;
-  color: var(--on-bg-soft);
+  color: var(--muted); /* same plum as the whim's Make it a path / Let it go */
+  opacity: 0.75;
 }
 
 .path-suggest-label {

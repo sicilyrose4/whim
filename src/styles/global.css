@@ -98,10 +98,14 @@ a {
   color: var(--accent-ink);
 }
 
-/* Visible, consistent focus everywhere */
+/* Visible, consistent focus everywhere. The ring follows each element's own corners:
+   the 6px radius sits in :where() (no specificity) so it only applies to elements without one. */
 :focus-visible {
   outline: 2.5px solid var(--accent);
   outline-offset: 3px;
+}
+
+:where(:focus-visible) {
   border-radius: 6px;
 }
 
