@@ -11,9 +11,9 @@
 
 /* two columns that each stack on their own (Whims.tsx picks one column when narrower).
    The space between decks down a column matches the space between the two cards across a row:
-   the 32px column gap plus each deck's arrow gutter. */
+   the column gap plus each deck's arrow gutter. */
 .whims-grid {
-  --whims-col-gap: 32px;
+  --whims-col-gap: 80px;
   display: flex;
   align-items: flex-start;
   gap: var(--whims-col-gap);
