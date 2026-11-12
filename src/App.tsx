@@ -24,6 +24,8 @@ export default function App() {
   const { state, day, dispatch } = useApp();
   const [route, setRoute] = useState<Route>(readHash);
   const [captureOpen, setCaptureOpen] = useState(false);
+  // a sheet covering the bottom of the screen (comments) tucks the tab bar away
+  const [sheetOpen, setSheetOpen] = useState(false);
   const [pathSeed, setPathSeed] = useState<{ topic: string; whimId: string } | null>(null);
 
   useEffect(() => {
@@ -71,12 +73,11 @@ export default function App() {
   if (!state.onboarded) return <Onboarding />;
 
   return (
-    <Shell route={route} onNavigate={navigate} onCapture={() => setCaptureOpen(true)} badges={badges}>
-      {route === 'today' && (
-        <Today onGoShelf={() => navigate('shelf')} onGoWhims={() => navigate('whims')} />
+    <Shell route={route} onNavigate={navigate} badges={badges} hideTabs={route === 'today' && sheetOpen}>
+      {route === 'today' && <Today onGoShelf={() => navigate('shelf')} onSheet={setSheetOpen} />}
+      {(route === 'shelf' || route === 'history') && (
+        <Shelf view={route === 'shelf' ? 'saved' : 'finished'} onGoToday={() => navigate('today')} onNavigate={navigate} />
       )}
-      {route === 'shelf' && <Shelf view="saved" onGoToday={() => navigate('today')} />}
-      {route === 'history' && <Shelf view="finished" onGoToday={() => navigate('today')} />}
       {route === 'paths' && <Paths seed={pathSeed} onSeedUsed={() => setPathSeed(null)} />}
       {route === 'whims' && <Whims onCapture={() => setCaptureOpen(true)} onMakePath={makePath} />}
       {route === 'settings' && <Settings />}

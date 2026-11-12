@@ -1,18 +1,13 @@
-import { Route as RouteIcon } from 'lucide-react';
+import { Plus, Route as RouteIcon } from 'lucide-react';
 import { useApp } from '../lib/state';
 import { isWhimReady, removeWhim } from '../lib/actions';
 import { WhimDeck } from '../components/WhimDeck';
-import { useMediaQuery } from '../components/Hand';
 import type { Whim } from '../lib/types';
 import './whims.css';
 
 export function Whims({ onCapture, onMakePath }: { onCapture: () => void; onMakePath: (w: Whim) => void }) {
   const { state, dispatch } = useApp();
   const ready = state.whims.filter(isWhimReady);
-  // two columns that stack on their own, so a short deck doesn't leave a gap under it;
-  // whims alternate left, right, left… to keep the reading order. One column when narrower.
-  const twoCols = useMediaQuery('(min-width: 1256px)');
-  const columns = twoCols ? [ready.filter((_, i) => i % 2 === 0), ready.filter((_, i) => i % 2 === 1)] : [ready];
 
   const block = (w: Whim) => (
     <section key={w.id} className="whim-block" aria-labelledby={`whim-h-${w.id}`}>
@@ -46,9 +41,17 @@ export function Whims({ onCapture, onMakePath }: { onCapture: () => void; onMake
 
   return (
     <div className="whims">
-      <h1 className="visually-hidden">Whims</h1>
+      {/* the tab bar has no + button, so catching a whim starts here */}
+      <header className="whims-head">
+        <h1 className="masthead-h whims-h">Whims</h1>
+        {state.whims.length > 0 && (
+          <button className="btn btn-primary whims-catch" onClick={onCapture}>
+            <Plus size={18} aria-hidden="true" /> Catch a whim
+          </button>
+        )}
+      </header>
 
-      {/* every whim's deck, in two columns */}
+      {/* every whim's deck, one under another */}
       <div className={`whims-main rise${ready.length ? ' whims-grid' : ''}`}>
         {ready.length === 0 ? (
           <section className="whims-empty">
@@ -63,11 +66,7 @@ export function Whims({ onCapture, onMakePath }: { onCapture: () => void; onMake
             <button className="btn btn-primary" onClick={onCapture}>Catch a whim</button>
           </section>
         ) : (
-          columns.map((col, c) => (
-            <div key={c} className="whims-col">
-              {col.map(block)}
-            </div>
-          ))
+          <div className="whims-col">{ready.map(block)}</div>
         )}
       </div>
 

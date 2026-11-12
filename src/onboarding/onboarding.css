@@ -86,7 +86,7 @@
   }
 }
 
-@media (max-width: 640px) {
+@media all {
   .drift-word:nth-child(3),
   .drift-word:nth-child(4),
   .drift-word:nth-child(8) {
@@ -276,7 +276,7 @@
   gap: var(--space-3);
 }
 
-@media (max-width: 560px) {
+@media all {
   .theme-grid {
     grid-template-columns: repeat(2, 1fr);
   }

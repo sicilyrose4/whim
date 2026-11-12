@@ -225,7 +225,7 @@
   font-size: 22px;
 }
 
-@media (max-width: 760px) {
+@media all {
   .path-form-row {
     flex-direction: column;
   }

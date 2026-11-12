@@ -212,7 +212,7 @@
   margin-top: var(--space-7);
 }
 
-@media (max-width: 760px) {
+@media all {
   .capture-inline {
     font-size: 17px;
     min-height: 60px;
@@ -416,7 +416,7 @@
   .toast { animation: none; }
 }
 
-@media (max-width: 760px) {
+@media all {
   .stack-header {
     gap: var(--space-2);
     padding-bottom: var(--space-3);
@@ -464,7 +464,7 @@
 }
 
 /* phones: the notice sits in the flow above the stack */
-@media (max-width: 760px) {
+@media all {
   .toast-anchor {
     margin-bottom: 0;
   }
@@ -495,7 +495,7 @@
 }
 
 /* phones: Refresh stack on its own line, the notice full width under it */
-@media (max-width: 760px) {
+@media all {
   .toast-anchor {
     flex-direction: column-reverse;
     align-items: flex-end;

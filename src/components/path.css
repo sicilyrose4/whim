@@ -209,7 +209,7 @@
   font-weight: 600;
 }
 
-@media (max-width: 760px) {
+@media all {
   .path-card {
     max-width: none;
     padding: 60px var(--space-4) var(--space-4);

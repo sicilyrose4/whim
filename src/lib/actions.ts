@@ -196,3 +196,15 @@ export const markWhimPathed = (id: string) => (s: AppState): AppState => ({
 
 /** A whim is back right away: its matches are ready as soon as it is caught. */
 export const isWhimReady = (_w: Whim) => true;
+
+// ── Likes and comments (kept on this phone; other people's are sample data) ──
+
+export const toggleLike = (id: string) => (s: AppState): AppState => {
+  const liked = s.liked ?? [];
+  return { ...s, liked: liked.includes(id) ? liked.filter((x) => x !== id) : [...liked, id] };
+};
+
+export const addComment = (id: string, text: string, day: number) => (s: AppState): AppState => ({
+  ...s,
+  comments: { ...s.comments, [id]: [...(s.comments?.[id] ?? []), { text, day }] },
+});

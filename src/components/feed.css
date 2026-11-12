@@ -1,0 +1,501 @@
+/* ───────── My stack feed (Figma 137:2358, "stack screen" + "stack screen comments") ───────── */
+
+.feed-wrap {
+  position: relative;
+}
+
+/* one piece per screen; swipe up for the next */
+.feed {
+  height: 100dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  outline: none;
+}
+
+.feed::-webkit-scrollbar {
+  display: none;
+}
+
+.feed-locked {
+  overflow: hidden;
+}
+
+.feed-page {
+  height: 100dvh;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  padding: calc(env(safe-area-inset-top) + 44px) 40px calc(env(safe-area-inset-bottom) + 92px);
+  color: #1E2328;
+}
+
+.feed-card {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  transition: transform 420ms var(--ease-drift), opacity 380ms;
+}
+
+.exit-save .feed-card { transform: translateY(-48px) scale(0.96); opacity: 0; }
+.exit-pass .feed-card { transform: translateX(-56px) rotate(-3deg); opacity: 0; }
+.exit-open .feed-card { transform: scale(1.03); opacity: 0; }
+
+/* "Based on your interest: some interest" */
+.feed-reason {
+  font-size: 16px;
+  line-height: 20px;
+  color: #48484B;
+}
+
+.feed-reason strong {
+  font-weight: 600;
+}
+
+/* title + byline on the left, Watch on the right, bottoms lined up */
+.feed-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-top: 24px;
+}
+
+.feed-head-text {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.feed-title {
+  font-size: 38.18px;
+  line-height: 42px;
+  letter-spacing: -0.01em;
+  color: #1E2328;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.feed-title.is-mid {
+  font-size: 30px;
+  line-height: 34px;
+}
+
+.feed-title.is-long {
+  font-size: 25px;
+  line-height: 29px;
+}
+
+.feed-by {
+  font-size: 13.63px;
+  line-height: 21px;
+  color: #1E2328;
+}
+
+.feed-src {
+  color: #5E6872;
+}
+
+.feed-open {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 43.6px;
+  padding: 0 21.8px;
+  border: none;
+  border-radius: 999px;
+  background: #1E2328;
+  color: #EEF1F3;
+  font-size: 15.45px;
+  line-height: 24px;
+  transition: transform 200ms var(--ease-drift), background 200ms;
+}
+
+.feed-open:active {
+  transform: scale(0.96);
+}
+
+.feed-open:disabled {
+  opacity: 0.45;
+}
+
+/* the picture: as tall as the Figma's 357px when there's room, shorter on small phones */
+.feed-media {
+  position: relative;
+  flex: 1 1 357px;
+  min-height: 150px;
+  max-height: 357px;
+  margin-top: 39px;
+  transition: max-height 420ms var(--ease-drift), margin-top 420ms var(--ease-drift);
+}
+
+.feed-frame {
+  height: 100%;
+  overflow: hidden;
+  border-radius: 32px;
+  background: #D7E4E8;
+  transition: border-radius 420ms var(--ease-drift);
+}
+
+.feed-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.8;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* no picture yet: a calm tinted panel naming the format */
+.feed-frame.is-blank {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(160deg, #F6E3E6, #D7E4E8);
+}
+
+.feed-frame-label {
+  font-size: 22px;
+  color: #5E6872;
+}
+
+/* comments and hearts, just right of the picture */
+.feed-social {
+  position: absolute;
+  top: 0;
+  left: calc(100% + 3px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  transition: opacity 260ms;
+}
+
+.feed-social-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 34px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: #000;
+}
+
+.feed-social-btn svg {
+  transition: transform 260ms var(--ease-drift), color 200ms;
+}
+
+.feed-social-btn:active svg {
+  transform: scale(0.85);
+}
+
+.feed-social-btn.is-liked {
+  color: #D667AB;
+}
+
+.feed-social-btn.is-liked svg {
+  animation: heart-pop 420ms var(--ease-drift);
+}
+
+@keyframes heart-pop {
+  40% { transform: scale(1.25); }
+}
+
+.feed-count {
+  font-size: 16px;
+  line-height: 25px;
+  color: #000;
+}
+
+/* Not interested + Save for later, sitting on the bottom edge of the picture */
+.feed-actions {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin-top: -24px;
+  position: relative;
+  transition: opacity 260ms;
+}
+
+.feed-pass,
+.feed-save {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border: none;
+  background: none;
+  color: #FAFAFD;
+}
+
+.feed-pass::before,
+.feed-save::before {
+  content: '';
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  border-radius: 20px;
+  z-index: -1;
+  transition: transform 220ms var(--ease-drift);
+}
+
+.feed-pass,
+.feed-save {
+  position: relative;
+  isolation: isolate;
+}
+
+.feed-pass::before { background: #000; }
+.feed-save::before { background: #D667AB; }
+
+.feed-pass:active::before,
+.feed-save:active::before {
+  transform: scale(0.9);
+}
+
+.feed-body {
+  margin-top: 19px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: opacity 260ms;
+}
+
+.feed-len {
+  font-size: 18.18px;
+  font-weight: 600;
+  line-height: 28px;
+  letter-spacing: -0.01em;
+}
+
+.feed-blurb {
+  font-size: 16.36px;
+  line-height: 25.36px;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* comments open: the picture shrinks to a strip and the rest steps aside for the sheet */
+.is-commenting .feed-media {
+  max-height: 146px;
+  min-height: 146px;
+  margin-top: 17px;
+}
+
+.is-commenting .feed-frame {
+  border-radius: 13.12px;
+}
+
+.is-commenting :is(.feed-social, .feed-actions, .feed-body) {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ── where you are: dashes down the left edge ── */
+.feed-dots {
+  position: fixed;
+  top: 50%;
+  left: max(8px, calc(50% - var(--app-w) / 2 + 8px));
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.feed-dot {
+  width: 4px;
+  height: 13px;
+  border-radius: 38px;
+  background: rgba(0, 0, 0, 0.3);
+  transition: background 260ms;
+}
+
+.feed-dot.is-on {
+  background: #000;
+}
+
+/* ── the end of the stack ── */
+.feed-end {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-3);
+}
+
+.feed-end-meta {
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #5E6872;
+}
+
+.feed-end-h {
+  font-size: 38px;
+  line-height: 1.1;
+}
+
+.feed-end-sub {
+  font-size: 16.36px;
+  color: #48484B;
+}
+
+.feed-end-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.feed-refresh {
+  min-height: 48px;
+  padding: 0 var(--space-5);
+  border: none;
+  background: #1E2328;
+  color: #EEF1F3;
+  font-size: 16px;
+}
+
+/* ── comments sheet ── */
+.comments {
+  position: fixed;
+  left: 50%;
+  bottom: 0;
+  top: var(--sheet-top, 383px);
+  z-index: 40;
+  width: min(100%, var(--app-w));
+  display: flex;
+  flex-direction: column;
+  border-radius: 32px 32px 0 0;
+  background: #1E2328;
+  color: #FAF9FD;
+  translate: -50% 0;
+  animation: sheet-up 420ms var(--ease-drift);
+  transition: transform 300ms var(--ease-drift);
+}
+
+@keyframes sheet-up {
+  from { transform: translateY(100%); }
+}
+
+.comments-grab {
+  flex: none;
+  align-self: center;
+  width: 88px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: none;
+  background: none;
+  touch-action: none;
+}
+
+.comments-grab span {
+  width: 40px;
+  height: 4px;
+  border-radius: 4px;
+  background: rgba(250, 249, 253, 0.28);
+}
+
+.comments-list {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  margin: 0;
+  padding: 11px 40px var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.comment {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  animation: comment-in 320ms var(--ease-drift) both;
+}
+
+@keyframes comment-in {
+  from { opacity: 0; transform: translateY(6px); }
+}
+
+.comment-avatar {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.comment-text {
+  font-size: 13.63px;
+  line-height: 20px;
+}
+
+.comments-form {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) 28px calc(env(safe-area-inset-bottom) + var(--space-4));
+  border-top: 1px solid rgba(250, 249, 253, 0.1);
+}
+
+.comments-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 1px solid rgba(250, 249, 253, 0.18);
+  border-radius: 999px;
+  background: rgba(250, 249, 253, 0.06);
+  color: #FAF9FD;
+  font-size: 16px; /* 16px keeps iOS from zooming in */
+}
+
+.comments-input::placeholder {
+  color: rgba(250, 249, 253, 0.5);
+}
+
+.comments-input:focus-visible {
+  outline-color: #F3A6D2;
+}
+
+.comments-send {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 50%;
+  background: #D667AB;
+  color: #fff;
+  transition: opacity 200ms;
+}
+
+.comments-send:disabled {
+  opacity: 0.35;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .feed-card,
+  .feed-media,
+  .comments,
+  .comment {
+    transition: none;
+    animation: none;
+  }
+}

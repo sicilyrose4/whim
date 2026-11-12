@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Shuffle } from 'lucide-react';
+import { Settings, Shuffle } from 'lucide-react';
 import { useApp } from '../lib/state';
 import { getItem } from '../lib/library';
 import { daysAgoLabel } from '../lib/actions';
@@ -8,6 +8,7 @@ import { fitsTime } from '../lib/generator/ContentGenerator';
 import { FORMATS } from '../data/interests';
 import { ItemSheet } from '../components/ItemSheet';
 import type { ContentItem, Format, TimeBudget } from '../lib/types';
+import type { Route } from '../components/Shell';
 import './shelf.css';
 
 type View = 'saved' | 'finished';
@@ -21,7 +22,7 @@ const TIMES: { id: TimeBudget | null; label: string }[] = [
 ];
 
 /** Shelf (saved for later) and History (finished) share this screen. */
-export function Shelf({ view, onGoToday }: { view: View; onGoToday: () => void }) {
+export function Shelf({ view, onGoToday, onNavigate }: { view: View; onGoToday: () => void; onNavigate: (r: Route) => void }) {
   const { state, day } = useApp();
   const [format, setFormat] = useState<Format | null>(null);
   const [time, setTime] = useState<TimeBudget | null>(null);
@@ -68,6 +69,16 @@ export function Shelf({ view, onGoToday }: { view: View; onGoToday: () => void }
   return (
     <div className="shelf rise">
       <header className="masthead shelf-head">
+        <div className="shelf-top">
+          {/* Saved and finished share the Shelf tab; Settings lives here too */}
+          <div className="seg shelf-switch" role="group" aria-label="Show">
+            <button className="seg-btn" aria-pressed={view === 'saved'} onClick={() => onNavigate('shelf')}>Saved</button>
+            <button className="seg-btn" aria-pressed={view === 'finished'} onClick={() => onNavigate('history')}>History</button>
+          </div>
+          <button className="icon-btn shelf-settings" aria-label="Settings" onClick={() => onNavigate('settings')}>
+            <Settings size={20} strokeWidth={1.6} aria-hidden="true" />
+          </button>
+        </div>
         <h1 className="masthead-h">{view === 'saved' ? 'Shelf' : 'History'}</h1>
         {view === 'finished' && (
           <p className="masthead-sub">

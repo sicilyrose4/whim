@@ -367,7 +367,7 @@
   margin-bottom: var(--space-3);
 }
 
-@media (max-width: 760px) {
+@media all {
   .hand {
     padding-inline: 0;
   }

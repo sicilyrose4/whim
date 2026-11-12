@@ -38,12 +38,12 @@ export interface Accent {
 
 export const THEMES: Theme[] = [
   {
-    id: 'blossom', label: 'Blossom', note: 'Pink and bright', dark: false,
+    id: 'blossom', label: 'Blossom', note: 'Peach to lavender', dark: false,
     tokens: {
-      // muted = deep plum: the grey was illegible on pink (2.5:1); this is 5.1:1 on the page, 4.6:1 on the sidebar
-      bg: '#DE95C2', surface: '#FBFCFD', sunken: '#FAE4F4', ink: '#1E2328', muted: '#621E4B', line: '#D3DAE0',
-      haze1: '#D6E4EE', haze2: '#EADFEA',
-      sidebar: '#D98ABB', onBg: '#FFFFFF', onBgSoft: '#FFEBF7', navMuted: '#621E4B', well: '#FAE4F4', accentInk: '#A8357C',
+      // the phone redesign (Figma 137:2358): a peach-to-lavender wash with charcoal text
+      bg: '#E8DAE4', surface: '#FBFCFD', sunken: '#F6ECF0', ink: '#1E2328', muted: '#5E6872', line: '#D9D3DE',
+      haze1: '#FFEEEB', haze2: '#D1D0EC',
+      sidebar: '#F2DAD5', onBg: '#1E2328', onBgSoft: '#48484B', navMuted: '#353535', well: '#F6ECF0', accentInk: '#A8357C',
     },
   },
   {

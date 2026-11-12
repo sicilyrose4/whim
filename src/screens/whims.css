@@ -177,7 +177,7 @@
 }
 
 /* ── Phone: one column; decks swipe ── */
-@media (max-width: 760px) {
+@media all {
   .whims-main {
     padding: 0;
   }
@@ -217,4 +217,30 @@
   .whim-block-none {
     width: auto;
   }
+}
+
+/* heading + Catch a whim */
+.whims-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
+}
+
+.whims-catch {
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  font-size: 15px;
+}
+
+/* keep both deck buttons on one line at phone width */
+.whim-deck-actions .pass-btn {
+  white-space: nowrap;
+}
+
+.whim-deck-actions .save-btn {
+  min-width: 0;
+  padding: 0 var(--space-4);
+  white-space: nowrap;
 }

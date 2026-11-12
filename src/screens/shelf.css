@@ -161,7 +161,7 @@
   font-size: 28px;
 }
 
-@media (max-width: 760px) {
+@media all {
   .shelf-head {
     padding: var(--space-2) 0 var(--space-4);
   }
@@ -217,4 +217,16 @@
   .shelf-card {
     min-height: 0;
   }
+}
+
+/* Saved / History switch and the Settings button, above the heading */
+.shelf-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.shelf-settings {
+  border-color: transparent;
 }

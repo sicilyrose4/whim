@@ -84,7 +84,7 @@
   color: #fff;
 }
 
-@media (max-width: 760px) {
+@media all {
   .stats {
     grid-template-columns: repeat(2, 1fr);
   }

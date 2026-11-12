@@ -1,4 +1,4 @@
-/* ───────── App shell: sidebar (desktop), top bar + tab bar (phone) ───────── */
+/* ───────── App shell: one phone column + the floating tab bar (Figma 137:2358) ───────── */
 
 .skip-link {
   position: absolute;
@@ -14,10 +14,6 @@
 
 .skip-link:focus {
   top: var(--space-3);
-}
-
-:root {
-  --sidebar-w: 207px;
 }
 
 .shell {
@@ -36,150 +32,6 @@
 .wordmark-s { width: 72px; height: 26px; }
 .wordmark-m { width: 96px; height: 34px; }
 .wordmark-xl { width: clamp(220px, 40vw, 360px); height: clamp(80px, 14vw, 128px); border-radius: 10px; }
-
-/* ── Sidebar ── */
-
-.sidebar {
-  position: fixed;
-  inset: 0 auto 0 0;
-  z-index: 20;
-  width: var(--sidebar-w);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-6);
-  padding: 22px 20px 35px;
-  background: var(--sidebar);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-}
-
-[data-theme='blossom'] .sidebar {
-  gap: 40px;
-}
-
-:root:not([data-theme='blossom']) .sidebar {
-  border-right: 1px solid var(--line);
-}
-
-.side-logo {
-  align-self: flex-start;
-  padding: var(--space-2) var(--space-3);
-  border: none;
-  border-radius: var(--radius-m);
-  background: transparent;
-}
-
-.side-nav {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-}
-
-.side-item {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  width: 100%;
-  min-height: 48px;
-  padding: 0 var(--space-3);
-  border: none;
-  border-radius: var(--radius-m);
-  background: transparent;
-  color: var(--nav-muted);
-  font-size: 16px;
-  font-weight: 500;
-  text-align: left;
-  transition: background 200ms, color 200ms;
-}
-
-.side-item:hover {
-  color: var(--ink);
-  background: color-mix(in srgb, var(--ink) 5%, transparent);
-}
-
-.side-item[aria-current='page'] {
-  color: var(--ink);
-}
-
-/* each item has its own icon; the current page's icon sits in a filled ink circle (the Figma's filled dot) */
-.side-icon {
-  width: 30px;
-  height: 30px;
-  margin: 0 -4px;
-  flex: none;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  transition: background 250ms, color 250ms, transform 300ms var(--ease-drift);
-}
-
-.side-item[aria-current='page'] .side-icon {
-  background: var(--ink);
-  color: var(--surface);
-}
-
-.side-item:hover .side-icon {
-  transform: scale(1.08);
-}
-
-.side-label {
-  flex: 1;
-}
-
-.nav-badge {
-  min-width: 20px;
-  height: 20px;
-  padding: 0 6px;
-  border-radius: var(--radius-pill);
-  background: var(--accent);
-  color: var(--on-accent);
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 20px;
-  text-align: center;
-}
-
-.side-foot {
-  margin-top: auto;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-
-.side-settings svg {
-  margin: 0 2px;
-}
-
-.side-capture {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  min-height: 48px;
-  border: none;
-  border-radius: var(--radius-m);
-  background: var(--ink);
-  color: var(--surface);
-  font-size: 16px;
-  font-weight: 600;
-  transition: transform 260ms var(--ease-drift), background 200ms;
-}
-
-.side-capture:hover {
-  background: var(--accent);
-  color: var(--on-accent);
-}
-
-.side-capture:active {
-  transform: scale(0.97);
-}
-
-.page {
-  margin-left: var(--sidebar-w);
-  max-width: 1160px;
-  padding: var(--space-6) var(--space-7) var(--space-8);
-  outline: none;
-}
 
 /* shared icon button */
 .icon-btn {
@@ -201,138 +53,105 @@
   color: var(--bg);
 }
 
-/* phone-only chrome is hidden on desktop */
-.topbar,
+
+.page {
+  min-height: 100dvh;
+  padding: calc(env(safe-area-inset-top) + var(--space-6)) var(--space-5) calc(var(--tabbar-h) + var(--space-7) + env(safe-area-inset-bottom));
+  outline: none;
+}
+
+/* My stack is a full-screen feed that handles its own spacing */
+.shell-today .page {
+  padding: 0;
+}
+
+/* ── Floating tab bar: a frosted pill; the current tab sits on a brighter pill ── */
 .tabbar {
-  display: none;
+  position: fixed;
+  left: 50%;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 29px;
+  padding: 0 9px;
+  height: 46px;
+  border-radius: 26px;
+  background: rgba(255, 255, 255, 0.5);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  transform: translateX(-50%);
+  transition: transform 380ms var(--ease-drift), opacity 260ms;
 }
 
-/* ── Phone ── */
-
-@media (max-width: 760px) {
-  .sidebar {
-    display: none;
-  }
-
-  .topbar {
-    position: sticky;
-    top: 0;
-    z-index: 20;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: var(--space-3) var(--space-4);
-    background: color-mix(in srgb, var(--bg) 82%, transparent);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-  }
-
-  .topbar-actions {
-    display: flex;
-    gap: var(--space-2);
-  }
-
-  .topbar-actions .icon-btn {
-    position: relative;
-  }
-
-  .topbar-badge {
-    position: absolute;
-    top: -4px;
-    right: -4px;
-    min-width: 18px;
-    height: 18px;
-    line-height: 18px;
-    font-size: 11px;
-    padding: 0 4px;
-  }
-
-  .topbar-home {
-    background: none;
-    border: none;
-    padding: var(--space-1) var(--space-2);
-    margin-left: calc(var(--space-2) * -1);
-  }
-
-  .page {
-    margin-left: 0;
-    padding: var(--space-3) var(--space-4) calc(var(--tabbar-h) + var(--space-7) + env(safe-area-inset-bottom));
-  }
-
-  .tabbar {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 20;
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    align-items: center;
-    height: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
-    padding: 0 var(--space-2) env(safe-area-inset-bottom);
-    background: color-mix(in srgb, var(--surface) 88%, transparent);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border-top: 1px solid var(--line);
-  }
-
-  .nav-tab {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 2px;
-    min-height: 56px;
-    justify-content: center;
-    border: none;
-    background: none;
-    color: var(--muted);
-    font-family: var(--font-mono);
-    font-size: 10.5px;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-  }
-
-  .nav-tab[aria-current='page'] {
-    color: var(--accent-ink);
-  }
-
-  .nav-tab-icon {
-    position: relative;
-    display: grid;
-    place-items: center;
-  }
-
-  .nav-tab-icon .nav-badge {
-    position: absolute;
-    top: -6px;
-    right: -12px;
-    min-width: 17px;
-    height: 17px;
-    line-height: 17px;
-    font-size: 10.5px;
-    font-family: var(--font-body);
-    letter-spacing: 0;
-    padding: 0 4px;
-  }
-
-  .capture-tab {
-    justify-self: center;
-    width: 56px;
-    height: 56px;
-    margin-top: -22px;
-    border-radius: 50%;
-    border: 4px solid var(--bg);
-    background: var(--accent);
-    color: var(--on-accent);
-    display: grid;
-    place-items: center;
-    box-shadow: var(--shadow-float);
-    transition: transform 260ms var(--ease-drift);
-  }
-
-  .capture-tab:active {
-    transform: scale(0.94);
-  }
+.tabbar-hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 80px);
 }
 
+.tab {
+  position: relative;
+  width: 50px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border: none;
+  background: none;
+  color: #353535;
+}
 
+.tab::before {
+  content: '';
+  position: absolute;
+  inset: 6px 0 7px;
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.7);
+  opacity: 0;
+  transform: scale(0.85);
+  transition: opacity 220ms, transform 300ms var(--ease-drift);
+}
+
+.tab[aria-current='page']::before {
+  opacity: 1;
+  transform: none;
+}
+
+.tab:active .tab-icon {
+  transform: scale(0.92);
+}
+
+.tab-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  transition: transform 200ms var(--ease-drift);
+}
+
+.tab-badge {
+  position: absolute;
+  top: -6px;
+  left: 17px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #1D6878;
+  color: #EFEDF3;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 17px;
+  text-align: center;
+}
+
+:root:not([data-theme='blossom']) .tabbar {
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+}
+
+:root:not([data-theme='blossom']) .tab {
+  color: var(--ink);
+}
+
+:root:not([data-theme='blossom']) .tab::before {
+  background: color-mix(in srgb, var(--surface) 90%, transparent);
+}

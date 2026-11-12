@@ -91,6 +91,10 @@ export interface AppState {
   pendingFinish: string | null;
   /** notices closed with × (e.g. "path:<id>:<step>", "whims:<day>") */
   dismissedNotices: string[];
+  /** pieces the user has hearted */
+  liked?: string[];
+  /** the user's own comments, per item id (the other comments are made up, see social.ts) */
+  comments?: Record<string, { text: string; day: number }[]>;
   /** which default look the user has been moved onto (see storage.ts) */
   lookVersion?: number;
 }

@@ -332,3 +332,52 @@ a {
   .pill, .seg-btn[aria-pressed='true'], .field, .path-field, .capture-input, .capture-inline, .ob-back, .nav-arrow) {
   --muted: #5E6872;
 }
+
+/* ── Phone only (Figma 137:2358): the whole app is one phone-width column ── */
+:root {
+  --app-w: 430px;
+}
+
+#root {
+  max-width: var(--app-w);
+  margin-inline: auto;
+  position: relative;
+}
+
+/* Blossom: the peach-to-lavender wash, with two soft blurred ovals (Figma ellipses 6 and 7) */
+html[data-theme='blossom'],
+[data-theme='blossom'] body {
+  background: linear-gradient(180deg, #F2DAD5 0%, #DDDAF2 100%) fixed;
+  background-color: #E8DAE4;
+}
+
+[data-theme='blossom'] .haze {
+  inset: 0 auto 0 50%;
+  width: min(100vw, var(--app-w));
+  transform: translateX(-50%);
+}
+
+[data-theme='blossom'] .haze::before,
+[data-theme='blossom'] .haze::after {
+  width: 229px;
+  height: 301px;
+  border-radius: 50%;
+  filter: blur(32px);
+  opacity: 1;
+  animation: none;
+}
+
+[data-theme='blossom'] .haze::before {
+  background: #FFEEEB;
+  top: 61px;
+  left: -111px;
+  right: auto;
+}
+
+[data-theme='blossom'] .haze::after {
+  background: #D1D0EC;
+  top: auto;
+  bottom: -11px;
+  left: auto;
+  right: -119px;
+}

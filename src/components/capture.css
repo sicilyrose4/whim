@@ -8,7 +8,7 @@
 }
 
 /* desktop: rises from the + Whim button, overlapping the sidebar's edge */
-@media (min-width: 761px) {
+@media not all {
   .capture {
     margin: auto auto 35px 154px;
   }
@@ -100,7 +100,7 @@
   animation: rise-in 600ms 300ms var(--ease-drift) both;
 }
 
-@media (max-width: 760px) {
+@media all {
   .capture {
     margin: auto 0 0;
     width: 100vw;
