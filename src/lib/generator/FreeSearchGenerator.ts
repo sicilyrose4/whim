@@ -2,12 +2,13 @@ import { rememberFound } from '../library';
 import type { AppState, ContentItem, Format } from '../types';
 import { PATH_LENGTH, type ContentGenerator, type HandContext, type PathPlan } from './ContentGenerator';
 import { LocalTagGenerator, STOPWORDS } from './LocalTagGenerator';
+import { isPaywalled } from '../paywalls';
 
 /**
  * Finds new pieces for whims and paths with free, keyless public search APIs,
  * called straight from the browser (all four allow it). No server, no account, no cost.
  *
- *   articles          essays from long-form magazines (Aeon, Quanta, The Atlantic…),
+ *   articles          essays from long-form magazines (Aeon, Quanta, Smithsonian…), free to read,
  *                     found through the Hacker News archive search
  *   podcast episodes  iTunes Search
  *   books             Open Library
@@ -190,18 +191,15 @@ async function wikipedia(query: string, why: string): Promise<ContentItem[]> {
 }
 
 /* Long-form magazines, free to read (no hard paywalls). Tier 1 leads. */
+// Only magazines that are free to read, no subscription or article limit (see paywalls.ts).
 const MAGAZINES_1 = [
-  'aeon.co', 'psyche.co', 'nautil.us', 'quantamagazine.org', 'theatlantic.com', 'newyorker.com', 'smithsonianmag.com',
-  'knowablemagazine.org', 'noemamag.com', 'hakaimagazine.com', 'undark.org', 'sapiens.org', 'emergencemagazine.org',
-  'orionmagazine.org', 'publicdomainreview.org', 'worksinprogress.co', 'asteriskmag.com', '99percentinvisible.org',
-  'atlasobscura.com', 'damninteresting.com', 'lithub.com', 'theparisreview.org', 'nybooks.com', 'lrb.co.uk',
-  'harpers.org', 'longreads.com', 'thebeliever.net', 'thewalrus.ca', 'granta.com', 'bigthink.com', 'mentalfloss.com',
-  'theconversation.com',
+  'aeon.co', 'psyche.co', 'quantamagazine.org', 'smithsonianmag.com', 'knowablemagazine.org', 'noemamag.com',
+  'hakaimagazine.com', 'undark.org', 'sapiens.org', 'emergencemagazine.org', 'publicdomainreview.org',
+  'worksinprogress.co', 'asteriskmag.com', '99percentinvisible.org', 'atlasobscura.com', 'damninteresting.com',
+  'lithub.com', 'longreads.com', 'thewalrus.ca', 'bigthink.com', 'mentalfloss.com', 'theconversation.com',
+  'themarginalian.org', 'openculture.com', 'propublica.org', 'waitbutwhy.com', 'paulgraham.com',
 ];
-const MAGAZINES_2 = [
-  'theguardian.com', 'bbc.com', 'npr.org', 'scientificamerican.com', 'nationalgeographic.com', 'newscientist.com',
-  'vox.com', 'wired.com', 'technologyreview.com', 'theverge.com', 'popularmechanics.com',
-];
+const MAGAZINES_2 = ['theguardian.com', 'npr.org', 'vox.com', 'arstechnica.com', 'grist.org', 'nasa.gov'];
 
 const onList = (host: string, list: string[]) => list.some((d) => host === d || host.endsWith(`.${d}`));
 
@@ -230,7 +228,7 @@ async function magazines(query: string, why: string): Promise<ContentItem[]> {
       return { h, host, tier, rank };
     })
     // a real magazine piece whose headline names every part of the topic
-    .filter(({ h, tier }) => tier > 0 && words.every((w) => new RegExp(`\\b${w.replace(/s$/, '')}`, 'i').test(h.title)))
+    .filter(({ h, tier }) => tier > 0 && !isPaywalled(h.url) && words.every((w) => new RegExp(`\\b${w.replace(/s$/, '')}`, 'i').test(h.title)))
     .sort((a, b) => a.tier - b.tier || a.rank - b.rank)
     .map(({ h, host }) => {
       const name = MAGAZINE_NAMES[host.split('.').slice(-2).join('.')] ?? host;
@@ -264,7 +262,9 @@ const MAGAZINE_NAMES: Record<string, string> = {
   'theguardian.com': 'The Guardian', 'bbc.com': 'BBC', 'npr.org': 'NPR', 'scientificamerican.com': 'Scientific American',
   'nationalgeographic.com': 'National Geographic', 'newscientist.com': 'New Scientist', 'vox.com': 'Vox',
   'wired.com': 'Wired', 'technologyreview.com': 'MIT Technology Review', 'theverge.com': 'The Verge',
-  'popularmechanics.com': 'Popular Mechanics',
+  'popularmechanics.com': 'Popular Mechanics', 'themarginalian.org': 'The Marginalian', 'openculture.com': 'Open Culture',
+  'propublica.org': 'ProPublica', 'waitbutwhy.com': 'Wait But Why', 'paulgraham.com': 'Paul Graham',
+  'arstechnica.com': 'Ars Technica', 'grist.org': 'Grist', 'nasa.gov': 'NASA',
 };
 
 /* ───────── putting it together ───────── */

@@ -1,6 +1,7 @@
 import type { AppState } from './types';
 import { ALL_FORMATS } from '../data/interests';
 import { DEFAULT_ACCENT, DEFAULT_THEME } from './themes';
+import { getItem } from './library';
 
 const KEY = 'whim:v1';
 /** bump to move everyone onto a new default look once */
@@ -39,8 +40,10 @@ export function initialState(): AppState {
 
 /** Pieces with "web-" ids came from a test finder that no longer exists. Strip them out
  *  (a whim left empty gets searched again on load; a path that used one is let go). */
+/** Drops pieces that can't be shown any more: test pieces, pieces taken out of the library, and found
+ *  pieces that were cleared (subscription-only sites). A whim left with nothing searches again. */
 function withoutTestPieces(s: AppState): AppState {
-  const test = (id: string) => id.startsWith('web-');
+  const test = (id: string) => id.startsWith('web-') || !getItem(id);
   const touched =
     s.whims.some((w) => w.matchedItemIds.some(test)) ||
     s.paths.some((p) => p.itemIds.some(test)) ||

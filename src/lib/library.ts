@@ -1,5 +1,6 @@
 import raw from '../data/library.json';
 import type { ContentItem } from './types';
+import { isPaywalled } from './paywalls';
 
 /** The hand-picked seed library. The daily stack only ever deals from this. */
 export const LIBRARY = raw as ContentItem[];
@@ -15,8 +16,8 @@ const FOUND_KEY = 'whim:found';
 function readFound(): Record<string, ContentItem> {
   try {
     const all = JSON.parse(localStorage.getItem(FOUND_KEY) ?? '{}') as Record<string, ContentItem>;
-    // "web-" pieces came from a test finder that no longer exists: drop them
-    const stale = Object.keys(all).filter((id) => id.startsWith('web-'));
+    // "web-" pieces came from a test finder that no longer exists, and subscription-only sites are never kept: drop them
+    const stale = Object.keys(all).filter((id) => id.startsWith('web-') || isPaywalled(all[id]?.url));
     if (stale.length) {
       stale.forEach((id) => delete all[id]);
       localStorage.setItem(FOUND_KEY, JSON.stringify(all));
