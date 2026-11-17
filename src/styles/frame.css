@@ -1,0 +1,36 @@
+/* ── The phone frame on wide screens: sand backdrop, a soft rounded bezel ── */
+html:has(.frame-page),
+html:has(.frame-page) body {
+  height: 100%;
+  overflow: hidden;
+  background: #E8E2DD;
+}
+
+.frame-page {
+  height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+
+.frame-device {
+  width: 390px;
+  height: min(844px, calc(100dvh - 48px));
+  padding: 9px;
+  border-radius: 54px;
+  background: #F1ECE7;
+  border: 1px solid rgba(65, 54, 46, 0.14);
+  box-shadow:
+    0 1px 2px rgba(65, 54, 46, 0.06),
+    0 30px 60px -24px rgba(65, 54, 46, 0.35);
+  box-sizing: content-box;
+}
+
+.frame-screen {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: none;
+  border-radius: 45px;
+  background: #F8F4F0;
+}
