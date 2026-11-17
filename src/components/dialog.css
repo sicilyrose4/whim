@@ -395,3 +395,32 @@
 .note-add:hover {
   background: rgba(255, 255, 255, 0.55);
 }
+
+/* the piece page's X: pinned to the top corner, floating over the page as it scrolls */
+.drawer-x {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  height: 0;
+  display: flex;
+  justify-content: flex-end;
+  padding-right: 18px;
+}
+
+.drawer-x .drawer-close {
+  margin-top: 16px;
+  border: none;
+  background: var(--sand);
+  color: var(--bark-deep);
+  box-shadow: 0 4px 14px -4px rgba(65, 54, 46, 0.35);
+}
+
+.drawer-x .drawer-close:hover {
+  background: var(--cream);
+}
+
+/* leave room so the first line never runs under the X */
+.drawer-top {
+  min-height: 44px;
+  padding-right: 52px;
+}

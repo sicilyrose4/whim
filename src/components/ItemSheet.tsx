@@ -50,12 +50,16 @@ export function ItemSheet({ itemId, onClose }: { itemId: string | null; onClose:
       }}
     >
       {item && (
+        <>
+        {/* the X stays pinned at the top while the page scrolls under it */}
+        <div className="drawer-x">
+          <button className="icon-btn drawer-close" onClick={() => ref.current?.close()} aria-label="Close">
+            <X size={20} aria-hidden="true" />
+          </button>
+        </div>
         <div className="drawer-body">
           <div className="drawer-top">
             <p className="meta card-meta">{metaLine(item)}</p>
-            <button className="icon-btn drawer-close" onClick={() => ref.current?.close()} aria-label="Close">
-              <X size={20} aria-hidden="true" />
-            </button>
           </div>
 
           <h2 id="item-sheet-h" className="drawer-title">{item.title}</h2>
@@ -161,6 +165,7 @@ export function ItemSheet({ itemId, onClose }: { itemId: string | null; onClose:
           </div>
           {!hasRealUrl(item) && <p className="meta">Link still being checked</p>}
         </div>
+        </>
       )}
     </dialog>
   );
