@@ -31,6 +31,77 @@ export function searchTerms(text: string): string {
   return (words.length ? words : [text.trim().toLowerCase()]).slice(0, 5).join(' ');
 }
 
+/** Everyday words that say little about the subject on their own ("live", "long", "work", "make"…).
+ *  They help a search, but a match on them alone doesn't make a piece about what you asked. */
+const GENERIC = new Set([
+  'live', 'lives', 'living', 'long', 'longer', 'work', 'works', 'working', 'make', 'makes', 'made', 'get', 'gets', 'got',
+  'happen', 'happens', 'become', 'becomes', 'start', 'started', 'mean', 'means', 'really', 'actually', 'big', 'bigger',
+  'small', 'little', 'good', 'bad', 'best', 'worst', 'first', 'last', 'old', 'new', 'many', 'much', 'more', 'most',
+  'people', 'person', 'thing', 'things', 'way', 'ways', 'use', 'used', 'uses', 'come', 'came', 'go', 'goes', 'went',
+  'know', 'think', 'feel', 'look', 'looks', 'see', 'take', 'takes', 'keep', 'keeps', 'need', 'want', 'like', 'stay',
+  'stays', 'world', 'life', 'time', 'times', 'day', 'days', 'year', 'years', 'today', 'still', 'ever', 'never', 'always',
+  'fast', 'slow', 'high', 'low', 'far', 'end', 'part', 'kind', 'kinds', 'lot', 'lots', 'able', 'every', 'other', 'same',
+]);
+
+/** The words that name the subject: "how do tortoises live so long" → ["tortoises"]. */
+export function coreTerms(text: string): string[] {
+  const words = searchTerms(text).split(' ');
+  const core = words.filter((w) => !GENERIC.has(w));
+  return core.length ? core : words;
+}
+
+/** Whole-word match, allowing a plural or possessive: "tortoise" finds "tortoises" and "tortoise's", but "live" doesn't find "olive". */
+const hasWord = (text: string, word: string) => {
+  // tortoises → tortoise, boxes → box, glasses → glass (but "bus" stays "bus")
+  const stem = word.replace(/(x|ch|sh|ss)es$/, '$1').replace(/([^su])s$/, '$1').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`\\b${stem}(s|es|'s|’s)?\\b`, 'i').test(text);
+};
+
+/** About the subject: every subject word is there, and at least half of everything asked. */
+function isAbout(text: string, query: string): boolean {
+  const all = searchTerms(query).split(' ');
+  return coreTerms(query).every((w) => hasWord(text, w)) && all.filter((w) => hasWord(text, w)).length >= Math.ceil(all.length / 2);
+}
+
+/**
+ * Words that usually come with the subject, from the opening of its Wikipedia article
+ * ("tortoise" → reptile, shell, species, galápagos…). A podcast that only puns on the word
+ * ("Be the Tortoise!" on a Bitcoin show) shares none of them, so it's left out.
+ */
+type Context = Set<string> | null;
+
+async function subjectContext(query: string): Promise<Context> {
+  try {
+    const core = coreTerms(query).join(' ');
+    const data = await getJSON<{ query?: { pages: Record<string, WikiPage> } }>(
+      `https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrsearch=${q(core)}&gsrlimit=2` +
+        `&prop=extracts&exintro=1&explaintext=1&exsentences=6`,
+    );
+    const text = Object.values(data.query?.pages ?? {}).map((p) => p.extract ?? '').join(' ').toLowerCase();
+    const asked = new Set(searchTerms(query).split(' '));
+    const words = text
+      .replace(/[’']/g, '')
+      .split(/[^a-z\u00e0-\u00ff]+/)
+      .filter((w) => w.length > 3 && !STOPWORDS.has(w) && !EXTRA_STOP.has(w) && !GENERIC.has(w) && !asked.has(w));
+    const set = new Set(words);
+    return set.size >= 8 ? set : null; // too little to go on: don't filter with it
+  } catch {
+    return null; // offline or no article: fall back to word matching alone
+  }
+}
+
+/** How many of the subject's usual words a piece uses (each counted once). */
+const contextHits = (text: string, ctx: Set<string>) => {
+  const seen = new Set(
+    text
+      .toLowerCase()
+      .replace(/[’']/g, '')
+      .split(/[^a-z\u00e0-\u00ff]+/)
+      .filter((w) => ctx.has(w) || ctx.has(w.replace(/s$/, ''))),
+  );
+  return seen.size;
+};
+
 async function getJSON<T>(url: string): Promise<T> {
   const res = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT) });
   if (!res.ok) throw new Error(`${res.status}`);
@@ -53,10 +124,6 @@ const titleHasAll = (title: string, terms: string) => {
   return terms.split(' ').every((w) => t.includes(w.replace(/s$/, '')));
 };
 
-const mentionsAny = (text: string, terms: string) => {
-  const t = text.toLowerCase();
-  return terms.split(' ').some((w) => t.includes(w.replace(/s$/, '')));
-};
 
 function base(query: string, why: string): Pick<ContentItem, 'topics' | 'keywords' | 'why' | 'foundFor'> {
   return { topics: [], keywords: searchTerms(query).split(' '), why, foundFor: query };
@@ -78,7 +145,7 @@ interface ItunesEpisode {
   artworkUrl160?: string;
 }
 
-async function podcasts(query: string, why: string): Promise<ContentItem[]> {
+async function podcasts(query: string, why: string, ctx: Context = null): Promise<ContentItem[]> {
   const terms = searchTerms(query);
   // iTunes matches whole questions well ("why do we dream?" finds episodes with that title)
   const search = (term: string) =>
@@ -89,13 +156,18 @@ async function podcasts(query: string, why: string): Promise<ContentItem[]> {
   if (results.length < 5) results = [...results, ...(await search(terms))];
   // episodes that name the topic lead; keep iTunes' order otherwise
   results.sort((a, b) => Number(titleHasAll(b.trackName ?? '', terms)) - Number(titleHasAll(a.trackName ?? '', terms)));
+  // a whole show about the subject is fine, a passing pun in a title isn't (see onTopic)
   const seenShows = new Set<string>();
-  const words = terms.split(' ');
-  // on topic: the episode title names at least half of what was asked about
-  const onTopic = (title: string) =>
-    words.filter((w) => title.toLowerCase().includes(w.replace(/s$/, ''))).length >= Math.ceil(words.length / 2);
+  const core = coreTerms(query);
+  // on topic: the episode title names the subject ("tortoise"), and title + description cover the question
+  const onTopic = (r: ItunesEpisode) => {
+    const text = `${r.trackName} ${r.description ?? r.shortDescription ?? ''}`;
+    if (!core.every((w) => hasWord(r.trackName, w)) || !isAbout(text, query)) return false;
+    // and really about it: a show named for the subject, or an episode that talks like it's about the subject
+    return !ctx || core.every((w) => hasWord(r.collectionName, w)) || contextHits(text, ctx) >= 2;
+  };
   return results
-    .filter((r) => r.trackViewUrl && r.trackName && (r.trackTimeMillis ?? 0) >= 12 * 60_000 && onTopic(r.trackName))
+    .filter((r) => r.trackViewUrl && r.trackName && (r.trackTimeMillis ?? 0) >= 12 * 60_000 && onTopic(r))
     .filter((r) => (seenShows.has(r.collectionName) ? false : (seenShows.add(r.collectionName), true)))
     .map((r) => ({
       ...base(query, why),
@@ -125,7 +197,7 @@ interface OpenLibraryDoc {
 
 const FICTION = /fiction|juvenile|novel|comic|picture book|children|fantasy|romance/;
 
-async function books(query: string, why: string): Promise<ContentItem[]> {
+async function books(query: string, why: string, ctx: Context = null): Promise<ContentItem[]> {
   const terms = searchTerms(query);
   const data = await getJSON<{ docs: OpenLibraryDoc[] }>(
     `https://openlibrary.org/search.json?q=${q(terms)}&language=eng&limit=25&fields=key,title,subject,author_name,first_publish_year,number_of_pages_median,cover_i,readinglog_count`,
@@ -135,7 +207,11 @@ async function books(query: string, why: string): Promise<ContentItem[]> {
     .filter((d) => d.cover_i && d.author_name?.length && (d.readinglog_count ?? 0) >= 30)
     .filter((d) => {
       const subjects = (d.subject ?? []).slice(0, 40).join(' ').toLowerCase();
-      return !FICTION.test(subjects) && mentionsAny(`${d.title} ${subjects}`, terms);
+      return (
+        !FICTION.test(subjects) &&
+        coreTerms(query).every((w) => hasWord(`${d.title} ${subjects}`, w)) &&
+        (!ctx || contextHits(`${d.title} ${subjects}`, ctx) >= 1)
+      );
     })
     .map((d) => {
       const pages = d.number_of_pages_median ?? 250;
@@ -175,6 +251,7 @@ async function wikipedia(query: string, why: string): Promise<ContentItem[]> {
   return Object.values(data.query?.pages ?? {})
     .sort((a, b) => a.index - b.index)
     .filter((p) => !/disambiguation|^list of/i.test(p.title) && (p.extract?.length ?? 0) > 60)
+    .filter((p) => coreTerms(query).every((w) => hasWord(`${p.title} ${p.extract}`, w)))
     .map((p) => ({
       ...base(query, why),
       id: `free-wiki-${p.pageid}`,
@@ -210,9 +287,8 @@ interface HnHit {
   created_at_i: number;
 }
 
-async function magazines(query: string, why: string): Promise<ContentItem[]> {
+async function magazines(query: string, why: string, _ctx: Context = null): Promise<ContentItem[]> {
   const terms = searchTerms(query);
-  const words = terms.split(' ');
   const data = await getJSON<{ hits: HnHit[] }>(
     `https://hn.algolia.com/api/v1/search?query=${q(terms)}&tags=story&hitsPerPage=200`,
   );
@@ -228,7 +304,7 @@ async function magazines(query: string, why: string): Promise<ContentItem[]> {
       return { h, host, tier, rank };
     })
     // a real magazine piece whose headline names every part of the topic
-    .filter(({ h, tier }) => tier > 0 && !isPaywalled(h.url) && words.every((w) => new RegExp(`\\b${w.replace(/s$/, '')}`, 'i').test(h.title)))
+    .filter(({ h, tier }) => tier > 0 && !isPaywalled(h.url) && isAbout(h.title, query))
     .sort((a, b) => a.tier - b.tier || a.rank - b.rank)
     .map(({ h, host }) => {
       const name = MAGAZINE_NAMES[host.split('.').slice(-2).join('.')] ?? host;
@@ -269,7 +345,7 @@ const MAGAZINE_NAMES: Record<string, string> = {
 
 /* ───────── putting it together ───────── */
 
-type Source = (query: string, why: string) => Promise<ContentItem[]>;
+type Source = (query: string, why: string, ctx: Context) => Promise<ContentItem[]>;
 const SOURCES: { format: Format[]; run: Source }[] = [
   { format: ['longread', 'article'], run: magazines },
   { format: ['podcast'], run: podcasts },
@@ -284,9 +360,10 @@ async function searchAll(query: string, state: AppState): Promise<{ main: Conten
   const keep = (items: ContentItem[]) => items.filter((i) => !skip.has(i.id));
   const allowed = SOURCES.filter((s) => s.format.some((f) => state.formats.includes(f)));
   const wantWiki = state.formats.includes('article') || state.formats.includes('longread');
+  const ctx = await subjectContext(query);
   const [wiki, ...results] = await Promise.allSettled([
     wantWiki ? wikipedia(query, why) : Promise.resolve([]),
-    ...allowed.map((s) => s.run(query, why)),
+    ...allowed.map((s) => s.run(query, why, ctx)),
   ]);
   return {
     main: results.map((r) => (r.status === 'fulfilled' ? keep(r.value) : [])),
