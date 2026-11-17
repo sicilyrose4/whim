@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, Check, Trash2, X } from 'lucide-react';
+import { ArrowUpRight, Check, Trash2, X, Plus } from 'lucide-react';
 import { useApp } from '../lib/state';
 import { getItem, hasRealUrl } from '../lib/library';
 import { daysAgoLabel, markOpened, removeSaved, saveForLater, setNote } from '../lib/actions';
@@ -80,7 +80,14 @@ export function ItemSheet({ itemId, onClose }: { itemId: string | null; onClose:
                 : generator.reasonFor(item, state)}
           </p>
 
-          {finished && (
+          {/* no note yet: just a button; the note box only appears once there's something in it (or you're writing) */}
+          {finished && !finished.note && !editing && (
+            <button className="note-add" onClick={() => setEditing(true)}>
+              <Plus size={16} strokeWidth={2} aria-hidden="true" /> Add a note
+            </button>
+          )}
+
+          {finished && (finished.note || editing) && (
             <section className="drawer-note" aria-labelledby="note-h">
               <h3 id="note-h" className="meta">Your note</h3>
               {editing ? (
@@ -107,9 +114,9 @@ export function ItemSheet({ itemId, onClose }: { itemId: string | null; onClose:
                 </form>
               ) : (
                 <>
-                  {finished.note ? <blockquote className="note-quote">{finished.note}</blockquote> : <p className="muted">No note yet.</p>}
+                  <blockquote className="note-quote">{finished.note}</blockquote>
                   <button className="btn btn-text note-edit" onClick={() => setEditing(true)}>
-                    {finished.note ? 'Edit note' : 'Add a note'}
+                    Edit note
                   </button>
                 </>
               )}

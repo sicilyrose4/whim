@@ -376,3 +376,22 @@
 .confirm-yes.is-danger {
   background: #9A4A3C;
 }
+
+/* no note yet: a quiet pill instead of an empty box */
+.note-add {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 18px;
+  border: 1px solid var(--bark-deep);
+  border-radius: 999px;
+  background: none;
+  color: var(--bark-deep);
+  font-size: 15px;
+}
+
+.note-add:hover {
+  background: rgba(255, 255, 255, 0.55);
+}
