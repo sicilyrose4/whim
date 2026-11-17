@@ -49,7 +49,9 @@ export function Shelf({ onGoToday, onSaveLink }: { onGoToday: () => void; onSave
   const [kind, setKind] = useState<Kind | 'all'>('all');
   const [openId, setOpenId] = useState<string | null>(null);
 
-  const saved = useMemo(() => state.saved.map((s) => getItem(s.itemId)).filter(Boolean) as ContentItem[], [state.saved]);
+  const saved = useMemo(() => state.saved.filter((s) => !s.started).map((s) => getItem(s.itemId)).filter(Boolean) as ContentItem[], [state.saved]);
+  // started but not finished: their own row above everything else
+  const inProgress = useMemo(() => state.saved.filter((s) => s.started).map((s) => getItem(s.itemId)).filter(Boolean) as ContentItem[], [state.saved]);
   const finished = useMemo(
     () =>
       state.finished
@@ -72,12 +74,25 @@ export function Shelf({ onGoToday, onSaveLink }: { onGoToday: () => void; onSave
         </button>
       </div>
 
+      {inProgress.length > 0 && (
+        <section className="shelf-progress" aria-labelledby="progress-h">
+          <h2 id="progress-h" className="done-h">In progress</h2>
+          <ul className="tiles" aria-label="In progress">
+            {inProgress.map((item) => (
+              <li key={item.id} className="tiles-li">
+                <Tile item={item} onOpen={() => setOpenId(item.id)} onLink={() => openLink(item)} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       <div className="shelf-filters">
         <Dropdown label="I have" value={time} options={TIMES} onChange={setTime} />
         <Dropdown label="Show me" value={kind} options={KINDS} onChange={setKind} />
       </div>
 
-      {saved.length === 0 ? (
+      {saved.length === 0 && inProgress.length > 0 ? null : saved.length === 0 ? (
         <section className="shelf-empty">
           <p className="shelf-empty-h">Nothing saved yet.</p>
           <p className="muted">Tap the bookmark on anything in your stack, or save a link from anywhere, and it waits here.</p>

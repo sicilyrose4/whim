@@ -258,3 +258,12 @@
 .shelf-add:hover {
   background: var(--sand);
 }
+
+/* "Not yet, save it for later" pieces, above the rest of Saved */
+.shelf-progress {
+  margin: 8px 0 28px;
+}
+
+.shelf-progress .done-h {
+  margin-bottom: 14px;
+}

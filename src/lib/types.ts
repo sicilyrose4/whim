@@ -30,6 +30,8 @@ export type TimeBudget = '10' | '30' | '60' | 'evening';
 export interface SavedEntry {
   itemId: string;
   savedDay: number;
+  /** opened but not finished yet ("Not yet, save it for later"): shown under In progress */
+  started?: boolean;
 }
 
 export interface FinishedEntry {

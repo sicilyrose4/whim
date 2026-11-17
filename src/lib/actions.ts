@@ -84,8 +84,8 @@ export const finishItem = (day: number, id: string, note?: string) => (s: AppSta
 /** "Not yet" — keep it for later on the Shelf. */
 export const notFinishedYet = (day: number, id: string) => (s: AppState): AppState => {
   const base = { ...s, pendingFinish: null };
-  if (base.saved.some((x) => x.itemId === id)) return base;
-  return { ...base, saved: [{ itemId: id, savedDay: day }, ...base.saved] };
+  // it goes to In progress on Saved, at the top
+  return { ...base, saved: [{ itemId: id, savedDay: day, started: true }, ...base.saved.filter((x) => x.itemId !== id)] };
 };
 
 export const setTimeBudget = (t: TimeBudget | null) => (s: AppState): AppState => ({ ...s, timeBudget: t });
