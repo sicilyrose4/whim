@@ -21,7 +21,7 @@ export function Whims({ onCapture, onMakePath }: { onCapture: () => void; onMake
 
   const refresh = async (w: Whim) => {
     setNothingNew(null);
-    const found = await searchWhim(w.id, w.searchedAs ?? w.text, state, dispatch, 1200, w.matchedItemIds);
+    const found = await searchWhim(w.id, w.searchedAs ?? w.text, state, dispatch, 1200, w.matchedItemIds.filter((id) => getItem(id)));
     if (!found) {
       setNothingNew(w.id);
       window.setTimeout(() => setNothingNew((x) => (x === w.id ? null : x)), 4000);

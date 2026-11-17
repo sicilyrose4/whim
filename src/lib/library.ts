@@ -35,7 +35,29 @@ function readFound(): Record<string, ContentItem> {
 const found = readFound();
 for (const item of Object.values(found)) byId.set(item.id, item);
 
+/** Another tab or window may have found pieces since this one loaded: pick them up. */
+let lastRaw: string | null = null;
+function mergeStoredFound() {
+  const raw = localStorage.getItem(FOUND_KEY);
+  if (raw === lastRaw) return; // nothing new stored since the last look
+  lastRaw = raw;
+  for (const [id, item] of Object.entries(readFound())) {
+    if (!found[id]) {
+      found[id] = item;
+      byId.set(id, item);
+    }
+  }
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', (e) => {
+    if (e.key === FOUND_KEY) mergeStoredFound();
+  });
+}
+
 export function rememberFound(items: ContentItem[]) {
+  // merge first, so this tab never writes over pieces another tab just found
+  mergeStoredFound();
   for (const item of items) {
     found[item.id] = item;
     byId.set(item.id, item);
@@ -58,6 +80,10 @@ export function fitsAge(item: Pick<ContentItem, 'year'>, maxAge: number | null |
 }
 
 export function getItem(id: string): ContentItem | undefined {
+  const hit = byId.get(id);
+  if (hit || !/^(free|mine)-/.test(id)) return hit;
+  // found in another tab after this one loaded
+  mergeStoredFound();
   return byId.get(id);
 }
 
