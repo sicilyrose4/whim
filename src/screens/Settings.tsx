@@ -1,4 +1,4 @@
-import { ArrowLeft } from 'lucide-react';
+import chevron from '../assets/brand/chevron.svg';
 import { useApp } from '../lib/state';
 import { InterestPicker } from '../components/Pickers';
 import { FormatIcon, KIND_LABEL, type Kind } from '../components/FormatIcon';
@@ -39,7 +39,7 @@ export function Settings({ onBack }: { onBack: () => void }) {
     <div className="settings rise">
       <div className="settings-top">
         <button className="settings-back" onClick={onBack} aria-label="Back">
-          <ArrowLeft size={24} strokeWidth={1.6} aria-hidden="true" />
+          <img src={chevron} width={7.33} height={12.83} alt="" />
         </button>
         <h1 className="settings-title">Settings</h1>
       </div>

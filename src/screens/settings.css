@@ -18,6 +18,12 @@
   color: var(--bark-deep);
 }
 
+.settings-back img {
+  transform: scaleX(-1);
+  width: 9px;
+  height: auto;
+}
+
 .settings-back:hover {
   background: var(--sand);
 }

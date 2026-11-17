@@ -26,6 +26,7 @@ export default function App() {
   const [route, setRoute] = useState<Route>(readHash);
   const [captureOpen, setCaptureOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [pathSeed, setPathSeed] = useState<{ topic: string; whimId: string } | null>(null);
 
   useEffect(() => {
@@ -67,6 +68,7 @@ export default function App() {
 
   const startOver = () => {
     if (window.confirm('Start over? This clears your interests, saved pieces, paths, whims and notes, and begins again. It can’t be undone.')) {
+      setMenuOpen(false);
       dispatch({ type: 'reset' });
       window.location.hash = '/today';
     }
@@ -80,6 +82,8 @@ export default function App() {
       onNavigate={navigate}
       onStartOver={startOver}
       onAbout={() => setAboutOpen(true)}
+      menu={menuOpen}
+      onMenu={setMenuOpen}
       hideTabs={route === 'settings'}
     >
       {route === 'today' && <Today />}
@@ -88,7 +92,14 @@ export default function App() {
       )}
       {route === 'paths' && <Paths seed={pathSeed} onSeedUsed={() => setPathSeed(null)} />}
       {route === 'whims' && <Whims onCapture={() => setCaptureOpen(true)} onMakePath={makePath} />}
-      {route === 'settings' && <Settings onBack={() => window.history.length > 1 ? window.history.back() : navigate('today')} />}
+      {route === 'settings' && <Settings
+          onBack={() => {
+            // back out of Settings lands on the menu again, like a stack of screens
+            if (window.history.length > 1) window.history.back();
+            else navigate('today');
+            setMenuOpen(true);
+          }}
+        />}
       <FinishDialog />
       <About open={aboutOpen} onClose={() => setAboutOpen(false)} />
       <CaptureSheet open={captureOpen} onClose={() => setCaptureOpen(false)} />
