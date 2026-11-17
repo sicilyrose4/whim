@@ -7,15 +7,18 @@ html:has(.frame-page) body {
 }
 
 .frame-page {
+  position: relative;
   height: 100dvh;
-  display: grid;
-  place-items: center;
-  padding: 24px;
+  overflow: hidden;
 }
 
 .frame-device {
   width: 390px;
-  height: min(844px, calc(100dvh - 48px));
+  height: 844px;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform-origin: center;
   padding: 9px;
   border-radius: 54px;
   background: #F1ECE7;
