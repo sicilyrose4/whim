@@ -173,3 +173,17 @@
 @media (prefers-reduced-motion: reduce) {
   .whim-refresh.is-spinning svg { animation: none; }
 }
+
+/* "Finding results" types itself out while the search runs, then the dots keep going */
+.whim-finding-text {
+  animation: whim-type 900ms steps(18, end) both;
+}
+
+@keyframes whim-type {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .whim-finding-text { animation: none; }
+}
