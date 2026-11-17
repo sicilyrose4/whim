@@ -159,10 +159,10 @@ export function completePathSteps(s: AppState, itemId: string, day: number): App
 
 /* ───────── Whims ───────── */
 
-export const addWhim = (text: string, matchedItemIds: string[], day: number) => (s: AppState): AppState => ({
+export const addWhim = (text: string, matchedItemIds: string[], day: number, id = `whim-${Date.now().toString(36)}`) => (s: AppState): AppState => ({
   ...s,
   whims: [
-    { id: `whim-${Date.now().toString(36)}`, text: text.trim(), createdDay: day, matchedItemIds },
+    { id, text: text.trim(), createdDay: day, matchedItemIds },
     ...s.whims,
   ],
 });

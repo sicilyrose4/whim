@@ -4,6 +4,7 @@ import { useApp } from '../lib/state';
 import { getItem, hasRealUrl } from '../lib/library';
 import { markOpened, removeWhim } from '../lib/actions';
 import { ItemSheet } from '../components/ItemSheet';
+import { useSearching } from '../lib/searching';
 import { Tile } from './Shelf';
 import type { ContentItem, Whim } from '../lib/types';
 import './shelf.css';
@@ -13,6 +14,7 @@ import './whims.css';
 export function Whims({ onCapture, onMakePath }: { onCapture: () => void; onMakePath: (w: Whim) => void }) {
   const { state, dispatch } = useApp();
   const [openId, setOpenId] = useState<string | null>(null);
+  const searching = useSearching();
 
   const piecesFor = (w: Whim) =>
     w.matchedItemIds
@@ -53,7 +55,18 @@ export function Whims({ onCapture, onMakePath }: { onCapture: () => void; onMake
                   Let it go
                 </button>
               </div>
-              {pieces.length > 0 ? (
+              {searching.has(w.id) ? (
+                <div className="whim-finding" role="status">
+                  <p className="whim-finding-text">
+                    Finding results<span className="whim-dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span>
+                  </p>
+                  <ul className="tiles whim-tiles" aria-hidden="true">
+                    {[0, 1].map((n) => (
+                      <li key={n} className={`tiles-li whim-ghost${n ? ' is-sand' : ' is-sage'}`} />
+                    ))}
+                  </ul>
+                </div>
+              ) : pieces.length > 0 ? (
                 <ul className="tiles whim-tiles" aria-label={`Found for “${w.text}”`}>
                   {pieces.map((item) => (
                     <li key={item.id} className="tiles-li">

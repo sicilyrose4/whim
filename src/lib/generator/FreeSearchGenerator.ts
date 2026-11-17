@@ -143,7 +143,16 @@ interface ItunesEpisode {
   shortDescription?: string;
   artworkUrl600?: string;
   artworkUrl160?: string;
+  genres?: ({ name?: string } | string)[];
 }
+
+// Whim is for grown-ups: no shows made for children (iTunes asks question-style searches straight into kids' science shows)
+const KIDS_GENRE = /kids|family|language learning/i;
+const KIDS_TEXT = /\b(kids?|children'?s?|for children|junior|preschool|little ones|tweens?|for families|family podcast)\b/i;
+const forAdults = (r: ItunesEpisode) =>
+  !(r.genres ?? []).some((g) => KIDS_GENRE.test(typeof g === 'string' ? g : g.name ?? '')) &&
+  !KIDS_TEXT.test(r.collectionName ?? '') &&
+  !KIDS_TEXT.test(r.trackName ?? '');
 
 async function podcasts(query: string, why: string, ctx: Context = null): Promise<ContentItem[]> {
   const terms = searchTerms(query);
@@ -151,7 +160,7 @@ async function podcasts(query: string, why: string, ctx: Context = null): Promis
   const search = (term: string) =>
     getJSON<{ results: ItunesEpisode[] }>(
       `https://itunes.apple.com/search?term=${q(term)}&media=podcast&entity=podcastEpisode&limit=20`,
-    ).then((d) => d.results);
+    ).then((d) => d.results.filter(forAdults));
   let results = await search(query.replace(/[?!.]+$/, ''));
   if (results.length < 5) results = [...results, ...(await search(terms))];
   // episodes that name the topic lead; keep iTunes' order otherwise
@@ -195,7 +204,7 @@ interface OpenLibraryDoc {
   readinglog_count?: number;
 }
 
-const FICTION = /fiction|juvenile|novel|comic|picture book|children|fantasy|romance/;
+const FICTION = /fiction|juvenile|novel|comic|picture book|children|kids|young adult|readers|fantasy|romance/;
 
 async function books(query: string, why: string, ctx: Context = null): Promise<ContentItem[]> {
   const terms = searchTerms(query);
@@ -305,6 +314,8 @@ async function magazines(query: string, why: string, _ctx: Context = null): Prom
     })
     // a real magazine piece whose headline names every part of the topic
     .filter(({ h, tier }) => tier > 0 && !isPaywalled(h.url) && isAbout(h.title, query))
+    // nothing written for children ("Curious Kids:" columns, kids.nationalgeographic.com)
+    .filter(({ h, host }) => !/(^|\.)kids?\./.test(host) && !/\/kids?\//.test(h.url ?? '') && !KIDS_TEXT.test(h.title))
     .sort((a, b) => a.tier - b.tier || a.rank - b.rank)
     .map(({ h, host }) => {
       const name = MAGAZINE_NAMES[host.split('.').slice(-2).join('.')] ?? host;

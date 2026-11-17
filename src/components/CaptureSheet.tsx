@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
+import { createPortal } from 'react-dom';
 import { useApp } from '../lib/state';
 import { generator } from '../lib/generator';
-import { addWhim } from '../lib/actions';
+import { addWhim, setWhimMatches } from '../lib/actions';
+import { atLeast, markSearching } from '../lib/searching';
 import './dialog.css';
 import './capture.css';
 
@@ -24,14 +26,28 @@ function swallowClicks(ms: number) {
   window.setTimeout(() => document.removeEventListener('click', stop, true), ms);
 }
 
-/** + Whim: a card beside the sidebar (Figma) — type a topic or question, Enter or Save. */
+// how long each part takes (ms): the sticker peels, the sheet slides away, the sticker floats off the top
+const PEEL = 520;
+const SHEET_OUT = 420;
+const FLIGHT = 1900;
+
+interface Sticker {
+  text: string;
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+
+/** Catch a whim: type a topic or question and save it. What you typed peels off like a sticker and floats away,
+ *  and the Whims screen shows "Finding results…" while the search runs. */
 export function CaptureSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { state, day, dispatch } = useApp();
   const ref = useRef<HTMLDialogElement>(null);
+  const input = useRef<HTMLInputElement>(null);
   const [text, setText] = useState('');
-  const [caught, setCaught] = useState(false);
-  const [found, setFound] = useState(0);
-  const [looking, setLooking] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  const [sticker, setSticker] = useState<Sticker | null>(null);
   const [placeholder, setPlaceholder] = useState(PROMPTS[0]);
 
   useEffect(() => {
@@ -39,49 +55,60 @@ export function CaptureSheet({ open, onClose }: { open: boolean; onClose: () => 
     if (!d) return;
     if (open && !d.open) {
       setText('');
-      setCaught(false);
-      setLooking(false);
+      setLeaving(false);
       setPlaceholder(PROMPTS[Math.floor(Math.random() * PROMPTS.length)]);
       d.showModal();
     }
     if (!open && d.open) d.close();
   }, [open]);
 
-  const submit = async (e?: FormEvent) => {
+  const search = (id: string, t: string) => {
+    markSearching(id, true);
+    // a little extra time on purpose: it reads as care, and the search gets to finish properly
+    atLeast(generator.answerWhim(t, state), 2600)
+      .then((ids) => dispatch({ type: 'update', fn: setWhimMatches(id, ids) }))
+      .catch(() => {})
+      .finally(() => markSearching(id, false));
+  };
+
+  const submit = (e?: FormEvent) => {
     e?.preventDefault();
     const t = text.trim();
-    if (!t || looking) return;
-    setLooking(true); // free search takes a second or two
-    const matches = await generator.answerWhim(t, state);
-    setLooking(false);
-    dispatch({ type: 'update', fn: addWhim(t, matches, day) });
-    setFound(matches.length);
-    setCaught(true);
-    window.setTimeout(() => ref.current?.close(), 1800);
+    if (!t || leaving) return;
+    const id = `whim-${Date.now().toString(36)}`;
+    dispatch({ type: 'update', fn: addWhim(t, [], day, id) });
+    search(id, t);
+
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const r = input.current?.getBoundingClientRect();
+    if (reduced || !r || r.width < 40) {
+      ref.current?.close();
+      return;
+    }
+    // the words become a sticker sitting exactly where the input was
+    setSticker({ text: t, left: r.left, top: r.top, width: r.width, height: r.height });
+    setText('');
+    window.setTimeout(() => setLeaving(true), PEEL - 80);
+    window.setTimeout(() => ref.current?.close(), PEEL - 80 + SHEET_OUT);
+    window.setTimeout(() => setSticker(null), PEEL + FLIGHT + 100);
   };
 
   return (
-    <dialog
-      ref={ref}
-      className="sheet capture"
-      aria-labelledby="capture-h"
-      onClose={() => {
-        // a tap that lands just as the sheet closes must not fall through to the tab bar underneath
-        swallowClicks(450);
-        onClose();
-      }}
-      onClick={(e) => {
-        if (e.target === ref.current) ref.current?.close();
-      }}
-    >
-      {caught ? (
-        <div className="sheet-body capture-caught" role="status">
-          <p className="caught-text">“{text.trim()}”</p>
-          <p className="caught-msg">
-            {found ? `Caught. Whim found ${found === 1 ? 'something' : 'a few things'} for it.` : 'Caught. Whim is still looking for this one.'}
-          </p>
-        </div>
-      ) : (
+    <>
+      <dialog
+        ref={ref}
+        className={`sheet capture${leaving ? ' is-leaving' : ''}`}
+        aria-labelledby="capture-h"
+        onClose={() => {
+          // a tap that lands just as the sheet closes must not fall through to the tab bar underneath
+          swallowClicks(450);
+          setLeaving(false);
+          onClose();
+        }}
+        onClick={(e) => {
+          if (e.target === ref.current && !leaving) ref.current?.close();
+        }}
+      >
         <form className="sheet-body capture-body" onSubmit={submit}>
           <h2 id="capture-h" className="capture-h">
             Enter a topic you want to learn more about or a question you want answered.
@@ -89,23 +116,54 @@ export function CaptureSheet({ open, onClose }: { open: boolean; onClose: () => 
           <div className="capture-row">
             <label htmlFor="capture-input" className="visually-hidden">Your topic or question</label>
             <input
+              ref={input}
               id="capture-input"
               className="capture-input"
               value={text}
               onChange={(e) => setText(e.target.value)}
-              placeholder="What are you wondering?"
+              placeholder={sticker ? '' : 'What are you wondering?'}
               title={`For example: ${placeholder}`}
               autoComplete="off"
               autoFocus
               enterKeyHint="done"
               maxLength={240}
             />
-            <button type="submit" className="btn capture-save" disabled={!text.trim() || looking}>
-              {looking ? 'Looking…' : 'Save'}
+            <button type="submit" className="btn capture-save" disabled={!text.trim() || leaving}>
+              Save
             </button>
           </div>
         </form>
-      )}
-    </dialog>
+      </dialog>
+
+      {sticker && <FlyingSticker sticker={sticker} />}
+      <p className="visually-hidden" aria-live="polite">{sticker ? `Caught “${sticker.text}”. Finding results.` : ''}</p>
+    </>
+  );
+}
+
+/** The sticker lives in the top layer (a popover) so it can float above the sheet, and on after the sheet is gone. */
+function FlyingSticker({ sticker }: { sticker: Sticker }) {
+  const el = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    try {
+      el.current?.showPopover?.();
+    } catch {
+      /* no popover support: it still shows, just under the sheet */
+    }
+  }, []);
+  const style = {
+    left: sticker.left,
+    top: sticker.top,
+    minHeight: sticker.height,
+    maxWidth: sticker.width,
+    '--rise': `${sticker.top + sticker.height + 40}px`,
+    '--peel': `${PEEL}ms`,
+    '--flight': `${FLIGHT}ms`,
+  } as CSSProperties;
+  return createPortal(
+    <div ref={el} className="sticker" style={style} aria-hidden="true" {...{ popover: 'manual' }}>
+      <span className="sticker-pill">{sticker.text}</span>
+    </div>,
+    document.body,
   );
 }
