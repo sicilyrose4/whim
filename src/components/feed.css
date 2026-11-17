@@ -11,6 +11,7 @@
   overflow: clip; /* clip, not hidden: focusing a button must never scroll the stack */
   touch-action: none;
   outline: none;
+  z-index: 0; /* the cards stay under the top bar, so a card swiped up shows just its bottom edge under the turtle */
   /* the card: 94px under the top, leaving room below for the edges of the six behind it */
   --card-top: calc(env(safe-area-inset-top) + 94px);
   --card-h: min(650px, calc(100dvh - var(--card-top) - env(safe-area-inset-bottom) - 102px));

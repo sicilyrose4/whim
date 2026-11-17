@@ -30,7 +30,8 @@ const PEEKING = 6;
 /**
  * Where a card sits for its distance k from the top one, with p = how far you've dragged
  * (a fraction of the screen; negative = pulling up for the next).
- * The top card lifts up and away; the ones behind each move up one slot. Pulling down brings the last one back.
+ * The top card lifts up until only its bottom edge shows under the turtle; the ones behind each move up one slot.
+ * Pulling down brings that card back.
  */
 function pageStyle(k: number, p: number, dragging: boolean): CSSProperties {
   const up = Math.min(0, p); // pulling the next one up
@@ -38,12 +39,11 @@ function pageStyle(k: number, p: number, dragging: boolean): CSSProperties {
   let t: string;
   let o = 1;
   if (k < 0) {
-    // gone: lifted off above the screen; the one just gone follows your finger back down
+    // gone: parked up top with just its bottom edge showing under the turtle; the last one follows your finger back down
     const back = k === -1 ? down : 0;
-    t = `translateY(calc(${(-1 + back) * 115}vh)) rotate(${(1 - back) * -4}deg)`;
-    o = k === -1 ? 0.2 + back * 0.8 : 0;
+    t = `translateY(calc(${back - 1} * (var(--card-h) + 8px)))`;
   } else if (k === 0) {
-    t = up < 0 ? `translateY(calc(${up * 115}vh)) rotate(${up * 4}deg)` : `translateY(${down * PEEK}px)`;
+    t = up < 0 ? `translateY(calc(${-up} * (-1 * var(--card-h) - 8px)))` : `translateY(${down * PEEK}px)`;
   } else {
     // behind: each one a little lower, moving up a slot as the top one leaves
     t = `translateY(${Math.min(k + up + down, PEEKING + 1) * PEEK}px)`;
