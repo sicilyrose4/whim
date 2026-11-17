@@ -28,6 +28,17 @@ export const STOPWORDS = new Set(
 );
 
 /** Does free text (a custom interest, whim, or path topic) touch this item? */
+/** Is this piece about the whole question, not just one word of it? ("why are whales so big" isn't "big ideas")
+ *  Short questions need every word; longer ones most of them. */
+export function aboutQuestion(text: string, item: ContentItem): boolean {
+  const words = norm(text)
+    .split(/[^a-z0-9']+/)
+    .filter((w) => w.length > 2 && !STOPWORDS.has(w));
+  if (!words.length) return false;
+  const hits = words.filter((w) => textMatchScore(w, item) >= 3).length;
+  return hits >= (words.length <= 2 ? words.length : Math.ceil(words.length * 0.6));
+}
+
 export function textMatchScore(text: string, item: ContentItem): number {
   const words = norm(text)
     .split(/[^a-z0-9']+/)
@@ -107,7 +118,7 @@ function tasteScore(item: ContentItem, taste: Taste): number {
   s += 1.5 * Math.max(-1, taste.creators.get(item.creator) ?? 0);
   s += 0.5 * (taste.formats.get(item.format) ?? 0);
   let searched = 0;
-  for (const q of taste.searches) searched = Math.max(searched, Math.min(4, textMatchScore(q.text, item)) * q.w);
+  for (const q of taste.searches) if (aboutQuestion(q.text, item)) searched = Math.max(searched, Math.min(4, textMatchScore(q.text, item)) * q.w);
   s += searched * 0.75;
   // keep it in proportion with your chosen interests (3 per match)
   return Math.max(-3, Math.min(6, s));
@@ -116,9 +127,9 @@ function tasteScore(item: ContentItem, taste: Taste): number {
 /** "Based on your interest: cities" — split so the UI can bold the interest. */
 export function reasonParts(item: ContentItem, state: AppState): { lead: string; value?: string } {
   // something you searched for lately comes first: it's the most personal reason
-  const whim = state.whims.slice(0, 10).find((w) => textMatchScore(w.searchedAs ?? w.text, item) >= 3);
+  const whim = state.whims.slice(0, 10).find((w) => aboutQuestion(w.searchedAs ?? w.text, item));
   if (whim) return { lead: 'Because you wondered:', value: (whim.searchedAs ?? whim.text).replace(/[?!.]+$/, '').toLowerCase() };
-  const path = state.paths.slice(0, 5).find((p) => textMatchScore(p.topic, item) >= 3);
+  const path = state.paths.slice(0, 5).find((p) => aboutQuestion(p.topic, item));
   if (path) return { lead: 'For your path on', value: path.topic.toLowerCase() };
   const custom = state.customInterests.find((c) => textMatchScore(c, item) > 0);
   if (custom) return { lead: 'Because you mentioned:', value: custom };
