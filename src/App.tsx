@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useApp } from './lib/state';
-import { searchWhim } from './lib/searching';
+import { SEARCH_VERSION, searchWhim } from './lib/searching';
 import { askConfirm } from './lib/confirm';
 import { ConfirmHost } from './components/ConfirmHost';
 import { Onboarding } from './onboarding/Onboarding';
@@ -68,8 +68,9 @@ export default function App() {
   const retried = useRef(new Set<string>());
   useEffect(() => {
     for (const w of state.whims) {
-      // nothing found, or everything found has since gone (e.g. dropped Wikipedia pages): search again
-      if (w.matchedItemIds.some((id) => getItem(id)) || retried.current.has(w.id)) continue;
+      // nothing found, everything found has since gone, or found by an older, weaker search: search again
+      const fine = w.matchedItemIds.some((id) => getItem(id)) && w.searchV === SEARCH_VERSION;
+      if (fine || retried.current.has(w.id)) continue;
       retried.current.add(w.id);
       searchWhim(w.id, w.text, state, dispatch, 1500);
     }

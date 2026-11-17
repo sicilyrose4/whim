@@ -58,6 +58,8 @@ export interface Whim {
   pathStarted?: boolean;
   /** what Whim actually searched for, when it fixed a typo ("hieroglyphicd" → "hieroglyphics") */
   searchedAs?: string;
+  /** which version of the search found its matches; older ones get searched again once */
+  searchV?: number;
 }
 
 export interface AppState {

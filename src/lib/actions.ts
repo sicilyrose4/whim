@@ -177,9 +177,9 @@ export const addWhim = (text: string, matchedItemIds: string[], day: number, id 
   ],
 });
 
-export const setWhimMatches = (id: string, matchedItemIds: string[]) => (s: AppState): AppState => ({
+export const setWhimMatches = (id: string, matchedItemIds: string[], searchV?: number) => (s: AppState): AppState => ({
   ...s,
-  whims: s.whims.map((w) => (w.id === id ? { ...w, matchedItemIds } : w)),
+  whims: s.whims.map((w) => (w.id === id ? { ...w, matchedItemIds, searchV } : w)),
 });
 
 export const setWhimSearchedAs = (id: string, searchedAs: string) => (s: AppState): AppState => ({

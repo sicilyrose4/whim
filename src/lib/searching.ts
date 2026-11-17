@@ -34,6 +34,9 @@ export function useSearching(): ReadonlySet<string> {
 export const atLeast = <T,>(p: Promise<T>, ms: number) =>
   Promise.all([p, new Promise((r) => setTimeout(r, ms))]).then(([v]) => v);
 
+/** Bump when the search gets better: whims found with an older one are searched again once. */
+export const SEARCH_VERSION = 2;
+
 /** Find things for a whim: fix any typo first, take at least `minMs` (so the search can finish properly),
  *  and show "Finding results…" on the Whims screen meanwhile. */
 export async function searchWhim(id: string, text: string, state: AppState, dispatch: Dispatch<any>, minMs = 0) {
@@ -42,7 +45,7 @@ export async function searchWhim(id: string, text: string, state: AppState, disp
     const fixed = generator.fixSpelling ? await generator.fixSpelling(text) : text;
     if (fixed !== text) dispatch({ type: 'update', fn: setWhimSearchedAs(id, fixed) });
     const ids = await atLeast(generator.answerWhim(fixed, state), minMs);
-    if (ids.length) dispatch({ type: 'update', fn: setWhimMatches(id, ids) });
+    if (ids.length) dispatch({ type: 'update', fn: setWhimMatches(id, ids, SEARCH_VERSION) });
   } catch {
     /* offline: the retry on the next visit tries again */
   } finally {

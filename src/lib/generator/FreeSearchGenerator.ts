@@ -1,4 +1,4 @@
-import { rememberFound } from '../library';
+import { getItem, rememberFound } from '../library';
 import type { AppState, ContentItem, Format } from '../types';
 import { PATH_LENGTH, type ContentGenerator, type HandContext, type PathPlan } from './ContentGenerator';
 import { LocalTagGenerator, STOPWORDS } from './LocalTagGenerator';
@@ -40,7 +40,7 @@ const GENERIC = new Set([
   'people', 'person', 'thing', 'things', 'way', 'ways', 'use', 'used', 'uses', 'come', 'came', 'go', 'goes', 'went',
   'know', 'think', 'feel', 'look', 'looks', 'see', 'take', 'takes', 'keep', 'keeps', 'need', 'want', 'like', 'stay',
   'stays', 'world', 'life', 'time', 'times', 'day', 'days', 'year', 'years', 'today', 'still', 'ever', 'never', 'always',
-  'fast', 'slow', 'high', 'low', 'far', 'end', 'part', 'kind', 'kinds', 'lot', 'lots', 'able', 'every', 'other', 'same',
+  'up', 'down', 'out', 'off', 'over', 'under', 'into', 'fast', 'slow', 'high', 'low', 'far', 'end', 'part', 'kind', 'kinds', 'lot', 'lots', 'able', 'every', 'other', 'same',
 ]);
 
 /** The words that name the subject: "how do tortoises live so long" → ["tortoises"]. */
@@ -74,15 +74,17 @@ async function subjectContext(query: string): Promise<Context> {
   try {
     const core = coreTerms(query).join(' ');
     const data = await getJSON<{ query?: { pages: Record<string, WikiPage> } }>(
-      `https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrsearch=${q(core)}&gsrlimit=2` +
+      `https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrsearch=${q(core)}&gsrlimit=1` +
         `&prop=extracts&exintro=1&explaintext=1&exsentences=6`,
     );
     const text = Object.values(data.query?.pages ?? {}).map((p) => p.extract ?? '').join(' ').toLowerCase();
-    const asked = new Set(searchTerms(query).split(' '));
+    // the asked words themselves (in any form) aren't evidence: "tortoise" in a pun title isn't context
+    const stem = (w: string) => w.replace(/s$/, '');
+    const asked = new Set(searchTerms(query).split(' ').flatMap((w) => [w, stem(w), w.replace(/es$/, '')]));
     const words = text
       .replace(/[’']/g, '')
       .split(/[^a-z\u00e0-\u00ff]+/)
-      .filter((w) => w.length > 3 && !STOPWORDS.has(w) && !EXTRA_STOP.has(w) && !GENERIC.has(w) && !asked.has(w));
+      .filter((w) => w.length > 3 && !STOPWORDS.has(w) && !EXTRA_STOP.has(w) && !GENERIC.has(w) && !asked.has(w) && !asked.has(stem(w)));
     const set = new Set(words);
     return set.size >= 8 ? set : null; // too little to go on: don't filter with it
   } catch {
@@ -152,12 +154,16 @@ const KIDS_TEXT = /\b(kids?|children'?s?|for children|junior|preschool|little on
 // a hieroglyphics question shouldn't land on "leadership secrets of ancient Egypt"
 const HUSTLE_GENRE = /business|marketing|careers|entrepreneur|management|investing|self-improvement|christianity|religion|spirituality|judaism|islam|buddhism|hinduism|fiction|books|true crime/i;
 // audiobook spam, ghost stories and conspiracy shows ride on any keyword
-const JUNK_SHOW = /audiobook|paranormal|conspirac|\bufo|\baliens?\b|revealing the truth|church|sermon|ministr/i;
+const JUNK_SHOW = /audiobook|bedtime|sleep|drift off|storytime|read aloud|paranormal|conspirac|\bufo|\baliens?\b|revealing the truth|mysteries|hidden history|chemtrail|full documentary|church|sermon|ministr/i;
+// a chapter of a book read aloud isn't an episode about it
+const JUNK_EPISODE = /\b(chapter|ch\.) ?\d|\(version \d|dramatic reading|audiobook/i;
 // shows from these shelves lead when there's a choice
 const SOLID_GENRE = /history|science|society|culture|arts|language|philosophy|documentary|nature|technology|education/i;
 const genreName = (g: { name?: string } | string) => (typeof g === 'string' ? g : g.name ?? '');
 const genreOk = (r: ItunesEpisode, query: string) =>
   !JUNK_SHOW.test(r.collectionName ?? '') &&
+  !JUNK_EPISODE.test(r.trackName ?? '') &&
+  !(r.genres ?? []).some((g) => /courses|drama|alternative health|mental health/i.test(genreName(g))) &&
   (HUSTLE_GENRE.test(query) || !(r.genres ?? []).some((g) => HUSTLE_GENRE.test(genreName(g))));
 const solid = (r: ItunesEpisode) => (r.genres ?? []).some((g) => SOLID_GENRE.test(genreName(g)));
 const forAdults = (r: ItunesEpisode) =>
@@ -170,10 +176,14 @@ async function podcasts(query: string, why: string, ctx: Context = null): Promis
   // iTunes matches whole questions well ("why do we dream?" finds episodes with that title)
   const search = (term: string) =>
     getJSON<{ results: ItunesEpisode[] }>(
-      `https://itunes.apple.com/search?term=${q(term)}&media=podcast&entity=podcastEpisode&limit=20`,
+      `https://itunes.apple.com/search?term=${q(term)}&media=podcast&entity=podcastEpisode&limit=200`,
     ).then((d) => d.results.filter(forAdults));
   let results = await search(query.replace(/[?!.]+$/, ''));
-  if (results.length < 5) results = [...results, ...(await search(terms))];
+  // a famous title's first hits are all readings of the book: look deep, and by the bare topic too
+  if (results.filter((r) => genreOk(r, query)).length < 8) {
+    const seen = new Set(results.map((r) => r.trackId));
+    results = [...results, ...(await search(terms)).filter((r) => !seen.has(r.trackId))];
+  }
   // episodes that name the topic lead; keep iTunes' order otherwise
   results.sort(
     (a, b) =>
@@ -221,25 +231,54 @@ interface OpenLibraryDoc {
 
 const FICTION = /fiction|juvenile|novel|comic|picture book|children|kids|young adult|readers|fantasy|romance/;
 
+// made for children, whatever the subject
+const FOR_KIDS = /juvenile|children|kids|picture book|pop-up|toy and movable|board book|alphabet|readers|young adult|grades \d/;
+
 async function books(query: string, why: string, ctx: Context = null): Promise<ContentItem[]> {
-  const terms = searchTerms(query);
-  const data = await getJSON<{ docs: OpenLibraryDoc[] }>(
-    `https://openlibrary.org/search.json?q=${q(terms)}&language=eng&limit=25&fields=key,title,subject,author_name,first_publish_year,number_of_pages_median,cover_i,readinglog_count`,
-  );
-  return data.docs
-    // nonfiction people actually read, with a cover, that's really about the topic
-    .filter((d) => d.cover_i && d.author_name?.length && (d.readinglog_count ?? 0) >= 8)
-    // the books people actually read first, not the oddest match
-    .sort((a, b) => (b.readinglog_count ?? 0) - (a.readinglog_count ?? 0))
-    .filter((d) => {
-      const subjects = (d.subject ?? []).slice(0, 40).join(' ').toLowerCase();
+  const fields = 'key,title,subject,author_name,first_publish_year,number_of_pages_median,cover_i,readinglog_count';
+  const search = (term: string) =>
+    getJSON<{ docs: OpenLibraryDoc[] }>(
+      `https://openlibrary.org/search.json?q=${q(term)}&language=eng&limit=25&fields=${fields}`,
+    ).then((d) => d.docs);
+  const core = coreTerms(query);
+  const subjectsOf = (d: OpenLibraryDoc) => (d.subject ?? []).slice(0, 40).join(' ').toLowerCase();
+  const titleNames = (d: OpenLibraryDoc) => core.every((w) => hasWord(d.title, w));
+  const subject = core.join(' ');
+  const [general, about] = await Promise.all([
+    search(subject),
+    // books *about* it (criticism, history, the making of…) are often little-read, so they get their own search
+    search(`title:(${subject}) subject:("history and criticism" OR criticism OR history OR biography OR "motion pictures" OR science)`).catch(() => []),
+  ]);
+  const picks = [
+    // nonfiction people actually read, that's really about the topic
+    ...general
+      .filter((d) => (d.readinglog_count ?? 0) >= 8)
+      .filter((d) => {
+        const subjects = subjectsOf(d);
+        // the famous work itself counts when you ask about it by name ("wizard of oz" → Baum's novel)
+        if (searchTerms(query).split(' ').every((w) => hasWord(d.title, w)) && (d.readinglog_count ?? 0) >= 300) return true;
+        return (
+          !FICTION.test(subjects) &&
+          core.every((w) => hasWord(`${d.title} ${subjects}`, w)) &&
+          (!ctx || contextHits(`${d.title} ${subjects}`, ctx) >= 1)
+        );
+      }),
+    // a book of criticism or history named for it, for grown-ups
+    ...about.filter((d) => {
+      const subjects = subjectsOf(d);
       return (
-        !FICTION.test(subjects) &&
-        coreTerms(query).every((w) => hasWord(`${d.title} ${subjects}`, w)) &&
+        titleNames(d) &&
+        !FOR_KIDS.test(subjects) &&
+        /criticism|history|biograph|science|essays/.test(subjects) &&
         (!ctx || contextHits(`${d.title} ${subjects}`, ctx) >= 1)
       );
-    })
-    .map((d) => {
+    }),
+  ]
+    .filter((d) => d.cover_i && d.author_name?.length)
+    .sort((a, b) => (b.readinglog_count ?? 0) - (a.readinglog_count ?? 0))
+    // one edition per book
+    .filter((d, i, all) => all.findIndex((x) => x.key === d.key || (x.title.toLowerCase() === d.title.toLowerCase() && x.author_name?.[0] === d.author_name?.[0])) === i);
+  return picks.map((d) => {
       const pages = d.number_of_pages_median ?? 250;
       const author = d.author_name![0];
       return {
@@ -280,7 +319,7 @@ const MAGAZINES_1 = [
   'daily.jstor.org', 'lareviewofbooks.org', 'restofworld.org', 'publicbooks.org', 'theamericanscholar.org',
   'nautil.us', 'thereader.mitpress.mit.edu', 'theprepared.org', 'reasonstobecheerful.world', 'popula.com',
 ];
-const MAGAZINES_2 = ['theguardian.com', 'npr.org', 'vox.com', 'arstechnica.com', 'grist.org', 'nasa.gov'];
+const MAGAZINES_2 = ['bbc.com', 'bbc.co.uk', 'theguardian.com', 'npr.org', 'vox.com', 'arstechnica.com', 'grist.org', 'nasa.gov'];
 
 const onList = (host: string, list: string[]) => list.some((d) => host === d || host.endsWith(`.${d}`));
 
@@ -308,12 +347,117 @@ const substackName = (host: string) =>
     ? host.replace(/\.substack\.com$/, '').replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
     : null;
 
-async function magazines(query: string, why: string, _ctx: Context = null): Promise<ContentItem[]> {
-  const terms = searchTerms(query);
-  const data = await getJSON<{ hits: HnHit[] }>(
-    `https://hn.algolia.com/api/v1/search?query=${q(terms)}&tags=story&hitsPerPage=200`,
+/* Magazines on WordPress that let any site search them (checked: they answer with CORS). Searched directly,
+   so a piece turns up even if nobody posted it to Hacker News. */
+const WORDPRESS = [
+  'daily.jstor.org', 'www.publicbooks.org', 'www.themarginalian.org', '99percentinvisible.org', 'longreads.com',
+  'www.openculture.com', 'www.noemamag.com', 'hakaimagazine.com', 'www.theamericanscholar.org',
+];
+
+interface WpPost {
+  id: number;
+  link: string;
+  date?: string;
+  title: { rendered: string };
+  excerpt?: { rendered: string };
+}
+
+const unhtml = (t: string) =>
+  t
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&#8217;|&rsquo;/g, '’')
+    .replace(/&#8216;|&lsquo;/g, '‘')
+    .replace(/&#8220;|&ldquo;/g, '“')
+    .replace(/&#8221;|&rdquo;/g, '”')
+    .replace(/&#8211;|&ndash;/g, '–')
+    .replace(/&#8212;|&mdash;/g, '—')
+    .replace(/&#038;|&amp;/g, '&')
+    .replace(/&nbsp;|&#160;/g, ' ')
+    .replace(/&hellip;|&#8230;/g, '…')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+// weekly picks and reading lists are about everything at once
+const ROUNDUP = /\b(top \d+|best of|reading list|links|weekend reads|this week|roundup|newsletter)\b/i;
+
+async function wordpress(query: string, why: string): Promise<ContentItem[]> {
+  const phrase = searchTerms(query).split(' ').length > 1 ? `"${query.trim().replace(/[?!.]+$/, '')}"` : searchTerms(query);
+  const lists = await Promise.allSettled(
+    WORDPRESS.map(async (site) => {
+      const posts = await getJSON<WpPost[]>(
+        `https://${site}/wp-json/wp/v2/posts?search=${q(phrase)}&per_page=6&_fields=id,link,date,title,excerpt`,
+      );
+      const host = site.replace(/^www\./, '');
+      const name = MAGAZINE_NAMES[host] ?? host;
+      return posts
+        .map((p) => ({ p, title: unhtml(p.title.rendered), excerpt: unhtml(p.excerpt?.rendered ?? '') }))
+        // the headline names the subject, or the opening is plainly about it
+        .filter(({ p, title, excerpt }) => !ROUNDUP.test(title) && !isPaywalled(p.link) && (isAbout(title, query) || (coreTerms(query).some((w) => hasWord(title, w)) && isAbout(`${title} ${excerpt}`, query))))
+        .map(({ p, title, excerpt }, rank) => ({
+          rank: isAbout(title, query) ? rank : rank + 10, // a headline match leads
+          item: {
+            ...base(query, why),
+            id: `free-wp-${host.replace(/\W+/g, '-')}-${p.id}`,
+            title,
+            creator: name,
+            source: name,
+            year: p.date ? new Date(p.date).getFullYear() : undefined,
+            url: p.link,
+            format: 'longread' as Format,
+            minutes: 15,
+            lengthNote: 'about 15 min',
+            blurb: excerpt ? shortBlurb(excerpt) : `A piece from ${name} on ${query.trim().replace(/[?!.]+$/, '')}.`,
+          } as ContentItem,
+        }));
+    }),
   );
-  return data.hits
+  // round-robin across magazines, headline matches first
+  const ok = lists.map((l) => (l.status === 'fulfilled' ? l.value.sort((a, b) => a.rank - b.rank) : []));
+  const out: { rank: number; item: ContentItem }[] = [];
+  for (let k = 0; ok.some((l) => l.length > k); k++) for (const l of ok) if (l[k]) out.push(l[k]);
+  return out.sort((a, b) => Number(a.rank >= 10) - Number(b.rank >= 10)).map((x) => x.item);
+}
+
+async function magazines(query: string, why: string, ctx: Context = null): Promise<ContentItem[]> {
+  const [hn, wp] = await Promise.all([
+    hackerNews(query, why, ctx).catch(() => [] as ContentItem[]),
+    wordpress(query, why).catch(() => [] as ContentItem[]),
+  ]);
+  // headline matches from both, then the rest; one copy of each piece
+  const strong = (i: ContentItem) => isAbout(i.title, query);
+  const tier1 = (i: ContentItem) => onList(new URL(i.url).hostname.replace(/^www\./, ''), MAGAZINES_1);
+  return [
+    ...hn.filter((i) => strong(i) && tier1(i)),
+    ...wp.filter(strong),
+    ...hn.filter((i) => strong(i) && !tier1(i)),
+    ...wp.filter((i) => !strong(i)),
+    ...hn.filter((i) => !strong(i)),
+  ].filter(
+    (i, n, all) => all.findIndex((x) => bareUrl(x.url) === bareUrl(i.url)) === n,
+  );
+}
+
+async function hackerNews(query: string, why: string, ctx: Context = null): Promise<ContentItem[]> {
+  const terms = searchTerms(query);
+  const find = (words: string) =>
+    getJSON<{ hits: HnHit[] }>(`https://hn.algolia.com/api/v1/search?query=${q(words)}&tags=story&hitsPerPage=200`).then((d) => d.hits);
+  const subject = coreTerms(query).join(' ');
+  // every word must match, so "bridges stay" finds nothing: search the subject words too
+  const exact = await find(terms);
+  // the subject word alone is loose ("bridge" → Intel's Sandy Bridge), so only the long-form magazines from that search
+  const loose =
+    subject === terms
+      ? []
+      : (await find(subject)).filter((h) => {
+          try {
+            return onList(new URL(h.url ?? '').hostname.replace(/^www\./, ''), MAGAZINES_1);
+          } catch {
+            return false;
+          }
+        });
+  const looseIds = new Set(loose.map((h) => h.objectID));
+  const subjectOnly = coreTerms(query);
+  return [...exact, ...loose]
     .map((h, rank) => {
       let host = '';
       try {
@@ -326,7 +470,16 @@ async function magazines(query: string, why: string, _ctx: Context = null): Prom
       return { h, host, tier, rank };
     })
     // a real magazine piece whose headline names every part of the topic
-    .filter(({ h, tier }) => tier > 0 && !isPaywalled(h.url) && isAbout(h.title, query))
+    .filter(
+      ({ h, tier }) =>
+        tier > 0 &&
+        !/^(show|ask|tell|launch) hn\b/i.test(h.title) &&
+        !isPaywalled(h.url) &&
+        // a subject-word-only hit also has to sound like the subject ("bridge" in a maths headline doesn't)
+        (looseIds.has(h.objectID)
+          ? subjectOnly.every((w) => hasWord(h.title, w)) && (!ctx || contextHits(h.title, ctx) >= 1)
+          : isAbout(h.title, query)),
+    )
     // nothing written for children ("Curious Kids:" columns, kids.nationalgeographic.com)
     .filter(({ h, host }) => !/(^|\.)kids?\./.test(host) && !/\/kids?\//.test(h.url ?? '') && !KIDS_TEXT.test(h.title))
     .sort((a, b) => a.tier - b.tier || a.rank - b.rank)
@@ -334,7 +487,8 @@ async function magazines(query: string, why: string, _ctx: Context = null): Prom
     .filter(({ h }, i, all) => all.findIndex((x) => sameStory(x.h, h)) === i)
     .map(({ h, host }) => {
       const sub = substackName(host);
-      const name = sub ? `${sub} on Substack` : MAGAZINE_NAMES[host] ?? MAGAZINE_NAMES[host.split('.').slice(-2).join('.')] ?? host;
+      const known = Object.keys(MAGAZINE_NAMES).find((d) => host === d || host.endsWith(`.${d}`));
+      const name = sub ? `${sub} on Substack` : known ? MAGAZINE_NAMES[known] : host;
       return {
         ...base(query, why),
         id: `free-mag-${h.objectID}`,
@@ -367,7 +521,7 @@ const MAGAZINE_NAMES: Record<string, string> = {
   'wired.com': 'Wired', 'technologyreview.com': 'MIT Technology Review', 'theverge.com': 'The Verge',
   'popularmechanics.com': 'Popular Mechanics', 'themarginalian.org': 'The Marginalian', 'openculture.com': 'Open Culture',
   'propublica.org': 'ProPublica', 'waitbutwhy.com': 'Wait But Why', 'paulgraham.com': 'Paul Graham',
-  'arstechnica.com': 'Ars Technica', 'grist.org': 'Grist', 'nasa.gov': 'NASA',
+  'arstechnica.com': 'Ars Technica', 'bbc.co.uk': 'BBC', 'grist.org': 'Grist', 'nasa.gov': 'NASA',
   'daily.jstor.org': 'JSTOR Daily', 'lareviewofbooks.org': 'Los Angeles Review of Books', 'restofworld.org': 'Rest of World',
   'publicbooks.org': 'Public Books', 'theamericanscholar.org': 'The American Scholar', 'thereader.mitpress.mit.edu': 'The MIT Press Reader',
   'theprepared.org': 'The Prepared', 'reasonstobecheerful.world': 'Reasons to be Cheerful', 'popula.com': 'Popula',
@@ -499,13 +653,23 @@ export class FreeSearchGenerator implements ContentGenerator {
         rememberFound(picks);
         const ids = picks.map((i) => i.id);
         // short on results: let the library's best guesses fill in
-        if (ids.length < 3) for (const id of await this.local.answerWhim(text, state)) if (ids.length < 3) ids.push(id);
+        if (ids.length < 3) for (const id of await this.localAbout(text, state)) if (ids.length < 3) ids.push(id);
         return ids;
       }
     } catch {
       /* offline or a source is down: the library still answers */
     }
-    return this.local.answerWhim(text, state);
+    return this.localAbout(text, state);
+  }
+
+  /** The library's matches, only if they're really about what was asked (no "nearby" guesses on a whim). */
+  private async localAbout(text: string, state: AppState): Promise<string[]> {
+    return (await this.local.answerWhim(text, state)).filter((id) => this.isAboutItem(id, text));
+  }
+
+  private isAboutItem(id: string, text: string): boolean {
+    const i = getItem(id);
+    return !!i && isAbout(`${i.title} ${i.blurb} ${(i.keywords ?? []).join(' ')} ${i.topics.join(' ')}`, text);
   }
 
   async buildPath(asked: string, state: AppState): Promise<PathPlan> {
@@ -522,7 +686,7 @@ export class FreeSearchGenerator implements ContentGenerator {
       for (const i of extra) if (picks.length < PATH_LENGTH) picks.push(i);
       rememberFound(picks);
       const ids = orderGentle(picks).map((i) => i.id);
-      for (const id of local.itemIds) if (ids.length < PATH_LENGTH && !ids.includes(id)) ids.push(id);
+      for (const id of local.itemIds) if (ids.length < PATH_LENGTH && !ids.includes(id) && this.isAboutItem(id, fixed)) ids.push(id);
       return { topic, itemIds: ids, directMatches: ids.length };
     } catch {
       /* offline: the library's on-topic pieces, if any */
