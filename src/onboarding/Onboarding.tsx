@@ -83,9 +83,6 @@ export function Onboarding({ returning = false }: { returning?: boolean }) {
           <h1 className="ob-tagline">
             <img src={whimScript} width={184} height={78} alt="Whim" />
           </h1>
-          <p className="ob-lede">
-            Feed your brain.
-          </p>
           <button
             className="btn btn-primary ob-begin"
             onClick={() => (returning ? dispatch({ type: 'patch', patch: { signedOut: false } }) : setStep(1))}
