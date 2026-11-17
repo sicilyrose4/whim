@@ -28,6 +28,7 @@ export const refreshHand = (day: number) => (s: AppState): AppState => {
     handActed: { ...s.handActed, [day]: [] },
     handSig: { ...s.handSig, [day]: handSignature(s) },
     handSeen: { ...s.handSeen, [day]: seen },
+    handWhims: { ...s.handWhims, [day]: false }, // the new stack gets its own whim pieces
   };
 };
 

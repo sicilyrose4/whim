@@ -93,6 +93,8 @@ export interface AppState {
   handSig: Record<number, string>;
   /** every piece dealt today before a Refresh stack, so the next deal is all new */
   handSeen?: Record<number, string[]>;
+  /** whim pieces have been searched and added to this day's stack */
+  handWhims?: Record<number, boolean>;
   /** item opened in a new tab; on return Whim asks "Did you finish …?" */
   pendingFinish: string | null;
   /** notices closed with × (e.g. "path:<id>:<step>", "whims:<day>") */
