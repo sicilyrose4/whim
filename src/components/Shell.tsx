@@ -65,12 +65,12 @@ export function Shell({ route, onNavigate, onLogOut, onDeleteAccount, onAbout, m
     return () => window.removeEventListener('keydown', onKey);
   }, [menu, sub]);
 
-  const [intro, setIntro] = useState(() => {
-    if (introPlayed) return false;
-    introPlayed = true;
-    return route === 'today' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  });
+  // decided without side effects (React may run this twice); marked as played once it's on screen
+  const [intro, setIntro] = useState(
+    () => !introPlayed && route === 'today' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  );
   useEffect(() => {
+    introPlayed = true;
     if (!intro) return;
     const t = window.setTimeout(() => setIntro(false), INTRO_MS);
     return () => window.clearTimeout(t);
