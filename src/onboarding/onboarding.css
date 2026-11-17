@@ -497,28 +497,12 @@
   75% { rotate: 3deg; }
 }
 
-/* then "whim" is written: the ink appears behind a sharp edge moving at a hand's pace,
-   with a beat between letters (w · h · i · m), like a pen lifting */
-.ob-intro .ob-tagline img {
-  animation: ob-write 1800ms linear 1650ms both;
-}
-
-@keyframes ob-write {
-  0% { clip-path: inset(-10% 100% -10% 0); }
-  26% { clip-path: inset(-10% 68% -10% 0); }
-  30% { clip-path: inset(-10% 68% -10% 0); }
-  52% { clip-path: inset(-10% 40% -10% 0); }
-  56% { clip-path: inset(-10% 40% -10% 0); }
-  68% { clip-path: inset(-10% 30% -10% 0); }
-  72% { clip-path: inset(-10% 30% -10% 0); }
-  100% { clip-path: inset(-10% 0 -10% 0); }
-}
-
-/* only cheap layers fade, once the writing is done (the blurred haze is left alone: fading it stutters) */
+/* once the turtle has arrived, the rest fades in (only cheap layers: fading the blurred haze stutters) */
+.ob-intro .ob-tagline,
 .ob-intro .ob-lede,
 .ob-intro .ob-begin,
 .ob-intro .drift-field {
-  animation: ob-intro-fade 600ms ease-out 3500ms both;
+  animation: ob-intro-fade 600ms ease-out 1550ms both;
 }
 
 @keyframes ob-intro-fade {
