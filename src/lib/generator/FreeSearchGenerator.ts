@@ -413,6 +413,47 @@ function orderGentle(items: ContentItem[]): ContentItem[] {
   return [...items].sort((a, b) => (a.format === 'book' ? 1e5 : a.minutes) - (b.format === 'book' ? 1e5 : b.minutes));
 }
 
+
+/* ───────── spelling ───────── */
+
+/** Damerau–Levenshtein distance (a swap of two letters counts as one edit). */
+function editDistance(a: string, b: string): number {
+  const d: number[][] = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++)
+    for (let j = 1; j <= b.length; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+    }
+  return d[a.length][b.length];
+}
+
+interface DatamuseWord { word: string; tags?: string[] }
+const freqOf = (w: DatamuseWord) => Number(w.tags?.find((t) => t.startsWith('f:'))?.slice(2) ?? 0);
+const spellCache = new Map<string, string | null>();
+
+/** A better spelling for one word, or null if it's fine (or there's nothing clearly better). */
+async function fixWord(word: string): Promise<string | null> {
+  if (spellCache.has(word)) return spellCache.get(word)!;
+  const list = await getJSON<DatamuseWord[]>(`https://api.datamuse.com/words?sp=${q(word)}&md=f&max=10`);
+  const exact = list.find((w) => w.word === word);
+  let best: string | null = null;
+  // a real word, even a rare one ("brutalism", "hygge"), stays as it is
+  if (!exact || freqOf(exact) < 0.01) {
+    const limit = word.length < 6 ? 1 : 2;
+    const floor = Math.max(0.05, (exact ? freqOf(exact) : 0) * 100); // only swap for something far more common
+    const pick = list
+      .filter((w) => w.word !== word && !w.word.includes(' ') && freqOf(w) >= floor)
+      .map((w) => ({ w: w.word, d: editDistance(word, w.word), f: freqOf(w) }))
+      .filter((c) => c.d <= limit)
+      .sort((a, b) => a.d - b.d || b.f - a.f)[0];
+    best = pick?.w ?? null;
+  }
+  spellCache.set(word, best);
+  return best;
+}
+
 export class FreeSearchGenerator implements ContentGenerator {
   constructor(private local = new LocalTagGenerator()) {}
 
@@ -424,17 +465,27 @@ export class FreeSearchGenerator implements ContentGenerator {
     return item.why ?? this.local.reasonFor(item, state);
   }
 
-  /** Typos shouldn't sink a search: Wikipedia's "did you mean" is free, fast and knows proper names. */
+  /** Typos shouldn't sink a search. Each unknown word gets the closest common word (Datamuse, free, no key):
+   *  closest spelling first, then the most used ("soticism" → stoicism, not the rarer "scoticism").
+   *  Real words are never touched (Wikipedia's "did you mean" turned "stoicism" into "soticism"). */
   async fixSpelling(text: string): Promise<string> {
     try {
-      const plain = text.trim().replace(/[?!.]+$/, '');
-      const data = await getJSON<{ query?: { searchinfo?: { suggestion?: string } } }>(
-        `https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&list=search&srsearch=${q(plain)}&srinfo=suggestion&srlimit=1&srprop=`,
+      const words = text.split(/(\s+)/);
+      let changed = false;
+      const fixedWords = await Promise.all(
+        words.map(async (raw) => {
+          const m = raw.match(/^([^a-z]*)([a-z]+)([^a-z]*)$/i);
+          if (!m || m[2].length < 4 || STOPWORDS.has(m[2].toLowerCase())) return raw;
+          const better = await fixWord(m[2].toLowerCase());
+          if (!better) return raw;
+          changed = true;
+          const cased = m[2][0] === m[2][0].toUpperCase() ? better[0].toUpperCase() + better.slice(1) : better;
+          return m[1] + cased + m[3];
+        }),
       );
-      const s = data.query?.searchinfo?.suggestion?.trim();
-      return s && s.toLowerCase() !== plain.toLowerCase() ? s : text;
+      return changed ? fixedWords.join('') : text;
     } catch {
-      return text;
+      return text; // can't check: search with the words as typed
     }
   }
 
