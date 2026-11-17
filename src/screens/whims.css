@@ -51,8 +51,6 @@
   background: none;
   color: var(--bark);
   font-size: 14px;
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
 
 .whim-btn:hover {

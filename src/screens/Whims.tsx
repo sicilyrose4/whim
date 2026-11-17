@@ -42,7 +42,14 @@ export function Whims({ onCapture, onMakePath }: { onCapture: () => void; onMake
                 ) : (
                   <button className="whim-btn" onClick={() => onMakePath(w)}>Make it a path</button>
                 )}
-                <button className="whim-btn" onClick={() => dispatch({ type: 'update', fn: removeWhim(w.id) })}>
+                <button
+                  className="whim-btn"
+                  onClick={() => {
+                    if (window.confirm(`Let “${w.text}” go? Its finds go with it. Anything you saved stays in Saved.`)) {
+                      dispatch({ type: 'update', fn: removeWhim(w.id) });
+                    }
+                  }}
+                >
                   Let it go
                 </button>
               </div>

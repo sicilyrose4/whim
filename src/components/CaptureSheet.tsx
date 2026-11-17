@@ -14,12 +14,23 @@ const PROMPTS = [
   'How did people navigate before maps?',
 ];
 
+/** Ignore clicks for a moment (capture phase, so nothing underneath reacts). */
+function swallowClicks(ms: number) {
+  const stop = (e: Event) => {
+    e.stopPropagation();
+    e.preventDefault();
+  };
+  document.addEventListener('click', stop, true);
+  window.setTimeout(() => document.removeEventListener('click', stop, true), ms);
+}
+
 /** + Whim: a card beside the sidebar (Figma) — type a topic or question, Enter or Save. */
 export function CaptureSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { state, day, dispatch } = useApp();
   const ref = useRef<HTMLDialogElement>(null);
   const [text, setText] = useState('');
   const [caught, setCaught] = useState(false);
+  const [found, setFound] = useState(0);
   const [looking, setLooking] = useState(false);
   const [placeholder, setPlaceholder] = useState(PROMPTS[0]);
 
@@ -44,8 +55,9 @@ export function CaptureSheet({ open, onClose }: { open: boolean; onClose: () => 
     const matches = await generator.answerWhim(t, state);
     setLooking(false);
     dispatch({ type: 'update', fn: addWhim(t, matches, day) });
+    setFound(matches.length);
     setCaught(true);
-    window.setTimeout(() => ref.current?.close(), 1600);
+    window.setTimeout(() => ref.current?.close(), 1800);
   };
 
   return (
@@ -53,7 +65,11 @@ export function CaptureSheet({ open, onClose }: { open: boolean; onClose: () => 
       ref={ref}
       className="sheet capture"
       aria-labelledby="capture-h"
-      onClose={onClose}
+      onClose={() => {
+        // a tap that lands just as the sheet closes must not fall through to the tab bar underneath
+        swallowClicks(450);
+        onClose();
+      }}
       onClick={(e) => {
         if (e.target === ref.current) ref.current?.close();
       }}
@@ -61,7 +77,9 @@ export function CaptureSheet({ open, onClose }: { open: boolean; onClose: () => 
       {caught ? (
         <div className="sheet-body capture-caught" role="status">
           <p className="caught-text">“{text.trim()}”</p>
-          <p className="caught-msg">Caught. Come back later to see a curated stack based on your whim.</p>
+          <p className="caught-msg">
+            {found ? `Caught. Whim found ${found === 1 ? 'something' : 'a few things'} for it.` : 'Caught. Whim is still looking for this one.'}
+          </p>
         </div>
       ) : (
         <form className="sheet-body capture-body" onSubmit={submit}>
