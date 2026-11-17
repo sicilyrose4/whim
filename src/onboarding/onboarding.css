@@ -497,27 +497,28 @@
   75% { rotate: 3deg; }
 }
 
-/* then "whim" is written in, left to right behind a soft pen edge */
+/* then "whim" is written: the ink appears behind a sharp edge moving at a hand's pace,
+   with a beat between letters (w · h · i · m), like a pen lifting */
 .ob-intro .ob-tagline img {
-  -webkit-mask-image: linear-gradient(90deg, #000 45%, transparent 55%);
-  mask-image: linear-gradient(90deg, #000 45%, transparent 55%);
-  -webkit-mask-size: 220% 100%;
-  mask-size: 220% 100%;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  animation: ob-write 1600ms cubic-bezier(0.45, 0.05, 0.4, 1) 1650ms both;
+  animation: ob-write 1800ms linear 1650ms both;
 }
 
 @keyframes ob-write {
-  from { -webkit-mask-position: 100% 0; mask-position: 100% 0; }
-  to { -webkit-mask-position: 0% 0; mask-position: 0% 0; }
+  0% { clip-path: inset(-10% 100% -10% 0); }
+  26% { clip-path: inset(-10% 68% -10% 0); }
+  30% { clip-path: inset(-10% 68% -10% 0); }
+  52% { clip-path: inset(-10% 40% -10% 0); }
+  56% { clip-path: inset(-10% 40% -10% 0); }
+  68% { clip-path: inset(-10% 30% -10% 0); }
+  72% { clip-path: inset(-10% 30% -10% 0); }
+  100% { clip-path: inset(-10% 0 -10% 0); }
 }
 
 /* only cheap layers fade, once the writing is done (the blurred haze is left alone: fading it stutters) */
 .ob-intro .ob-lede,
 .ob-intro .ob-begin,
 .ob-intro .drift-field {
-  animation: ob-intro-fade 600ms ease-out 3300ms both;
+  animation: ob-intro-fade 600ms ease-out 3500ms both;
 }
 
 @keyframes ob-intro-fade {
