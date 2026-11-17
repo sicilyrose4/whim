@@ -23,11 +23,19 @@ const TIMES: { id: TimeBudget | null; label: string }[] = [
   { id: 'evening', label: 'An evening' },
 ];
 
+const AGES: { id: number | null; label: string }[] = [
+  { id: null, label: 'Any time' },
+  { id: 10, label: 'Last 10 years' },
+  { id: 5, label: 'Last 5 years' },
+  { id: 2, label: 'Last 2 years' },
+  { id: 1, label: 'This past year' },
+];
+
 /** Settings, from the ☰ menu: what you're curious about, and what your stack deals. */
 export function Settings({ onBack }: { onBack: () => void }) {
   const { state, dispatch } = useApp();
   // a draft: nothing changes until Save changes
-  const saved = { interests: state.interests, customInterests: state.customInterests, formats: state.formats, timeBudget: state.timeBudget };
+  const saved = { interests: state.interests, customInterests: state.customInterests, formats: state.formats, timeBudget: state.timeBudget, maxAge: state.maxAge ?? null };
   const [draft, setDraft] = useState(saved);
   const [justSaved, setJustSaved] = useState(false);
   const same = (a: string[], b: string[]) => a.length === b.length && [...a].sort().join() === [...b].sort().join();
@@ -35,7 +43,8 @@ export function Settings({ onBack }: { onBack: () => void }) {
     !same(draft.interests, saved.interests) ||
     !same(draft.customInterests, saved.customInterests) ||
     !same(draft.formats, saved.formats) ||
-    draft.timeBudget !== saved.timeBudget;
+    draft.timeBudget !== saved.timeBudget ||
+    draft.maxAge !== saved.maxAge;
   const edit = (patch: Partial<typeof draft>) => {
     setDraft((d) => ({ ...d, ...patch }));
     setJustSaved(false);
@@ -84,7 +93,7 @@ export function Settings({ onBack }: { onBack: () => void }) {
       </section>
 
       <section className="settings-block" aria-labelledby="formats-h">
-        <h2 id="formats-h" className="settings-h">Formats &amp; time</h2>
+        <h2 id="formats-h" className="settings-h">Formats, time &amp; age</h2>
         <fieldset className="settings-field">
           <legend className="settings-legend">Show me</legend>
           <div className="pill-row">
@@ -113,6 +122,17 @@ export function Settings({ onBack }: { onBack: () => void }) {
               </button>
             ))}
           </div>
+        </fieldset>
+        <fieldset className="settings-field">
+          <legend className="settings-legend">How recent</legend>
+          <div className="pill-row">
+            {AGES.map((a) => (
+              <button key={a.label} className="pill" aria-pressed={draft.maxAge === a.id} onClick={() => edit({ maxAge: a.id })}>
+                {a.label}
+              </button>
+            ))}
+          </div>
+          <p className="settings-hint">For pieces with a known date. Older ones are left out of your stack, whims and paths.</p>
         </fieldset>
       </section>
 

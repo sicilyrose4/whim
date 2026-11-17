@@ -1,4 +1,4 @@
-import { getItem, rememberFound } from '../library';
+import { fitsAge, getItem, rememberFound } from '../library';
 import type { AppState, ContentItem, Format } from '../types';
 import { PATH_LENGTH, type ContentGenerator, type HandContext, type PathPlan } from './ContentGenerator';
 import { LocalTagGenerator, STOPWORDS } from './LocalTagGenerator';
@@ -541,7 +541,7 @@ const SOURCES: { format: Format[]; run: Source }[] = [
 async function searchAll(query: string, state: AppState): Promise<{ main: ContentItem[][]; extra: ContentItem[] }> {
   const why = `Because you wondered: ${query.trim()}`;
   const skip = new Set([...state.notInterested, ...state.finished.map((f) => f.itemId)]);
-  const keep = (items: ContentItem[]) => items.filter((i) => !skip.has(i.id));
+  const keep = (items: ContentItem[]) => items.filter((i) => !skip.has(i.id) && fitsAge(i, state.maxAge));
   const allowed = SOURCES.filter((s) => s.format.some((f) => state.formats.includes(f)));
   const ctx = await subjectContext(query);
   const [wiki, ...results] = await Promise.allSettled([

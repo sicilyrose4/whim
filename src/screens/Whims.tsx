@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Plus, RotateCw } from 'lucide-react';
 import { useApp } from '../lib/state';
-import { getItem, hasRealUrl } from '../lib/library';
+import { fitsAge, getItem, hasRealUrl } from '../lib/library';
 import { markOpened, removeWhim } from '../lib/actions';
 import { ItemSheet } from '../components/ItemSheet';
 import { searchWhim, useSearching } from '../lib/searching';
@@ -32,7 +32,8 @@ export function Whims({ onCapture, onMakePath }: { onCapture: () => void; onMake
     w.matchedItemIds
       .filter((id) => !(w.actedItemIds ?? []).includes(id))
       .map(getItem)
-      .filter(Boolean) as ContentItem[];
+      // older than the "How recent" setting allows: hidden (refresh finds newer ones)
+      .filter((i) => i && fitsAge(i, state.maxAge)) as ContentItem[];
 
   return (
     <div className="whims rise">
@@ -107,7 +108,9 @@ export function Whims({ onCapture, onMakePath }: { onCapture: () => void; onMake
                 </ul>
               ) : (
                 <p className="whim-none">
-                  {w.matchedItemIds.some((id) => getItem(id))
+                  {state.maxAge && w.matchedItemIds.some((id) => getItem(id) && !fitsAge(getItem(id)!, state.maxAge))
+                    ? 'What was found is older than your How recent setting. Refresh to look for newer pieces.'
+                    : w.matchedItemIds.some((id) => getItem(id))
                     ? 'You’ve been through everything found for this one.'
                     : 'Still looking. A path can wander toward it through nearby ideas.'}
                 </p>

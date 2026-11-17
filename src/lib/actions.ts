@@ -7,7 +7,7 @@ import { ALL_FORMATS } from '../data/interests';
 export const HAND_SIZE = 7;
 
 export const handSignature = (s: AppState) =>
-  `${[...s.formats].sort().join(',')}|${s.timeBudget ?? 'any'}|${[...s.interests, ...s.customInterests].sort().join(',')}`;
+  `${[...s.formats].sort().join(',')}|${s.timeBudget ?? 'any'}|${s.maxAge ?? 'any'}|${[...s.interests, ...s.customInterests].sort().join(',')}`;
 
 /** Deal (or re-deal) today's hand. Cards already acted on stay counted, so the hand never grows past 7. */
 export function ensureHand(s: AppState, day: number): AppState {

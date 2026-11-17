@@ -1,5 +1,5 @@
 import { INTERESTS, interestLabel } from '../../data/interests';
-import { getItem, LIBRARY } from '../library';
+import { fitsAge, getItem, LIBRARY } from '../library';
 import type { AppState, ContentItem } from '../types';
 import { fitsTime, PATH_LENGTH, type ContentGenerator, type HandContext, type PathPlan } from './ContentGenerator';
 
@@ -134,7 +134,7 @@ export class LocalTagGenerator implements ContentGenerator {
 
   async answerWhim(text: string, state: AppState): Promise<string[]> {
     const skip = new Set([...state.notInterested, ...state.finished.map((f) => f.itemId)]);
-    return LIBRARY.filter((i) => !skip.has(i.id))
+    return LIBRARY.filter((i) => !skip.has(i.id) && fitsAge(i, state.maxAge))
       .map((i) => ({ i, s: textMatchScore(text, i) }))
       .filter((x) => x.s >= 3) // at least one real keyword hit, not just a broad alias
       .sort((a, b) => b.s - a.s || a.i.minutes - b.i.minutes)
@@ -163,7 +163,7 @@ export class LocalTagGenerator implements ContentGenerator {
       ...state.paths.flatMap((p) => p.itemIds),
     ]);
 
-    const pool = LIBRARY.filter((i) => !excluded.has(i.id) && state.formats.includes(i.format));
+    const pool = LIBRARY.filter((i) => !excluded.has(i.id) && state.formats.includes(i.format) && fitsAge(i, state.maxAge));
 
     // Relax constraints step by step until the hand can be filled.
     const tiers: ContentItem[][] = [
@@ -241,7 +241,7 @@ async function buildPathLocal(topic: string, state: AppState): Promise<PathPlan>
     ...state.finished.map((f) => f.itemId),
     ...state.paths.filter((p) => p.finishedOn.some((d) => d === null)).flatMap((p) => p.itemIds),
   ]);
-  const pool = LIBRARY.filter((i) => !excluded.has(i.id));
+  const pool = LIBRARY.filter((i) => !excluded.has(i.id) && fitsAge(i, state.maxAge));
 
   const direct = pool
     .map((i) => ({ i, s: textMatchScore(topic, i) }))

@@ -92,3 +92,11 @@
   min-height: 52px;
   font-size: 17px;
 }
+
+/* a quiet line under a choice */
+.settings-hint {
+  margin-top: 0;
+  font-size: 13px;
+  line-height: 19px;
+  color: #5E6872;
+}

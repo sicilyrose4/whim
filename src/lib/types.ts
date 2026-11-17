@@ -106,6 +106,8 @@ export interface AppState {
   profilePhoto?: string;
   /** logged out: the welcome screen shows "Log back in", and everything is kept */
   signedOut?: boolean;
+  /** only pieces from the last this-many years (null or missing: any age) */
+  maxAge?: number | null;
   /** what Whim may tell you about (the menu's Notifications) */
   notify?: { stack: boolean; stackTime: string; whims: boolean; paths: boolean; replies: boolean };
   /** which default look the user has been moved onto (see storage.ts) */

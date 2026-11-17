@@ -52,6 +52,11 @@ export function allItems(): ContentItem[] {
   return [...byId.values()];
 }
 
+/** Recent enough for the "How recent" setting. A piece with no known date isn't held against it. */
+export function fitsAge(item: Pick<ContentItem, 'year'>, maxAge: number | null | undefined, now = new Date().getFullYear()): boolean {
+  return !maxAge || !item.year || now - item.year < maxAge;
+}
+
 export function getItem(id: string): ContentItem | undefined {
   return byId.get(id);
 }
