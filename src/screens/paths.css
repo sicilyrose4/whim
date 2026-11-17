@@ -77,9 +77,10 @@
   opacity: 0.6;
 }
 
-.path-suggest {
-  margin-top: 14px;
-  gap: 6px;
+/* .path-start in front so the global .pill-row { margin: 0 } (loaded later) doesn't wipe the gap */
+.path-start .path-suggest {
+  margin-top: 16px;
+  gap: 8px;
 }
 
 .path-suggest .pill {
