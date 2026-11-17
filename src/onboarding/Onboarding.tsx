@@ -6,6 +6,7 @@ import type { Format } from '../lib/types';
 import { Wordmark } from '../components/Wordmark';
 import { InterestPicker } from '../components/Pickers';
 import { FormatIcon, KIND_LABEL, type Kind } from '../components/FormatIcon';
+import whimScript from '../assets/brand/whim-script.svg';
 import './onboarding.css';
 
 type Step = 0 | 1 | 2;
@@ -77,10 +78,11 @@ export function Onboarding() {
         </div>
         <div className="ob-welcome-inner rise">
           <Wordmark size="xl" />
-          <h1 className="ob-tagline">Follow a passing curiosity.</h1>
+          <h1 className="ob-tagline">
+            <img src={whimScript} width={184} height={78} alt="Whim" />
+          </h1>
           <p className="ob-lede">
-            A small, finite stack of things worth your time each day: articles, podcasts, films and
-            books chosen around what you’re curious about. When it’s done, it’s done.
+            <span>Stop doomscrolling.</span> <span>Follow curiosity.</span> <span>Feed your brain.</span>
           </p>
           <button className="btn btn-primary ob-begin" onClick={() => setStep(1)}>
             Begin

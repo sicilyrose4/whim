@@ -443,3 +443,13 @@
 .ob-actions {
   background: linear-gradient(to top, var(--cream) 70%, transparent);
 }
+
+/* the hand-lettered "whim" (Figma 177:37) in place of the old tagline */
+.ob-tagline img {
+  display: block;
+  margin: 0 auto;
+}
+
+.ob-lede span {
+  display: block;
+}
