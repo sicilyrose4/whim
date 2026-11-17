@@ -476,3 +476,33 @@
   min-width: 0;
   white-space: nowrap;
 }
+
+/* ── welcome: the turtle walks in from the right, then everything else fades in ── */
+.ob-intro .ob-welcome-inner .wordmark {
+  animation:
+    turtle-walk-in 1500ms cubic-bezier(0.3, 0.1, 0.25, 1) both,
+    turtle-waddle 250ms ease-in-out 6 alternate;
+}
+
+@keyframes turtle-walk-in {
+  from { translate: 70vw 0; }
+  to { translate: 0 0; }
+}
+
+/* a little step-by-step rock while it walks */
+@keyframes turtle-waddle {
+  from { rotate: -4deg; transform: translateY(0); }
+  to { rotate: 4deg; transform: translateY(-2px); }
+}
+
+.ob-intro .ob-tagline,
+.ob-intro .ob-lede,
+.ob-intro .ob-begin,
+.ob-intro .drift-field,
+.ob-intro .haze {
+  animation: ob-intro-fade 650ms ease-out 1500ms both;
+}
+
+@keyframes ob-intro-fade {
+  from { opacity: 0; }
+}

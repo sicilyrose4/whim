@@ -267,31 +267,3 @@
 .menu-sub {
   z-index: 51;
 }
-
-/* ── first screen of a visit: the turtle walks in from the right, then the rest fades in ── */
-.shell-intro .topbar .wordmark {
-  animation:
-    turtle-walk-in 1500ms cubic-bezier(0.3, 0.1, 0.25, 1) both,
-    turtle-waddle 250ms ease-in-out 6 alternate;
-}
-
-@keyframes turtle-walk-in {
-  from { translate: 70vw 0; }
-  to { translate: 0 0; }
-}
-
-/* a little step-by-step rock while it walks */
-@keyframes turtle-waddle {
-  from { rotate: -4deg; transform: translateY(0); }
-  to { rotate: 4deg; transform: translateY(-2px); }
-}
-
-.shell-intro .topbar-menu,
-.shell-intro .page,
-.shell-intro .tabbar {
-  animation: intro-fade 650ms ease-out 1500ms both;
-}
-
-@keyframes intro-fade {
-  from { opacity: 0; }
-}

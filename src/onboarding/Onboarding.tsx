@@ -44,6 +44,8 @@ const DRIFT_SPOTS: [string, string][] = [
 export function Onboarding({ returning = false }: { returning?: boolean }) {
   const { state, dispatch } = useApp();
   const [step, setStep] = useState<Step>(0);
+  // the turtle walks in from the right, then the rest of the welcome fades in
+  const [walkIn] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [interests, setInterests] = useState<string[]>(state.interests);
   const [custom, setCustom] = useState<string[]>(state.customInterests);
   const [formats, setFormats] = useState<Format[]>(state.formats);
@@ -59,7 +61,7 @@ export function Onboarding({ returning = false }: { returning?: boolean }) {
 
   if (step === 0) {
     return (
-      <main className="ob ob-welcome">
+      <main className={`ob ob-welcome${walkIn ? ' ob-intro' : ''}`}>
         <div className="haze" aria-hidden="true" />
         <div className="drift-field" aria-hidden="true">
           {DRIFTING_CURIOSITIES.map((q, i) => (
@@ -76,7 +78,7 @@ export function Onboarding({ returning = false }: { returning?: boolean }) {
             </span>
           ))}
         </div>
-        <div className="ob-welcome-inner rise">
+        <div className={`ob-welcome-inner${walkIn ? '' : ' rise'}`}>
           <Wordmark size="xl" />
           <h1 className="ob-tagline">
             <img src={whimScript} width={184} height={78} alt="Whim" />
