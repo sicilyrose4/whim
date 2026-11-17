@@ -4,6 +4,7 @@ import { useApp } from '../lib/state';
 import { getItem, hasRealUrl } from '../lib/library';
 import { markOpened } from '../lib/actions';
 import { ItemSheet } from '../components/ItemSheet';
+import { Dropdown } from '../components/Dropdown';
 import { FormatIcon, kindOf, toneOf, type Kind } from '../components/FormatIcon';
 import arrowSmall from '../assets/brand/arrow-small.svg';
 import type { ContentItem } from '../lib/types';
@@ -67,22 +68,8 @@ export function Shelf({ onGoToday }: { onGoToday: () => void }) {
       <h1 className="shelf-h">Saved</h1>
 
       <div className="shelf-filters">
-        <label className="shelf-filter">
-          <span className="shelf-filter-label">I have</span>
-          <select className="shelf-select" value={time} onChange={(e) => setTime(e.target.value as Time)}>
-            {TIMES.map((t) => (
-              <option key={t.id} value={t.id}>{t.label}</option>
-            ))}
-          </select>
-        </label>
-        <label className="shelf-filter">
-          <span className="shelf-filter-label">Show me</span>
-          <select className="shelf-select" value={kind} onChange={(e) => setKind(e.target.value as Kind | 'all')}>
-            {KINDS.map((k) => (
-              <option key={k.id} value={k.id}>{k.label}</option>
-            ))}
-          </select>
-        </label>
+        <Dropdown label="I have" value={time} options={TIMES} onChange={setTime} />
+        <Dropdown label="Show me" value={kind} options={KINDS} onChange={setKind} />
       </div>
 
       {saved.length === 0 ? (

@@ -1,0 +1,104 @@
+/* ───────── Pill dropdown (Figma 156:239) and its menu, in the same sand-and-bark style ───────── */
+
+.dd {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.dd-label {
+  font-size: 14px;
+  line-height: 25.36px;
+  color: var(--charcoal);
+}
+
+.dd-button {
+  width: 100%;
+  min-height: 31px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 14px;
+  border: 1px solid var(--bark-deep);
+  border-radius: 30px;
+  background: var(--sand);
+  color: var(--bark-deep);
+  font-size: 16px;
+  line-height: 25.36px;
+  text-align: left;
+}
+
+.dd-button span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dd-chevron {
+  flex: none;
+  transition: transform 220ms var(--ease-drift);
+}
+
+.dd-button[aria-expanded='true'] .dd-chevron {
+  transform: rotate(180deg);
+}
+
+.dd-button:focus-visible {
+  outline-color: var(--bark);
+  border-radius: 30px;
+}
+
+@media (pointer: coarse) {
+  .dd-button {
+    min-height: 40px;
+  }
+}
+
+.dd-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 20;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border: 1px solid var(--bark-deep);
+  border-radius: 20px;
+  background: var(--sand);
+  box-shadow: 0 16px 32px -16px rgba(65, 54, 46, 0.4);
+  outline: none;
+  animation: dd-in 200ms var(--ease-drift) both;
+}
+
+@keyframes dd-in {
+  from { opacity: 0; transform: translateY(-4px); }
+}
+
+.dd-option {
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  border-radius: 14px;
+  color: var(--bark-deep);
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.dd-option.is-active {
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.dd-option[aria-selected='true'] {
+  font-weight: 500;
+}
+
+.dd-menu:focus-visible .dd-option.is-active {
+  outline: 2px solid var(--bark);
+  outline-offset: -2px;
+}
