@@ -38,7 +38,7 @@ export function Whims({ onCapture, onMakePath }: { onCapture: () => void; onMake
   return (
     <div className="whims rise">
       <h1 className="whims-h">Whims</h1>
-      <p className="whims-sub">A question crosses your mind? Catch it and Whim finds a few free things about it.</p>
+      <p className="whims-sub">A question crosses your mind? Catch it and Whim will find related content.</p>
       <button className="btn btn-primary whims-catch" onClick={onCapture}>
         <Plus size={18} aria-hidden="true" /> Catch a whim
       </button>
