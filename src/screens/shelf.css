@@ -232,3 +232,29 @@
   font-size: 21px;
   font-weight: 500;
 }
+
+/* "Saved" with Save a link beside it */
+.shelf-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.shelf-add {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 16px;
+  border: 1px solid var(--bark-deep);
+  border-radius: 999px;
+  background: none;
+  color: var(--bark-deep);
+  font-size: 15px;
+}
+
+.shelf-add:hover {
+  background: var(--sand);
+}
