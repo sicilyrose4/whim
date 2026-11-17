@@ -128,7 +128,7 @@ function tasteScore(item: ContentItem, taste: Taste): number {
 export function reasonParts(item: ContentItem, state: AppState): { lead: string; value?: string } {
   // something you searched for lately comes first: it's the most personal reason
   const whim = state.whims.slice(0, 10).find((w) => aboutQuestion(w.searchedAs ?? w.text, item));
-  if (whim) return { lead: 'Because you wondered:', value: (whim.searchedAs ?? whim.text).replace(/[?!.]+$/, '').toLowerCase() };
+  if (whim) return { lead: 'Based on recent whims' };
   const path = state.paths.slice(0, 5).find((p) => aboutQuestion(p.topic, item));
   if (path) return { lead: 'For your path on', value: path.topic.toLowerCase() };
   const custom = state.customInterests.find((c) => textMatchScore(c, item) > 0);
