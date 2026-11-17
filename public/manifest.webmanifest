@@ -1,0 +1,16 @@
+{
+  "name": "Whim",
+  "short_name": "Whim",
+  "description": "Feed your brain: a small daily stack of things worth your time.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F8F4F0",
+  "theme_color": "#F8F4F0",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }],
+  "share_target": {
+    "action": "./",
+    "method": "GET",
+    "params": { "title": "title", "text": "text", "url": "url" }
+  }
+}

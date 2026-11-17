@@ -12,19 +12,41 @@ import { Shelf } from './screens/Shelf';
 import { Paths } from './screens/Paths';
 import { Whims } from './screens/Whims';
 import { CaptureSheet } from './components/CaptureSheet';
+import { SaveLinkSheet } from './components/SaveLinkSheet';
+import { findUrl } from './lib/saveLink';
+import { getItem } from './lib/library';
 import { About } from './components/About';
 import type { Whim } from './lib/types';
 
 const ROUTES: Route[] = ['today', 'shelf', 'paths', 'history', 'whims', 'settings'];
 
 function readHash(): Route {
-  const h = window.location.hash.replace('#/', '') as Route;
+  const h = window.location.hash.replace('#/', '').split('?')[0] as Route;
   return ROUTES.includes(h) ? h : 'today';
+}
+
+/** A link handed to Whim from outside: the phone's share sheet (?url= / ?text=) or a bookmarklet or Shortcut (#/save?url=). */
+let sharedOnce: string | null | undefined; // read once: React may run start-up code twice in development
+function readSharedLink(): string | null {
+  if (sharedOnce !== undefined) return sharedOnce;
+  const search = new URLSearchParams(window.location.search);
+  const hashQuery = new URLSearchParams(window.location.hash.split('?')[1] ?? '');
+  const isSave = window.location.hash.startsWith('#/save') || search.has('url') || search.has('text');
+  if (!isSave) return (sharedOnce = null);
+  const url =
+    findUrl(hashQuery.get('url')) ?? findUrl(search.get('url')) ?? findUrl(search.get('text')) ?? findUrl(search.get('title'));
+  // tidy the address bar so a reload doesn't save it twice
+  history.replaceState(null, '', `${window.location.pathname}#/shelf`);
+  sharedOnce = url;
+  return url;
 }
 
 export default function App() {
   const { state, dispatch } = useApp();
-  const [route, setRoute] = useState<Route>(readHash);
+  // a link shared to Whim opens Saved with it already saving
+  const [shared, setShared] = useState(readSharedLink);
+  const [saveLinkOpen, setSaveLinkOpen] = useState(() => shared !== null);
+  const [route, setRoute] = useState<Route>(() => (shared ? 'shelf' : readHash()));
   const [captureOpen, setCaptureOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -46,7 +68,8 @@ export default function App() {
   const retried = useRef(new Set<string>());
   useEffect(() => {
     for (const w of state.whims) {
-      if (w.matchedItemIds.length || retried.current.has(w.id)) continue;
+      // nothing found, or everything found has since gone (e.g. dropped Wikipedia pages): search again
+      if (w.matchedItemIds.some((id) => getItem(id)) || retried.current.has(w.id)) continue;
       retried.current.add(w.id);
       searchWhim(w.id, w.text, state, dispatch, 1500);
     }
@@ -102,7 +125,7 @@ export default function App() {
     >
       {route === 'today' && <Today />}
       {(route === 'shelf' || route === 'history') && (
-        <Shelf onGoToday={() => navigate('today')} />
+        <Shelf onGoToday={() => navigate('today')} onSaveLink={() => setSaveLinkOpen(true)} />
       )}
       {route === 'paths' && <Paths seed={pathSeed} onSeedUsed={() => setPathSeed(null)} />}
       {route === 'whims' && <Whims onCapture={() => setCaptureOpen(true)} onMakePath={makePath} />}
@@ -118,6 +141,11 @@ export default function App() {
       <About open={aboutOpen} onClose={() => setAboutOpen(false)} />
       <ConfirmHost />
       <CaptureSheet open={captureOpen} onClose={() => setCaptureOpen(false)} />
+      <SaveLinkSheet open={saveLinkOpen} initialUrl={shared ?? undefined} onClose={() => {
+          setSaveLinkOpen(false);
+          setShared(null);
+        }}
+      />
     </Shell>
   );
 }

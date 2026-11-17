@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Check } from 'lucide-react';
+import { Check, Plus } from 'lucide-react';
 import { useApp } from '../lib/state';
 import { getItem, hasRealUrl } from '../lib/library';
 import { markOpened } from '../lib/actions';
@@ -43,7 +43,7 @@ function ago(then: number, now: number) {
 }
 
 /** Saved (Figma 155:154): what you kept, as tiles, with what you've finished listed underneath. */
-export function Shelf({ onGoToday }: { onGoToday: () => void }) {
+export function Shelf({ onGoToday, onSaveLink }: { onGoToday: () => void; onSaveLink: () => void }) {
   const { state, day, dispatch } = useApp();
   const [time, setTime] = useState<Time>('any');
   const [kind, setKind] = useState<Kind | 'all'>('all');
@@ -65,7 +65,12 @@ export function Shelf({ onGoToday }: { onGoToday: () => void }) {
 
   return (
     <div className="shelf rise">
-      <h1 className="shelf-h">Saved</h1>
+      <div className="shelf-top">
+        <h1 className="shelf-h">Saved</h1>
+        <button className="shelf-add" onClick={onSaveLink}>
+          <Plus size={16} strokeWidth={2} aria-hidden="true" /> Save a link
+        </button>
+      </div>
 
       <div className="shelf-filters">
         <Dropdown label="I have" value={time} options={TIMES} onChange={setTime} />
@@ -75,7 +80,7 @@ export function Shelf({ onGoToday }: { onGoToday: () => void }) {
       {saved.length === 0 ? (
         <section className="shelf-empty">
           <p className="shelf-empty-h">Nothing saved yet.</p>
-          <p className="muted">Tap the bookmark on anything in your stack and it waits here.</p>
+          <p className="muted">Tap the bookmark on anything in your stack, or save a link from anywhere, and it waits here.</p>
           <button className="btn btn-ghost" onClick={onGoToday}>Go to my stack</button>
         </section>
       ) : shown.length === 0 ? (

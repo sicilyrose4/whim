@@ -17,7 +17,11 @@ function readFound(): Record<string, ContentItem> {
   try {
     const all = JSON.parse(localStorage.getItem(FOUND_KEY) ?? '{}') as Record<string, ContentItem>;
     // "web-" pieces came from a test finder that no longer exists, and subscription-only sites are never kept: drop them
-    const stale = Object.keys(all).filter((id) => id.startsWith('web-') || isPaywalled(all[id]?.url));
+    // (links you saved yourself are always kept: that's your call, not Whim's)
+    // and Wikipedia pages are no longer kept as results (not a source Whim recommends)
+    const stale = Object.keys(all).filter(
+      (id) => id.startsWith('web-') || (!id.startsWith('mine-') && (isPaywalled(all[id]?.url) || /wikipedia\.org/.test(all[id]?.url ?? ''))),
+    );
     if (stale.length) {
       stale.forEach((id) => delete all[id]);
       localStorage.setItem(FOUND_KEY, JSON.stringify(all));

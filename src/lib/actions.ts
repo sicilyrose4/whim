@@ -1,5 +1,6 @@
 // Pure state transitions used by screens via dispatch({ type: 'update', fn }).
-import type { AppState, Format, Path, TimeBudget, Whim } from './types';
+import type { AppState, ContentItem, Format, Path, TimeBudget, Whim } from './types';
+import { getItem, rememberFound } from './library';
 import { generator } from './generator';
 import { ALL_FORMATS } from '../data/interests';
 
@@ -34,6 +35,15 @@ const markActed = (s: AppState, day: number, id: string): AppState => ({
   ...s,
   handActed: { ...s.handActed, [day]: [...new Set([...(s.handActed[day] ?? []), id])] },
 });
+
+/** A link you brought in from outside: kept with the found pieces, and straight onto Saved. */
+export const saveLink = (item: ContentItem, day: number) => (s: AppState): AppState => {
+  // the same link twice is one save
+  const same = (id: string) => getItem(id)?.url.replace(/\/$/, '') === item.url.replace(/\/$/, '');
+  if (s.saved.some((x) => same(x.itemId))) return s;
+  rememberFound([item]);
+  return { ...s, saved: [{ itemId: item.id, savedDay: day }, ...s.saved.filter((x) => x.itemId !== item.id)] };
+};
 
 export const saveForLater = (day: number, id: string) => (s: AppState): AppState => {
   const next = markActed(s, day, id);

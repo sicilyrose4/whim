@@ -18,7 +18,8 @@ export function PhoneFrame() {
   const onLoad = () => {
     const w = frame.current?.contentWindow;
     if (!w) return;
-    const sync = () => history.replaceState(null, '', w.location.hash || '#/today');
+    // (the frame has the shared link now: drop ?url= from the address bar so a reload doesn't save it again)
+    const sync = () => history.replaceState(null, '', `${window.location.pathname}${w.location.hash || '#/today'}`);
     w.addEventListener('hashchange', sync);
     sync();
   };
@@ -26,7 +27,7 @@ export function PhoneFrame() {
   return (
     <main className="frame-page">
       <div className="frame-device" style={{ transform: `translate(-50%, -50%) scale(${scale})` }}>
-        <iframe ref={frame} className="frame-screen" src={`${window.location.pathname}${window.location.hash}`} title="Whim" onLoad={onLoad} />
+        <iframe ref={frame} className="frame-screen" src={`${window.location.pathname}${window.location.search}${window.location.hash}`} title="Whim" onLoad={onLoad} />
       </div>
     </main>
   );

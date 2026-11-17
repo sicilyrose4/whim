@@ -82,7 +82,7 @@ export function Whims({ onCapture, onMakePath }: { onCapture: () => void; onMake
                 </ul>
               ) : (
                 <p className="whim-none">
-                  {w.matchedItemIds.length
+                  {w.matchedItemIds.some((id) => getItem(id))
                     ? 'You’ve been through everything found for this one.'
                     : 'Still looking. A path can wander toward it through nearby ideas.'}
                 </p>

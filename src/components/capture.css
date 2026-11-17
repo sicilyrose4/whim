@@ -243,3 +243,40 @@
 @media (prefers-reduced-motion: reduce) {
   .sticker { display: none; }
 }
+
+/* ── Save a link ── */
+.save-link-body {
+  gap: 18px;
+}
+
+.save-link-paste {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: -6px;
+  padding: 4px 2px;
+  border: none;
+  background: none;
+  color: var(--bark-deep);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.save-link-error {
+  margin-top: -8px;
+  font-size: 14px;
+  color: #9A4A3C;
+}
+
+.save-link-done {
+  font-size: 16px;
+  line-height: 23px;
+  color: var(--bark);
+}
+
+.save-link-tip {
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--stone);
+}

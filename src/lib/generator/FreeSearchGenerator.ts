@@ -196,7 +196,7 @@ async function podcasts(query: string, why: string, ctx: Context = null): Promis
     .map((r) => ({
       ...base(query, why),
       id: `free-pod-${r.trackId}`,
-      title: r.trackName,
+      title: undouble(r.trackName),
       creator: r.collectionName,
       source: r.collectionName,
       year: r.releaseDate ? new Date(r.releaseDate).getFullYear() : undefined,
@@ -268,30 +268,6 @@ interface WikiPage {
   thumbnail?: { source: string };
 }
 
-async function wikipedia(query: string, why: string): Promise<ContentItem[]> {
-  const terms = searchTerms(query);
-  const data = await getJSON<{ query?: { pages: Record<string, WikiPage> } }>(
-    `https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrsearch=${q(terms)}&gsrlimit=4` +
-      `&prop=extracts|pageimages|info&exintro=1&explaintext=1&exsentences=2&piprop=thumbnail&pithumbsize=600`,
-  );
-  return Object.values(data.query?.pages ?? {})
-    .sort((a, b) => a.index - b.index)
-    .filter((p) => !/disambiguation|^list of/i.test(p.title) && (p.extract?.length ?? 0) > 60)
-    .filter((p) => coreTerms(query).every((w) => hasWord(`${p.title} ${p.extract}`, w)))
-    .map((p) => ({
-      ...base(query, why),
-      id: `free-wiki-${p.pageid}`,
-      title: p.title,
-      creator: 'Wikipedia',
-      source: 'Wikipedia',
-      url: `https://en.wikipedia.org/?curid=${p.pageid}`,
-      format: 'article' as Format,
-      // article wikitext runs ~6 characters a word; read at ~230 words a minute
-      minutes: Math.min(45, Math.max(5, Math.round((p.length ?? 20_000) / 6 / 230))),
-      blurb: shortBlurb(p.extract ?? ''),
-      thumb: p.thumbnail?.source,
-    }));
-}
 
 /* Long-form magazines, free to read (no hard paywalls). Tier 1 leads. */
 // Only magazines that are free to read, no subscription or article limit (see paywalls.ts).
@@ -301,6 +277,8 @@ const MAGAZINES_1 = [
   'worksinprogress.co', 'asteriskmag.com', '99percentinvisible.org', 'atlasobscura.com', 'damninteresting.com',
   'lithub.com', 'longreads.com', 'thewalrus.ca', 'bigthink.com', 'mentalfloss.com', 'theconversation.com',
   'themarginalian.org', 'openculture.com', 'propublica.org', 'waitbutwhy.com', 'paulgraham.com',
+  'daily.jstor.org', 'lareviewofbooks.org', 'restofworld.org', 'publicbooks.org', 'theamericanscholar.org',
+  'nautil.us', 'thereader.mitpress.mit.edu', 'theprepared.org', 'reasonstobecheerful.world', 'popula.com',
 ];
 const MAGAZINES_2 = ['theguardian.com', 'npr.org', 'vox.com', 'arstechnica.com', 'grist.org', 'nasa.gov'];
 
@@ -310,8 +288,25 @@ interface HnHit {
   objectID: string;
   title: string;
   url?: string;
+  points?: number;
   created_at_i: number;
 }
+
+const bareUrl = (u?: string) => (u ?? '').replace(/^https?:\/\/(www\.)?/, '').replace(/[?#].*$/, '').replace(/\/$/, '');
+const sameStory = (a: HnHit, b: HnHit) => bareUrl(a.url) === bareUrl(b.url) || a.title.trim().toLowerCase() === b.title.trim().toLowerCase();
+/** "Why Do Cats Purr?Why Do Cats Purr?" → "Why Do Cats Purr?" (some feeds repeat the title) */
+const undouble = (t: string) => {
+  const s = t.trim();
+  const half = s.length / 2;
+  return s.length % 2 === 0 && s.slice(0, half) === s.slice(half) ? s.slice(0, half) : s;
+};
+
+// Substack writers: any newsletter can turn up, so only ones enough readers upvoted
+const SUBSTACK_MIN_POINTS = 25;
+const substackName = (host: string) =>
+  host.endsWith('.substack.com')
+    ? host.replace(/\.substack\.com$/, '').replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
+    : null;
 
 async function magazines(query: string, why: string, _ctx: Context = null): Promise<ContentItem[]> {
   const terms = searchTerms(query);
@@ -326,7 +321,8 @@ async function magazines(query: string, why: string, _ctx: Context = null): Prom
       } catch {
         /* no link */
       }
-      const tier = onList(host, MAGAZINES_1) ? 1 : onList(host, MAGAZINES_2) ? 2 : 0;
+      const substack = host.endsWith('.substack.com') && (h.points ?? 0) >= SUBSTACK_MIN_POINTS;
+      const tier = onList(host, MAGAZINES_1) ? 1 : onList(host, MAGAZINES_2) || substack ? 2 : 0;
       return { h, host, tier, rank };
     })
     // a real magazine piece whose headline names every part of the topic
@@ -334,8 +330,11 @@ async function magazines(query: string, why: string, _ctx: Context = null): Prom
     // nothing written for children ("Curious Kids:" columns, kids.nationalgeographic.com)
     .filter(({ h, host }) => !/(^|\.)kids?\./.test(host) && !/\/kids?\//.test(h.url ?? '') && !KIDS_TEXT.test(h.title))
     .sort((a, b) => a.tier - b.tier || a.rank - b.rank)
+    // the same story posted twice is one piece
+    .filter(({ h }, i, all) => all.findIndex((x) => sameStory(x.h, h)) === i)
     .map(({ h, host }) => {
-      const name = MAGAZINE_NAMES[host.split('.').slice(-2).join('.')] ?? host;
+      const sub = substackName(host);
+      const name = sub ? `${sub} on Substack` : MAGAZINE_NAMES[host] ?? MAGAZINE_NAMES[host.split('.').slice(-2).join('.')] ?? host;
       return {
         ...base(query, why),
         id: `free-mag-${h.objectID}`,
@@ -369,6 +368,9 @@ const MAGAZINE_NAMES: Record<string, string> = {
   'popularmechanics.com': 'Popular Mechanics', 'themarginalian.org': 'The Marginalian', 'openculture.com': 'Open Culture',
   'propublica.org': 'ProPublica', 'waitbutwhy.com': 'Wait But Why', 'paulgraham.com': 'Paul Graham',
   'arstechnica.com': 'Ars Technica', 'grist.org': 'Grist', 'nasa.gov': 'NASA',
+  'daily.jstor.org': 'JSTOR Daily', 'lareviewofbooks.org': 'Los Angeles Review of Books', 'restofworld.org': 'Rest of World',
+  'publicbooks.org': 'Public Books', 'theamericanscholar.org': 'The American Scholar', 'thereader.mitpress.mit.edu': 'The MIT Press Reader',
+  'theprepared.org': 'The Prepared', 'reasonstobecheerful.world': 'Reasons to be Cheerful', 'popula.com': 'Popula',
 };
 
 /* ───────── putting it together ───────── */
@@ -387,10 +389,9 @@ async function searchAll(query: string, state: AppState): Promise<{ main: Conten
   const skip = new Set([...state.notInterested, ...state.finished.map((f) => f.itemId)]);
   const keep = (items: ContentItem[]) => items.filter((i) => !skip.has(i.id));
   const allowed = SOURCES.filter((s) => s.format.some((f) => state.formats.includes(f)));
-  const wantWiki = state.formats.includes('article') || state.formats.includes('longread');
   const ctx = await subjectContext(query);
   const [wiki, ...results] = await Promise.allSettled([
-    wantWiki ? wikipedia(query, why) : Promise.resolve([]),
+    Promise.resolve([] as ContentItem[]), // no Wikipedia: the user asked for real sources only
     ...allowed.map((s) => s.run(query, why, ctx)),
   ]);
   return {
@@ -515,15 +516,12 @@ export class FreeSearchGenerator implements ContentGenerator {
     const local = await this.local.buildPath(fixed, state);
     try {
       const { main, extra } = await searchAll(fixed, state);
-      // a path starts on solid ground: the subject's main encyclopedia article, then variety,
-      // up to two from any one source, then the rest of each source if it's short
-      const picks = extra.slice(0, 1);
-      for (const i of interleave(main.map((l) => l.slice(0, 2)), PATH_LENGTH)) if (picks.length < PATH_LENGTH) picks.push(i);
+      // a path wants variety: up to two from any one source, then the rest of each source if it's short
+      const picks = interleave(main.map((l) => l.slice(0, 2)), PATH_LENGTH);
       for (const i of interleave(main.map((l) => l.slice(2)), PATH_LENGTH)) if (picks.length < PATH_LENGTH) picks.push(i);
-      for (const i of extra.slice(1)) if (picks.length < PATH_LENGTH) picks.push(i);
+      for (const i of extra) if (picks.length < PATH_LENGTH) picks.push(i);
       rememberFound(picks);
-      const [first, ...rest] = picks;
-      const ids = (first && extra[0] === first ? [first, ...orderGentle(rest)] : orderGentle(picks)).map((i) => i.id);
+      const ids = orderGentle(picks).map((i) => i.id);
       for (const id of local.itemIds) if (ids.length < PATH_LENGTH && !ids.includes(id)) ids.push(id);
       return { topic, itemIds: ids, directMatches: ids.length };
     } catch {
