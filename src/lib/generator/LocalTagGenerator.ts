@@ -1,5 +1,5 @@
 import { INTERESTS, interestLabel } from '../../data/interests';
-import { LIBRARY } from '../library';
+import { getItem, LIBRARY } from '../library';
 import type { AppState, ContentItem } from '../types';
 import { fitsTime, PATH_LENGTH, type ContentGenerator, type HandContext, type PathPlan } from './ContentGenerator';
 
@@ -59,8 +59,67 @@ function interestScore(item: ContentItem, state: AppState): number {
   return s;
 }
 
+/* ───────── Taste: what you've done lately, not just what you said at the start ─────────
+   Saves, finishes and hearts pull a piece's topics and creators up; passes push them down a little
+   (a pass is about one piece, so it never cancels an interest outright); recent whims and paths
+   (what you've searched for) pull matching pieces up. Recent things count most: weight halves every 14 days. */
+export interface Taste {
+  topics: Map<string, number>;
+  creators: Map<string, number>;
+  formats: Map<string, number>;
+  /** recent whim and path wording, with how much each still counts */
+  searches: { text: string; w: number }[];
+}
+
+const HALF_LIFE = 14;
+const fade = (day: number, then: number | undefined) => (then === undefined ? 0.6 : Math.pow(0.5, Math.max(0, day - then) / HALF_LIFE));
+
+export function tasteOf(state: AppState, day: number): Taste {
+  const topics = new Map<string, number>();
+  const creators = new Map<string, number>();
+  const formats = new Map<string, number>();
+  const add = (id: string, w: number) => {
+    const item = getItem(id);
+    if (!item) return;
+    for (const t of item.topics) topics.set(t, (topics.get(t) ?? 0) + w);
+    if (item.creator) creators.set(item.creator, (creators.get(item.creator) ?? 0) + w);
+    formats.set(item.format, (formats.get(item.format) ?? 0) + w);
+  };
+  for (const s of state.saved) add(s.itemId, 1.5 * fade(day, s.savedDay));
+  for (const f of state.finished) add(f.itemId, 1.8 * fade(day, f.day));
+  for (const id of state.liked ?? []) add(id, 0.8);
+  // passes: no dates are kept, so the latest 40 count, gently
+  for (const id of state.notInterested.slice(-40)) add(id, -0.7);
+
+  const searches = [
+    ...state.whims.map((w) => ({ text: w.searchedAs ?? w.text, w: fade(day, w.createdDay) })),
+    ...state.paths.map((p) => ({ text: p.topic, w: 0.8 * fade(day, p.createdDay) })),
+  ].filter((s) => s.w > 0.15);
+
+  return { topics, creators, formats, searches };
+}
+
+/** How much your recent activity likes this piece (can be a little negative). */
+function tasteScore(item: ContentItem, taste: Taste): number {
+  let s = 0;
+  // a topic you keep passing on can sink a little, never below one of your chosen interests
+  for (const t of item.topics) s += Math.max(-1.2, taste.topics.get(t) ?? 0);
+  s += 1.5 * Math.max(-1, taste.creators.get(item.creator) ?? 0);
+  s += 0.5 * (taste.formats.get(item.format) ?? 0);
+  let searched = 0;
+  for (const q of taste.searches) searched = Math.max(searched, Math.min(4, textMatchScore(q.text, item)) * q.w);
+  s += searched * 0.75;
+  // keep it in proportion with your chosen interests (3 per match)
+  return Math.max(-3, Math.min(6, s));
+}
+
 /** "Based on your interest: cities" — split so the UI can bold the interest. */
 export function reasonParts(item: ContentItem, state: AppState): { lead: string; value?: string } {
+  // something you searched for lately comes first: it's the most personal reason
+  const whim = state.whims.slice(0, 10).find((w) => textMatchScore(w.searchedAs ?? w.text, item) >= 3);
+  if (whim) return { lead: 'Because you wondered:', value: (whim.searchedAs ?? whim.text).replace(/[?!.]+$/, '').toLowerCase() };
+  const path = state.paths.slice(0, 5).find((p) => textMatchScore(p.topic, item) >= 3);
+  if (path) return { lead: 'For your path on', value: path.topic.toLowerCase() };
   const custom = state.customInterests.find((c) => textMatchScore(c, item) > 0);
   if (custom) return { lead: 'Because you mentioned:', value: custom };
   const topic = item.topics.find((t) => state.interests.includes(t));
@@ -122,7 +181,9 @@ export class LocalTagGenerator implements ContentGenerator {
       if (f) formatCount[f] = (formatCount[f] ?? 0) + 1;
     }
 
-    const weigh = (i: ContentItem) => interestScore(i, state) + rand() * 2.5;
+    const taste = tasteOf(state, day);
+    const fit = (i: ContentItem) => interestScore(i, state) + tasteScore(i, taste);
+    const weigh = (i: ContentItem) => fit(i) + rand() * 2.5;
 
     for (const tier of tiers) {
       const scored = tier
@@ -130,8 +191,8 @@ export class LocalTagGenerator implements ContentGenerator {
         .map((i) => ({ i, w: weigh(i) }))
         .sort((a, b) => b.w - a.w);
 
-      const matches = scored.filter((s) => interestScore(s.i, state) > 0);
-      const wanderers = scored.filter((s) => interestScore(s.i, state) === 0);
+      const matches = scored.filter((s) => fit(s.i) > 0);
+      const wanderers = scored.filter((s) => fit(s.i) <= 0);
 
       // Mostly your interests, plus one card from outside them for discovery.
       const reserveWander = picked.length === 0 && wanderers.length > 0 && need >= 5 ? 1 : 0;
