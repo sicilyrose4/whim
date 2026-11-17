@@ -38,6 +38,10 @@ interface Props {
   children: ReactNode;
 }
 
+// the turtle walks in once per visit, on the first screen; everything else fades in when it arrives
+let introPlayed = false;
+const INTRO_MS = 2300;
+
 export function Shell({ route, onNavigate, onLogOut, onDeleteAccount, onAbout, menu, onMenu: setMenu, hideTabs, children }: Props) {
   const current = tabFor(route);
   const menuBtn = useRef<HTMLButtonElement>(null);
@@ -61,8 +65,19 @@ export function Shell({ route, onNavigate, onLogOut, onDeleteAccount, onAbout, m
     return () => window.removeEventListener('keydown', onKey);
   }, [menu, sub]);
 
+  const [intro, setIntro] = useState(() => {
+    if (introPlayed) return false;
+    introPlayed = true;
+    return route === 'today' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  });
+  useEffect(() => {
+    if (!intro) return;
+    const t = window.setTimeout(() => setIntro(false), INTRO_MS);
+    return () => window.clearTimeout(t);
+  }, [intro]);
+
   return (
-    <div className={`shell shell-${route}`}>
+    <div className={`shell shell-${route}${intro ? ' shell-intro' : ''}`}>
       <a href="#main" className="skip-link">Skip to content</a>
 
       <header className="topbar">
