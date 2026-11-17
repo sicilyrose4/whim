@@ -472,3 +472,41 @@
     animation: none;
   }
 }
+
+/* ── "there's more below": a small arrow between the card and the tab bar, until you've scrolled once ── */
+.feed-hint {
+  position: fixed;
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  bottom: calc(62px + env(safe-area-inset-bottom));
+  z-index: 30;
+  width: 44px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 999px;
+  background: none;
+  color: var(--bark);
+  animation:
+    hint-in 500ms 900ms var(--ease-drift) both,
+    hint-bob 2s 1.4s ease-in-out infinite;
+}
+
+.feed-hint:hover {
+  color: var(--bark-deep);
+}
+
+@keyframes hint-in {
+  from { opacity: 0; }
+}
+
+@keyframes hint-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(5px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .feed-hint { animation: none; }
+}
