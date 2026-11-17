@@ -18,7 +18,8 @@ import { isPaywalled } from '../paywalls';
  * The daily stack also stays on the hand-picked library. Any failure falls back to it.
  */
 
-const TIMEOUT = 8000;
+// no rush: a good answer is worth a few more seconds ("Finding results…" shows meanwhile)
+const TIMEOUT = 15000;
 const EXTRA_STOP = new Set(['is', 'we', 'us', 'our', 'your', 'my', 'me', 'i', 'it', 'a', 'an', 'of', 'to', 'in', 'on', 'or', 'be', 'so', 'if', 'at', 'by']);
 
 /** "why do we dream?" → "dream" */
@@ -60,7 +61,13 @@ const hasWord = (text: string, word: string) => {
 /** About the subject: every subject word is there, and at least half of everything asked. */
 function isAbout(text: string, query: string): boolean {
   const all = searchTerms(query).split(' ');
-  return coreTerms(query).every((w) => hasWord(text, w)) && all.filter((w) => hasWord(text, w)).length >= Math.ceil(all.length / 2);
+  const core = coreTerms(query);
+  // short subjects need every word; longer ones can skip a middle word ("midwest startups" for "midwest tech startups")
+  const subjectOk =
+    core.length < 3
+      ? core.every((w) => hasWord(text, w))
+      : hasWord(text, core[0]) && hasWord(text, core[core.length - 1]) && core.filter((w) => hasWord(text, w)).length >= Math.ceil(core.length * 0.6);
+  return subjectOk && all.filter((w) => hasWord(text, w)).length >= Math.ceil(all.length / 2);
 }
 
 /**
@@ -151,8 +158,6 @@ interface ItunesEpisode {
 // Whim is for grown-ups: no shows made for children (iTunes asks question-style searches straight into kids' science shows)
 const KIDS_GENRE = /kids|family|language learning/i;
 const KIDS_TEXT = /\b(kids?|children'?s?|for children|junior|preschool|little ones|tweens?|for families|family podcast)\b/i;
-// a hieroglyphics question shouldn't land on "leadership secrets of ancient Egypt"
-const HUSTLE_GENRE = /business|marketing|careers|entrepreneur|management|investing|self-improvement|christianity|religion|spirituality|judaism|islam|buddhism|hinduism|fiction|books|true crime/i;
 // audiobook spam, ghost stories and conspiracy shows ride on any keyword
 const JUNK_SHOW = /audiobook|bedtime|sleep|drift off|storytime|read aloud|paranormal|conspirac|\bufo|\baliens?\b|revealing the truth|mysteries|hidden history|chemtrail|full documentary|church|sermon|ministr/i;
 // a chapter of a book read aloud isn't an episode about it
@@ -160,11 +165,10 @@ const JUNK_EPISODE = /\b(chapter|ch\.) ?\d|\(version \d|dramatic reading|audiobo
 // shows from these shelves lead when there's a choice
 const SOLID_GENRE = /history|science|society|culture|arts|language|philosophy|documentary|nature|technology|education/i;
 const genreName = (g: { name?: string } | string) => (typeof g === 'string' ? g : g.name ?? '');
-const genreOk = (r: ItunesEpisode, query: string) =>
+const genreOk = (r: ItunesEpisode, _query?: string) =>
   !JUNK_SHOW.test(r.collectionName ?? '') &&
   !JUNK_EPISODE.test(r.trackName ?? '') &&
-  !(r.genres ?? []).some((g) => /courses|drama|alternative health|mental health/i.test(genreName(g))) &&
-  (HUSTLE_GENRE.test(query) || !(r.genres ?? []).some((g) => HUSTLE_GENRE.test(genreName(g))));
+  !(r.genres ?? []).some((g) => /courses|drama|alternative health|mental health/i.test(genreName(g)));
 const solid = (r: ItunesEpisode) => (r.genres ?? []).some((g) => SOLID_GENRE.test(genreName(g)));
 const forAdults = (r: ItunesEpisode) =>
   !(r.genres ?? []).some((g) => KIDS_GENRE.test(typeof g === 'string' ? g : g.name ?? '')) &&
@@ -180,6 +184,12 @@ async function podcasts(query: string, why: string, ctx: Context = null): Promis
     ).then((d) => d.results.filter(forAdults));
   let results = await search(query.replace(/[?!.]+$/, ''));
   // a famous title's first hits are all readings of the book: look deep, and by the bare topic too
+  const coreWords = coreTerms(query);
+  if (coreWords.length >= 3) {
+    const seen = new Set(results.map((r) => r.trackId));
+    const more = await search(`${coreWords[0]} ${coreWords[coreWords.length - 1]}`).catch(() => [] as ItunesEpisode[]);
+    results = [...results, ...more.filter((r) => !seen.has(r.trackId))];
+  }
   if (results.filter((r) => genreOk(r, query)).length < 8) {
     const seen = new Set(results.map((r) => r.trackId));
     results = [...results, ...(await search(terms)).filter((r) => !seen.has(r.trackId))];
@@ -196,7 +206,9 @@ async function podcasts(query: string, why: string, ctx: Context = null): Promis
   // on topic: the episode title names the subject ("tortoise"), and title + description cover the question
   const onTopic = (r: ItunesEpisode) => {
     const text = `${r.trackName} ${r.description ?? r.shortDescription ?? ''}`;
-    if (!core.every((w) => hasWord(r.trackName, w)) || !isAbout(text, query)) return false;
+    // most of the subject words in the title, and the whole question covered by title + description
+    const inTitle = core.filter((w) => hasWord(r.trackName, w)).length;
+    if (inTitle < Math.ceil(core.length * 0.6) || !isAbout(text, query)) return false;
     // and really about it: a show named for the subject, or an episode that talks like it's about the subject
     return !ctx || core.every((w) => hasWord(r.collectionName, w)) || contextHits(text, ctx) >= 2;
   };
@@ -319,7 +331,7 @@ const MAGAZINES_1 = [
   'daily.jstor.org', 'lareviewofbooks.org', 'restofworld.org', 'publicbooks.org', 'theamericanscholar.org',
   'nautil.us', 'thereader.mitpress.mit.edu', 'theprepared.org', 'reasonstobecheerful.world', 'popula.com',
 ];
-const MAGAZINES_2 = ['bbc.com', 'bbc.co.uk', 'theguardian.com', 'npr.org', 'vox.com', 'arstechnica.com', 'grist.org', 'nasa.gov'];
+const MAGAZINES_2 = ['techcrunch.com', 'theverge.com', 'axios.com', 'geekwire.com', 'siliconprairienews.com', 'bbc.com', 'bbc.co.uk', 'theguardian.com', 'npr.org', 'vox.com', 'arstechnica.com', 'grist.org', 'nasa.gov'];
 
 const onList = (host: string, list: string[]) => list.some((d) => host === d || host.endsWith(`.${d}`));
 
@@ -443,7 +455,11 @@ async function hackerNews(query: string, why: string, ctx: Context = null): Prom
     getJSON<{ hits: HnHit[] }>(`https://hn.algolia.com/api/v1/search?query=${q(words)}&tags=story&hitsPerPage=200`).then((d) => d.hits);
   const subject = coreTerms(query).join(' ');
   // every word must match, so "bridges stay" finds nothing: search the subject words too
-  const exact = await find(terms);
+  const core = coreTerms(query);
+  // a longer topic also gets a search on its key words ("midwest startups"), whose hits are checked the same way
+  const keyWords = core.length >= 3 ? `${core[0]} ${core[core.length - 1]}` : null;
+  const [exactHits, keyHits] = await Promise.all([find(terms), keyWords ? find(keyWords).catch(() => [] as HnHit[]) : Promise.resolve([] as HnHit[])]);
+  const exact = [...exactHits, ...keyHits.filter((h) => !exactHits.some((x) => x.objectID === h.objectID))];
   // the subject word alone is loose ("bridge" → Intel's Sandy Bridge), so only the long-form magazines from that search
   const loose =
     subject === terms
@@ -466,7 +482,11 @@ async function hackerNews(query: string, why: string, ctx: Context = null): Prom
         /* no link */
       }
       const substack = host.endsWith('.substack.com') && (h.points ?? 0) >= SUBSTACK_MIN_POINTS;
-      const tier = onList(host, MAGAZINES_1) ? 1 : onList(host, MAGAZINES_2) || substack ? 2 : 0;
+      const listed = onList(host, MAGAZINES_1) ? 1 : onList(host, MAGAZINES_2) || substack ? 2 : 0;
+      // anywhere else that's free to read counts too, as long as plenty of readers upvoted it
+      const open = !!host && !/(^|\.)(medium\.com|youtube\.com|github\.com|twitter\.com|x\.com|reddit\.com)$/.test(host);
+      // (a real headline, not a little web toy like "Cat purr generator")
+      const tier = listed || (open && (h.points ?? 0) >= 40 && h.title.split(/\s+/).length >= 5 ? 3 : 0);
       return { h, host, tier, rank };
     })
     // a real magazine piece whose headline names every part of the topic
@@ -488,7 +508,7 @@ async function hackerNews(query: string, why: string, ctx: Context = null): Prom
     .map(({ h, host }) => {
       const sub = substackName(host);
       const known = Object.keys(MAGAZINE_NAMES).find((d) => host === d || host.endsWith(`.${d}`));
-      const name = sub ? `${sub} on Substack` : known ? MAGAZINE_NAMES[known] : host;
+      const name = sub ? `${sub} on Substack` : known ? MAGAZINE_NAMES[known] : host.split('.').slice(-2).join('.');
       return {
         ...base(query, why),
         id: `free-mag-${h.objectID}`,
@@ -521,7 +541,7 @@ const MAGAZINE_NAMES: Record<string, string> = {
   'wired.com': 'Wired', 'technologyreview.com': 'MIT Technology Review', 'theverge.com': 'The Verge',
   'popularmechanics.com': 'Popular Mechanics', 'themarginalian.org': 'The Marginalian', 'openculture.com': 'Open Culture',
   'propublica.org': 'ProPublica', 'waitbutwhy.com': 'Wait But Why', 'paulgraham.com': 'Paul Graham',
-  'arstechnica.com': 'Ars Technica', 'bbc.co.uk': 'BBC', 'grist.org': 'Grist', 'nasa.gov': 'NASA',
+  'arstechnica.com': 'Ars Technica', 'bbc.co.uk': 'BBC', 'techcrunch.com': 'TechCrunch', 'axios.com': 'Axios', 'geekwire.com': 'GeekWire', 'siliconprairienews.com': 'Silicon Prairie News', 'grist.org': 'Grist', 'nasa.gov': 'NASA',
   'daily.jstor.org': 'JSTOR Daily', 'lareviewofbooks.org': 'Los Angeles Review of Books', 'restofworld.org': 'Rest of World',
   'publicbooks.org': 'Public Books', 'theamericanscholar.org': 'The American Scholar', 'thereader.mitpress.mit.edu': 'The MIT Press Reader',
   'theprepared.org': 'The Prepared', 'reasonstobecheerful.world': 'Reasons to be Cheerful', 'popula.com': 'Popula',
