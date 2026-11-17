@@ -7,6 +7,7 @@ import {
   type PointerEvent,
   type WheelEvent,
 } from 'react';
+import { ArrowUp } from 'lucide-react';
 import { useApp } from '../lib/state';
 import { getItem, hasRealUrl } from '../lib/library';
 import { reasonParts } from '../lib/generator/LocalTagGenerator';
@@ -252,6 +253,12 @@ export function Feed() {
           {...(index < live.length ? { inert: '' } : {})}
         >
           <div>
+            {/* swipe back up (or tap) to see the pieces again */}
+            {live.length > 0 && (
+              <button className="feed-end-up" onClick={() => go(-1)} aria-label="Back to the last piece">
+                <ArrowUp size={24} strokeWidth={1.6} aria-hidden="true" />
+              </button>
+            )}
             <h2 id="feed-end-h" className="feed-end-h">That’s the end</h2>
             <p className="feed-end-sub">Come back tomorrow for another personalized stack.</p>
           </div>

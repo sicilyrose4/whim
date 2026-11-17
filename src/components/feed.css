@@ -254,6 +254,29 @@
   letter-spacing: -0.38px;
 }
 
+/* up arrow above it: back to the last piece */
+.feed-end-up {
+  width: 44px;
+  height: 44px;
+  margin: 0 auto 14px;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: var(--stone);
+  animation: end-bob 2.4s ease-in-out infinite;
+}
+
+.feed-end-up:hover {
+  background: var(--sand);
+  color: var(--bark-deep);
+}
+
+@keyframes end-bob {
+  50% { transform: translateY(-4px); }
+}
+
 /* subtext, like the byline under a title */
 .feed-end-sub {
   margin: 10px auto 0;
