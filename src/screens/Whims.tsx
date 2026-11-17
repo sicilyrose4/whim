@@ -112,7 +112,7 @@ export function Whims({ onCapture, onMakePath }: { onCapture: () => void; onMake
                     ? 'What was found is older than your How recent setting. Refresh to look for newer pieces.'
                     : w.matchedItemIds.some((id) => getItem(id))
                     ? 'You’ve been through everything found for this one.'
-                    : 'Still looking. A path can wander toward it through nearby ideas.'}
+                    : 'Nothing good turned up for this one. Try ↻ to search again, or catch it in different words.'}
                 </p>
               )}
             </section>
