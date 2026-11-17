@@ -124,8 +124,10 @@ export function Paths({ seed, onSeedUsed }: Props) {
           <p className="path-preview-kicker">Your new path</p>
           <h2 id="preview-h" className="path-topic">{plan.topic}</h2>
           <p className="path-preview-note">
-            {plan.itemIds.length < 5
-              ? `Whim could only gather ${plan.itemIds.length} pieces for this one so far.`
+            {plan.itemIds.length === 0
+              ? `Whim couldn’t find anything good on “${plan.topic}” yet. Try saying it another way, or a little broader.`
+              : plan.itemIds.length < 5
+              ? `Whim found ${plan.itemIds.length} ${plan.itemIds.length === 1 ? 'piece' : 'pieces'} right on this, so it’s a shorter path.`
               : plan.directMatches >= 5
                 ? 'Five pieces in a suggested order. Take them whenever you like.'
                 : plan.directMatches === 0

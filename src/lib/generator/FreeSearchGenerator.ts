@@ -149,6 +149,17 @@ interface ItunesEpisode {
 // Whim is for grown-ups: no shows made for children (iTunes asks question-style searches straight into kids' science shows)
 const KIDS_GENRE = /kids|family|language learning/i;
 const KIDS_TEXT = /\b(kids?|children'?s?|for children|junior|preschool|little ones|tweens?|for families|family podcast)\b/i;
+// a hieroglyphics question shouldn't land on "leadership secrets of ancient Egypt"
+const HUSTLE_GENRE = /business|marketing|careers|entrepreneur|management|investing|self-improvement|christianity|religion|spirituality|judaism|islam|buddhism|hinduism|fiction|books|true crime/i;
+// audiobook spam, ghost stories and conspiracy shows ride on any keyword
+const JUNK_SHOW = /audiobook|paranormal|conspirac|\bufo|\baliens?\b|revealing the truth|church|sermon|ministr/i;
+// shows from these shelves lead when there's a choice
+const SOLID_GENRE = /history|science|society|culture|arts|language|philosophy|documentary|nature|technology|education/i;
+const genreName = (g: { name?: string } | string) => (typeof g === 'string' ? g : g.name ?? '');
+const genreOk = (r: ItunesEpisode, query: string) =>
+  !JUNK_SHOW.test(r.collectionName ?? '') &&
+  (HUSTLE_GENRE.test(query) || !(r.genres ?? []).some((g) => HUSTLE_GENRE.test(genreName(g))));
+const solid = (r: ItunesEpisode) => (r.genres ?? []).some((g) => SOLID_GENRE.test(genreName(g)));
 const forAdults = (r: ItunesEpisode) =>
   !(r.genres ?? []).some((g) => KIDS_GENRE.test(typeof g === 'string' ? g : g.name ?? '')) &&
   !KIDS_TEXT.test(r.collectionName ?? '') &&
@@ -164,7 +175,11 @@ async function podcasts(query: string, why: string, ctx: Context = null): Promis
   let results = await search(query.replace(/[?!.]+$/, ''));
   if (results.length < 5) results = [...results, ...(await search(terms))];
   // episodes that name the topic lead; keep iTunes' order otherwise
-  results.sort((a, b) => Number(titleHasAll(b.trackName ?? '', terms)) - Number(titleHasAll(a.trackName ?? '', terms)));
+  results.sort(
+    (a, b) =>
+      Number(titleHasAll(b.trackName ?? '', terms)) - Number(titleHasAll(a.trackName ?? '', terms)) ||
+      Number(solid(b)) - Number(solid(a)),
+  );
   // a whole show about the subject is fine, a passing pun in a title isn't (see onTopic)
   const seenShows = new Set<string>();
   const core = coreTerms(query);
@@ -176,7 +191,7 @@ async function podcasts(query: string, why: string, ctx: Context = null): Promis
     return !ctx || core.every((w) => hasWord(r.collectionName, w)) || contextHits(text, ctx) >= 2;
   };
   return results
-    .filter((r) => r.trackViewUrl && r.trackName && (r.trackTimeMillis ?? 0) >= 12 * 60_000 && onTopic(r))
+    .filter((r) => r.trackViewUrl && r.trackName && (r.trackTimeMillis ?? 0) >= 12 * 60_000 && genreOk(r, query) && onTopic(r))
     .filter((r) => (seenShows.has(r.collectionName) ? false : (seenShows.add(r.collectionName), true)))
     .map((r) => ({
       ...base(query, why),
@@ -213,7 +228,9 @@ async function books(query: string, why: string, ctx: Context = null): Promise<C
   );
   return data.docs
     // nonfiction people actually read, with a cover, that's really about the topic
-    .filter((d) => d.cover_i && d.author_name?.length && (d.readinglog_count ?? 0) >= 30)
+    .filter((d) => d.cover_i && d.author_name?.length && (d.readinglog_count ?? 0) >= 8)
+    // the books people actually read first, not the oddest match
+    .sort((a, b) => (b.readinglog_count ?? 0) - (a.readinglog_count ?? 0))
     .filter((d) => {
       const subjects = (d.subject ?? []).slice(0, 40).join(' ').toLowerCase();
       return (
@@ -439,24 +456,28 @@ export class FreeSearchGenerator implements ContentGenerator {
     return this.local.answerWhim(text, state);
   }
 
-  async buildPath(topic: string, state: AppState): Promise<PathPlan> {
+  async buildPath(asked: string, state: AppState): Promise<PathPlan> {
+    // a typo shouldn't send the path somewhere else: search (and title the path) with the fixed words
+    const fixed = await this.fixSpelling(asked);
+    const topic = fixed === asked ? asked : fixed.charAt(0).toUpperCase() + fixed.slice(1);
+    // the library's pieces that are really about it (never "nearby" filler: a path has to make sense)
+    const local = await this.local.buildPath(fixed, state);
     try {
-      const { main, extra } = await searchAll(topic, state);
-      // a path wants variety: up to two from any one source
-      const picks = interleave(main.map((l) => l.slice(0, 2)), PATH_LENGTH);
-      for (const i of extra.slice(0, 2)) if (picks.length < PATH_LENGTH) picks.push(i);
-      if (picks.length >= 3) {
-        rememberFound(picks);
-        const ids = orderGentle(picks).map((i) => i.id);
-        if (ids.length < PATH_LENGTH) {
-          const local = await this.local.buildPath(topic, state);
-          for (const id of local.itemIds) if (ids.length < PATH_LENGTH && !ids.includes(id)) ids.push(id);
-        }
-        return { topic, itemIds: ids, directMatches: Math.min(picks.length, PATH_LENGTH) };
-      }
+      const { main, extra } = await searchAll(fixed, state);
+      // a path starts on solid ground: the subject's main encyclopedia article, then variety,
+      // up to two from any one source, then the rest of each source if it's short
+      const picks = extra.slice(0, 1);
+      for (const i of interleave(main.map((l) => l.slice(0, 2)), PATH_LENGTH)) if (picks.length < PATH_LENGTH) picks.push(i);
+      for (const i of interleave(main.map((l) => l.slice(2)), PATH_LENGTH)) if (picks.length < PATH_LENGTH) picks.push(i);
+      for (const i of extra.slice(1)) if (picks.length < PATH_LENGTH) picks.push(i);
+      rememberFound(picks);
+      const [first, ...rest] = picks;
+      const ids = (first && extra[0] === first ? [first, ...orderGentle(rest)] : orderGentle(picks)).map((i) => i.id);
+      for (const id of local.itemIds) if (ids.length < PATH_LENGTH && !ids.includes(id)) ids.push(id);
+      return { topic, itemIds: ids, directMatches: ids.length };
     } catch {
-      /* fall through */
+      /* offline: the library's on-topic pieces, if any */
     }
-    return this.local.buildPath(topic, state);
+    return { ...local, topic };
   }
 }

@@ -209,11 +209,14 @@ async function buildPathLocal(topic: string, state: AppState): Promise<PathPlan>
     }))
     .filter((x) => x.s > 0)
     .sort((a, b) => b.s - a.s);
-  // strong keyword hits beat variety; weak alias-only hits don't
-  direct.filter((d) => d.s >= 3).forEach(({ i }) => take(i, 3));
-  nearby.forEach(({ i }) => take(i, 2));
-  direct.forEach(({ i }) => take(i, PATH_LENGTH));
-  nearby.forEach(({ i }) => take(i, PATH_LENGTH));
+  // only real keyword hits count; alias-only hits and "nearby" pieces made paths that wandered off topic
+  const strong = direct.filter((d) => d.s >= 3);
+  picked.length = 0;
+  for (const k of Object.keys(perFormat)) delete perFormat[k];
+  strong.forEach(({ i }) => take(i, 2));
+  strong.forEach(({ i }) => take(i, PATH_LENGTH));
+  // neighbours from the same topics only when the subject is clearly one Whim knows (two or more real hits)
+  if (strong.length >= 2) nearby.forEach(({ i }) => take(i, 2));
   const directMatches = directIds();
 
   return { topic, itemIds: orderGentle(picked).map((i) => i.id), directMatches };
