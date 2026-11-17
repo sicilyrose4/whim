@@ -23,48 +23,38 @@ import './feed.css';
 
 type Exit = 'save' | 'pass' | 'open';
 
+/** how far down each card behind the top one sits, and how many show */
+const PEEK = 16;
+const PEEKING = 6;
+
 /**
- * Where a page sits for its distance k from the current one, with p = how far you've dragged
- * (a fraction of the screen; negative = pulling the next one up).
- * The next piece slides up over the current one like a card; the current one sinks back and dims.
+ * Where a card sits for its distance k from the top one, with p = how far you've dragged
+ * (a fraction of the screen; negative = pulling up for the next).
+ * The top card lifts up and away; the ones behind each move up one slot. Pulling down brings the last one back.
  */
 function pageStyle(k: number, p: number, dragging: boolean): CSSProperties {
-  let t = 'translateY(100%)';
+  const up = Math.min(0, p); // pulling the next one up
+  const down = Math.max(0, p); // pulling the last one back down
+  let t: string;
   let o = 1;
-  let r = 28;
-  if (k === 0) {
-    r = 0;
-    if (p < 0) {
-      t = `translateY(${p * 10}%) scale(${1 + p * 0.08})`;
-      o = 1 + p * 0.55;
-      r = -p * 28;
-    } else if (p > 0) {
-      t = `translateY(${p * 100}%)`;
-      r = p * 28;
-    } else t = 'none';
-  } else if (k === 1) {
-    if (p < 0) {
-      t = `translateY(${100 + p * 100}%)`;
-      r = 28 * (1 + p);
-    }
-  } else if (k === -1) {
-    // resting behind, sunk back; pulls forward as you drag down
-    const q = Math.max(0, p);
-    t = `translateY(${-10 + q * 10}%) scale(${0.92 + q * 0.08})`;
-    o = 0.45 + q * 0.55;
-    r = 28 * (1 - q);
-  } else if (k < -1) {
-    t = 'translateY(-10%) scale(0.92)';
-    o = 0;
+  if (k < 0) {
+    // gone: lifted off above the screen; the one just gone follows your finger back down
+    const back = k === -1 ? down : 0;
+    t = `translateY(calc(${(-1 + back) * 115}vh)) rotate(${(1 - back) * -4}deg)`;
+    o = k === -1 ? 0.2 + back * 0.8 : 0;
+  } else if (k === 0) {
+    t = up < 0 ? `translateY(calc(${up * 115}vh)) rotate(${up * 4}deg)` : `translateY(${down * PEEK}px)`;
+  } else {
+    // behind: each one a little lower, moving up a slot as the top one leaves
+    t = `translateY(${Math.min(k + up + down, PEEKING + 1) * PEEK}px)`;
+    if (k === PEEKING + 1) o = -up; // the next one in line fades in at the back
+    else if (k > PEEKING) o = 0;
   }
   return {
     transform: t,
     opacity: o,
-    borderRadius: `${r}px ${r}px 0 0`,
-    zIndex: 10 + k,
-    // only the card coming up over another casts a shadow (none peeking up from below at rest)
-    boxShadow: k === 0 || (k === 1 && p < 0) ? undefined : 'none',
-    visibility: Math.abs(k) > 1 && !(k === 2 && p < 0) ? 'hidden' : undefined,
+    zIndex: 100 - k,
+    visibility: k < -1 || k > PEEKING + 1 ? 'hidden' : undefined,
     transition: dragging ? 'none' : undefined,
   };
 }
@@ -79,7 +69,7 @@ function minutesLabel(item: ContentItem): string {
   return r ? `${h} hr ${r} min` : h === 1 ? '1 hour' : `${h} hours`;
 }
 
-/** My stack as a full-screen feed (Figma 137:2358): one piece per screen, swipe up for the next. */
+/** My stack as a deck of cards (Figma 180:42): the top card is today’s piece, the rest peek out below. Swipe up for the next. */
 export function Feed() {
   const { state, day, dispatch } = useApp();
   const hand = state.hands[day] ?? [];
@@ -273,9 +263,12 @@ export function Feed() {
         ))}
 
         <section
-          className="feed-page feed-end"
+          className="feed-end"
           aria-labelledby="feed-end-h"
-          style={pageStyle(last - index, drag, dragging)}
+          style={{
+            opacity: index >= last ? 1 : index === last - 1 ? Math.max(0, -drag) : 0,
+            transition: dragging ? 'none' : undefined,
+          }}
           {...(index < live.length ? { inert: '' } : {})}
         >
           <div>
@@ -360,7 +353,7 @@ function FeedPage({
             </p>
           </div>
           <button className="feed-open" onClick={() => onAct('open')} disabled={!hasRealUrl(item)}>
-            {fi.verb} <img src={arrowLight} width={16.36} height={16.36} alt="" />
+            {fi.verb} <img src={arrowLight} width={15.5} height={15.5} alt="" />
             <span className="visually-hidden">(opens in a new tab)</span>
           </button>
         </div>
@@ -383,10 +376,10 @@ function FeedPage({
 
           <div className="feed-actions">
             <button className="feed-pass" onClick={() => onAct('pass')} aria-label="Not interested">
-              <img src={xIcon} width={25.875} height={25.875} alt="" />
+              <img src={xIcon} width={24.5} height={24.5} alt="" />
             </button>
             <button className="feed-save" onClick={() => onAct('save')} aria-label="Save for later">
-              <img src={bookmarkIcon} width={57.5} height={57.5} alt="" />
+              <img src={bookmarkIcon} width={54.46} height={54.46} alt="" />
             </button>
           </div>
         </div>
