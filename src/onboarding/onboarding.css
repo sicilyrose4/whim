@@ -454,3 +454,16 @@
 .ob-lede span {
   display: block;
 }
+
+/* "Feed your brain." sits right under the wordmark like part of the logo; the Begin button stays where it was */
+.ob-welcome .ob-lede {
+  margin-top: -24px;
+  color: var(--moss-ink);
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+.ob-welcome .ob-begin {
+  margin-top: 40px; /* 16px + the 24px the line moved up */
+}
