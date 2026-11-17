@@ -4,6 +4,7 @@ import { DEFAULT_ACCENT, DEFAULT_THEME } from './themes';
 import { getItem } from './library';
 
 const KEY = 'whim:v1';
+export const STATE_KEY = KEY;
 /** bump to move everyone onto a new default look once */
 const LOOK_VERSION = 3;
 
@@ -79,7 +80,9 @@ export function loadState(): AppState {
 
 export function saveState(state: AppState) {
   try {
-    localStorage.setItem(KEY, JSON.stringify(state));
+    const json = JSON.stringify(state);
+    // unchanged: don't write (a write tells every other open window to reload)
+    if (localStorage.getItem(KEY) !== json) localStorage.setItem(KEY, json);
   } catch {
     /* storage full or blocked — the app keeps working in memory */
   }

@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useReducer, type ReactNode } from 'react';
 import type { AppState } from './types';
-import { clearState, initialState, loadState, saveState } from './storage';
+import { clearState, initialState, loadState, saveState, STATE_KEY } from './storage';
 import { applyTheme, DEFAULT_ACCENT, DEFAULT_THEME } from './themes';
 
 type Action =
@@ -8,6 +8,7 @@ type Action =
   | { type: 'update'; fn: (s: AppState) => AppState }
   | { type: 'completeOnboarding'; patch: Pick<AppState, 'interests' | 'customInterests' | 'formats' | 'theme' | 'accent'> }
   | { type: 'skipDay' }
+  | { type: 'replace'; state: AppState }
   | { type: 'reset' };
 
 function reducer(state: AppState, action: Action): AppState {
@@ -20,6 +21,8 @@ function reducer(state: AppState, action: Action): AppState {
       return { ...state, ...action.patch, onboarded: true };
     case 'skipDay':
       return { ...state, dayOffset: state.dayOffset + 1 };
+    case 'replace':
+      return action.state;
     case 'reset':
       clearState();
       return initialState();
@@ -49,6 +52,16 @@ export function StateProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     saveState(state);
   }, [state]);
+
+  // Whim open in another window or tab: take its changes, so an older copy here can't save over them
+  // (each copy saves its whole state, so the last one to save would otherwise win)
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === STATE_KEY && e.newValue) dispatch({ type: 'replace', state: loadState() });
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
 
   useEffect(() => {
     applyTheme(DEFAULT_THEME, DEFAULT_ACCENT); // one look now (Figma 139:2380)
