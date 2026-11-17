@@ -251,7 +251,10 @@ export function Feed() {
           style={pageStyle(last - index, drag, dragging)}
           {...(index < live.length ? { inert: '' } : {})}
         >
-          <h2 id="feed-end-h" className="feed-end-h">That’s the end</h2>
+          <div>
+            <h2 id="feed-end-h" className="feed-end-h">That’s the end</h2>
+            <p className="feed-end-sub">Come back tomorrow for another personalized stack.</p>
+          </div>
         </section>
       </div>
 

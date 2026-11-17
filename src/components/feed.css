@@ -254,6 +254,16 @@
   letter-spacing: -0.38px;
 }
 
+/* subtext, like the byline under a title */
+.feed-end-sub {
+  margin: 10px auto 0;
+  max-width: 250px;
+  font-size: 15px;
+  line-height: 22px;
+  color: #5E6872;
+  text-wrap: balance;
+}
+
 /* ── "Saved · Undo" for a few seconds after X or save ── */
 .feed-toast {
   position: fixed;
