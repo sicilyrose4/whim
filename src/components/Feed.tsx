@@ -7,7 +7,7 @@ import {
   type PointerEvent,
   type WheelEvent,
 } from 'react';
-import { ArrowDown, ArrowUp, RotateCw } from 'lucide-react';
+import { ArrowUp, RotateCw } from 'lucide-react';
 import { useApp } from '../lib/state';
 import { getItem, hasRealUrl } from '../lib/library';
 import { reasonParts } from '../lib/generator/LocalTagGenerator';
@@ -125,24 +125,6 @@ export function Feed() {
 
   const go = (d: number) => setIndex((i) => Math.min(last, Math.max(0, i + d)));
 
-  // a hint that the stack scrolls, until the first time you move on to the next piece
-  const [hint, setHint] = useState(() => {
-    try {
-      return localStorage.getItem('whim.stackHint') !== 'done';
-    } catch {
-      return true;
-    }
-  });
-  useEffect(() => {
-    if (index > 0 && hint) {
-      setHint(false);
-      try {
-        localStorage.setItem('whim.stackHint', 'done');
-      } catch {
-        /* fine */
-      }
-    }
-  }, [index, hint]);
 
   const onPointerDown = (e: PointerEvent) => {
     gesture.current = { y: e.clientY, x: e.clientX, t: e.timeStamp, lastY: e.clientY, lastT: e.timeStamp, active: false };
@@ -293,11 +275,6 @@ export function Feed() {
         </section>
       </div>
 
-      {hint && !toast && index < live.length - 1 && (
-        <button className="feed-hint" onClick={() => go(1)} aria-label="Next piece (swipe up)">
-          <ArrowDown size={22} strokeWidth={2} aria-hidden="true" />
-        </button>
-      )}
 
       {toast && (
         <div className="feed-toast" role="status">
