@@ -562,7 +562,9 @@ async function searchAll(query: string, state: AppState): Promise<{ main: Conten
   const why = `Because you wondered: ${query.trim()}`;
   const skip = new Set([...state.notInterested, ...state.finished.map((f) => f.itemId)]);
   const keep = (items: ContentItem[]) => items.filter((i) => !skip.has(i.id) && fitsAge(i, state.maxAge));
-  const allowed = SOURCES.filter((s) => s.format.some((f) => state.formats.includes(f)));
+  const picked = SOURCES.filter((s) => s.format.some((f) => state.formats.includes(f)));
+  // formats with no free source yet (video only, say) shouldn't mean finding nothing: then search everything
+  const allowed = picked.length ? picked : SOURCES;
   const ctx = await subjectContext(query);
   const [wiki, ...results] = await Promise.allSettled([
     Promise.resolve([] as ContentItem[]), // no Wikipedia: the user asked for real sources only
