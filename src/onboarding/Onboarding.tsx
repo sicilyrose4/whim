@@ -128,9 +128,6 @@ export function Onboarding() {
           />
 
           <div className="ob-actions">
-            <p className="meta" aria-live="polite">
-              {interestCount === 0 ? 'Choose at least one' : `${interestCount} chosen`}
-            </p>
             <button className="btn btn-primary" disabled={interestCount === 0} onClick={() => setStep(2)}>
               Continue
             </button>
@@ -144,17 +141,19 @@ export function Onboarding() {
           <p className="ob-sub">Choose one or all. You can change this anytime in Settings.</p>
 
           <div className="pill-row ob-kinds">
+            {/* All, or just the kinds you pick; picking one from All means just that one */}
+            <button className="pill" aria-pressed={allFormats} onClick={() => setFormats([...ALL_FORMATS])}>
+              All
+            </button>
             {(Object.keys(KIND_FORMATS) as Kind[]).map((k) => {
-              const on = KIND_FORMATS[k].some((f) => formats.includes(f));
+              const on = !allFormats && KIND_FORMATS[k].some((f) => formats.includes(f));
+              const pick = () => {
+                if (allFormats) return setFormats([...KIND_FORMATS[k]]);
+                const next = on ? formats.filter((f) => !KIND_FORMATS[k].includes(f)) : [...new Set([...formats, ...KIND_FORMATS[k]])];
+                setFormats(next.length ? next : [...ALL_FORMATS]);
+              };
               return (
-                <button
-                  key={k}
-                  className="pill"
-                  aria-pressed={on}
-                  onClick={() =>
-                    setFormats(on ? formats.filter((f) => !KIND_FORMATS[k].includes(f)) : [...new Set([...formats, ...KIND_FORMATS[k]])])
-                  }
-                >
+                <button key={k} className="pill" aria-pressed={on} onClick={pick}>
                   <FormatIcon kind={k} className="pill-icon" />
                   {KIND_LABEL[k]}
                 </button>
@@ -163,9 +162,6 @@ export function Onboarding() {
           </div>
 
           <div className="ob-actions">
-            <p className="meta" aria-live="polite">
-              {formats.length === 0 ? 'Choose at least one' : allFormats ? 'Everything' : 'A few kinds'}
-            </p>
             <button className="btn btn-primary" disabled={formats.length === 0} onClick={finish}>
               Deal my first stack
             </button>

@@ -468,3 +468,11 @@
   margin-top: 40px; /* 16px + the 24px the line moved up */
   margin-bottom: 39px; /* holds the space the old "Two quick questions" line took, so nothing shifts */
 }
+
+/* one full-width button at the bottom of each step, so its label never wraps */
+.ob-actions .btn {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  white-space: nowrap;
+}

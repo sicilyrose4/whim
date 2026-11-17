@@ -26,11 +26,13 @@ export function Settings({ onBack }: { onBack: () => void }) {
   const { state, dispatch } = useApp();
   const kinds = (Object.keys(KIND_FORMATS) as Kind[]).filter((k) => KIND_FORMATS[k].some((f) => state.formats.includes(f)));
 
+  const all = state.formats.length === ALL_FORMATS.length;
+  const setFormats = (formats: Format[]) => dispatch({ type: 'patch', patch: { formats } });
+  // All, or just the kinds you pick; picking one from All means just that one
   const toggleKind = (k: Kind) => {
-    const on = kinds.includes(k);
-    let next = on ? state.formats.filter((f) => !KIND_FORMATS[k].includes(f)) : [...state.formats, ...KIND_FORMATS[k]];
-    if (!next.length) next = [...ALL_FORMATS]; // never nothing at all
-    dispatch({ type: 'patch', patch: { formats: [...new Set(next)] } });
+    if (all) return setFormats([...KIND_FORMATS[k]]);
+    const next = kinds.includes(k) ? state.formats.filter((f) => !KIND_FORMATS[k].includes(f)) : [...new Set([...state.formats, ...KIND_FORMATS[k]])];
+    setFormats(next.length ? next : [...ALL_FORMATS]); // never nothing at all
   };
 
   return (
@@ -62,8 +64,11 @@ export function Settings({ onBack }: { onBack: () => void }) {
         <fieldset className="settings-field">
           <legend className="settings-legend">Show me</legend>
           <div className="pill-row">
+            <button className="pill" aria-pressed={all} onClick={() => setFormats([...ALL_FORMATS])}>
+              All
+            </button>
             {(Object.keys(KIND_FORMATS) as Kind[]).map((k) => (
-              <button key={k} className="pill" aria-pressed={kinds.includes(k)} onClick={() => toggleKind(k)}>
+              <button key={k} className="pill" aria-pressed={!all && kinds.includes(k)} onClick={() => toggleKind(k)}>
                 <FormatIcon kind={k} className="pill-icon" />
                 {KIND_LABEL[k]}
               </button>
