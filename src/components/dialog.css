@@ -195,7 +195,9 @@
 .drawer-remove {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
+  margin-top: 18px; /* breathing room under Open and Mark finished */
+  padding: 10px 16px;
 }
 
 @media all {

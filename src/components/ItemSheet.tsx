@@ -159,7 +159,7 @@ export function ItemSheet({ itemId, onClose }: { itemId: string | null; onClose:
                   ref.current?.close();
                 }}
               >
-                <Trash2 size={16} aria-hidden="true" /> Remove from Shelf
+                <Trash2 size={16} aria-hidden="true" /> Remove from Saved
               </button>
             )}
           </div>
