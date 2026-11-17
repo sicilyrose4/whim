@@ -23,7 +23,7 @@ const TONES = ['#41362E', '#968A82', '#C2C2A3']; // the avatar colours in Figma 
 
 const ANY = [
   'I really liked this',
-  'Saving this for the weekend',
+  'Finished it and went straight back to the start',
   'Did not expect to get so into this',
   'This is the kind of thing I wish I found sooner',
   'Sent this to my sister right away',
@@ -38,8 +38,8 @@ const ANY = [
 
 const BY_FORMAT: Record<Format, string[]> = {
   video: [
-    'I love this guys videos I learn so much',
-    'Best youtuber ever tbh',
+    'I learn so much from these every time',
+    'Best explainer I have watched in ages tbh',
     'The editing on this is so good',
     'Watched it twice in a row',
     'Put this on while cooking, no regrets',
@@ -52,7 +52,7 @@ const BY_FORMAT: Record<Format, string[]> = {
   ],
   podcast: [
     'Perfect for my walk to work',
-    'Her voice is so soothing',
+    'The host’s voice is so soothing',
     'Listened to the whole thing on a drive',
     'Now I need every episode',
     'Paused it like five times to think',
