@@ -100,7 +100,7 @@ export function Feed() {
   const dealFresh = () => {
     dispatch({ type: 'update', fn: refreshHand(day) });
     setIndex(0);
-    setAnnounce('A fresh stack. Your last one for today.');
+    setAnnounce('Stack refreshed. That’s your one refresh for today.');
   };
 
   // a piece that leaves the stack can leave the index past the end; an undone one comes back into view
@@ -290,9 +290,9 @@ export function Feed() {
               <p className="feed-end-sub">Come back tomorrow for another personalized stack.</p>
             ) : (
               <>
-                <p className="feed-end-sub">Still curious? You get one fresh stack a day.</p>
+                <p className="feed-end-sub">Still curious? You get one stack refresh a day.</p>
                 <button className="btn btn-primary feed-end-refresh" onClick={dealFresh}>
-                  <RotateCw size={18} strokeWidth={1.8} aria-hidden="true" /> Deal a fresh stack
+                  <RotateCw size={18} strokeWidth={1.8} aria-hidden="true" /> Use stack refresh
                 </button>
               </>
             )}
