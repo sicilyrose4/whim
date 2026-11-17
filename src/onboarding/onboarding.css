@@ -447,7 +447,8 @@
 /* the hand-lettered "whim" (Figma 177:37) in place of the old tagline */
 .ob-tagline img {
   display: block;
-  margin: 0 auto;
+  margin: 12px auto;
+  transform: rotate(5.73deg); /* the Figma group is turned -5.73° (clockwise), which the exported file leaves out */
 }
 
 .ob-lede span {
