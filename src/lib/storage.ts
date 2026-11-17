@@ -5,7 +5,7 @@ import { getItem } from './library';
 
 const KEY = 'whim:v1';
 /** bump to move everyone onto a new default look once */
-const LOOK_VERSION = 2;
+const LOOK_VERSION = 3;
 
 export function todayISO(): string {
   const d = new Date();

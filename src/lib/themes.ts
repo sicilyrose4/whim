@@ -41,9 +41,9 @@ export const THEMES: Theme[] = [
     id: 'blossom', label: 'Blossom', note: 'Peach to lavender', dark: false,
     tokens: {
       // the phone redesign (Figma 137:2358): a peach-to-lavender wash with charcoal text
-      bg: '#E8DAE4', surface: '#FBFCFD', sunken: '#F6ECF0', ink: '#1E2328', muted: '#5E6872', line: '#D9D3DE',
-      haze1: '#FFEEEB', haze2: '#D1D0EC',
-      sidebar: '#F2DAD5', onBg: '#1E2328', onBgSoft: '#48484B', navMuted: '#353535', well: '#F6ECF0', accentInk: '#A8357C',
+      bg: '#F8F4F0', surface: '#FFFDFB', sunken: '#E8E2DD', ink: '#1E2328', muted: '#6B5F55', line: '#DCD3CA',
+      haze1: '#F8F4F0', haze2: '#F8F4F0',
+      sidebar: '#E8E2DD', onBg: '#1E2328', onBgSoft: '#5B5048', navMuted: '#353535', well: '#E8E2DD', accentInk: '#574233',
     },
   },
   {
@@ -73,7 +73,7 @@ export const THEMES: Theme[] = [
 ];
 
 export const ACCENTS: Accent[] = [
-  { id: 'pink',  label: 'Pink',  onLight: '#D667AB', onDark: '#F3A6D2' },
+  { id: 'pink',  label: 'Bark',  onLight: '#574233', onDark: '#F3A6D2' },
   { id: 'amber', label: 'Amber', onLight: '#A6521A', onDark: '#F0A869' },
   { id: 'rose',  label: 'Rose',  onLight: '#A93D5A', onDark: '#F29AB0' },
   { id: 'moss',  label: 'Moss',  onLight: '#4B6E2E', onDark: '#A9D18A' },

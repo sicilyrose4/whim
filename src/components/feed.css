@@ -1,4 +1,4 @@
-/* ───────── My stack feed (Figma 137:2358, "stack screen" + "stack screen comments") ───────── */
+/* ───────── My stack (Figma 139:2381): one piece per screen on cream ───────── */
 
 .feed-wrap {
   position: relative;
@@ -8,7 +8,7 @@
 .feed {
   position: relative;
   height: 100dvh;
-  overflow: hidden;
+  overflow: clip; /* clip, not hidden: focusing a button must never scroll the stack */
   touch-action: none;
   outline: none;
 }
@@ -16,24 +16,17 @@
 .feed-page {
   position: absolute;
   inset: 0;
-  padding: calc(env(safe-area-inset-top) + 44px) 40px calc(env(safe-area-inset-bottom) + 92px);
-  color: #1E2328;
-  background: var(--bg);
-  box-shadow: 0 -18px 40px -12px rgba(55, 38, 49, 0.18);
+  overflow: clip;
+  padding: calc(env(safe-area-inset-top) + 99px) 40px calc(env(safe-area-inset-bottom) + 96px);
+  color: var(--charcoal);
+  background: var(--cream);
+  box-shadow: 0 -18px 40px -12px rgba(65, 54, 46, 0.16);
   transform-origin: 50% 30%;
   will-change: transform;
   transition:
     transform 620ms cubic-bezier(0.2, 0.85, 0.22, 1),
     opacity 620ms cubic-bezier(0.2, 0.85, 0.22, 1),
     border-radius 620ms cubic-bezier(0.2, 0.85, 0.22, 1);
-}
-
-/* each card carries the wash and the two soft ovals, so they travel with it */
-[data-theme='blossom'] .feed-page {
-  background:
-    radial-gradient(150px 190px at 3px 211px, #FFEEEB 0%, rgba(255, 238, 235, 0) 100%),
-    radial-gradient(150px 190px at calc(100% + 4px) calc(100% - 140px), #D1D0EC 0%, rgba(209, 208, 236, 0) 100%),
-    linear-gradient(180deg, #F2DAD5 0%, #DDDAF2 100%);
 }
 
 .feed-card {
@@ -58,45 +51,44 @@
   font-weight: 600;
 }
 
-/* title + byline on the left, Watch on the right, bottoms lined up */
+/* title + byline on the left, Watch on the right */
 .feed-head {
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--space-4);
-  margin-top: 24px;
+  align-items: center;
+  gap: 14px;
+  margin-top: 23px;
 }
 
 .feed-head-text {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 7px;
-  min-width: 0;
 }
 
 .feed-title {
   font-size: 38.18px;
+  font-weight: 500;
   line-height: 42px;
-  letter-spacing: -0.01em;
-  color: #1E2328;
+  letter-spacing: -0.38px;
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
 
 .feed-title.is-mid {
-  font-size: 30px;
-  line-height: 34px;
+  font-size: 29px;
+  line-height: 33px;
 }
 
 .feed-title.is-long {
-  font-size: 25px;
-  line-height: 29px;
+  font-size: 23px;
+  line-height: 27px;
 }
 
 .feed-by {
   font-size: 13.63px;
   line-height: 21px;
-  color: #1E2328;
 }
 
 .feed-src {
@@ -107,281 +99,201 @@
   flex: none;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  min-height: 43.6px;
+  gap: 7.27px;
+  min-height: 43.63px;
   padding: 0 21.8px;
   border: none;
   border-radius: 999px;
-  background: #1E2328;
+  background: var(--charcoal);
   color: #EEF1F3;
   font-size: 15.45px;
   line-height: 24px;
   transition: transform 200ms var(--ease-drift), background 200ms;
 }
 
+.feed-open:hover {
+  background: var(--bark-deep);
+}
+
 .feed-open:active {
-  transform: scale(0.96);
+  transform: scale(0.97);
 }
 
 .feed-open:disabled {
-  opacity: 0.45;
+  opacity: 0.4;
 }
 
-/* the picture: as tall as the Figma's 357px when there's room, shorter on small phones */
+/* the picture: rounded, 40px in from each side, as tall as the Figma's 357px when there's room */
 .feed-media {
   position: relative;
-  flex: 1 1 357px;
-  min-height: 150px;
-  max-height: 357px;
-  margin: 39px -40px 0; /* full bleed: the picture runs edge to edge */
-  transition: max-height 420ms var(--ease-drift), margin-top 420ms var(--ease-drift);
+  flex: 0 1 357px;
+  min-height: 180px;
+  margin-top: 40px;
 }
 
 .feed-frame {
-  height: 100%;
+  position: absolute;
+  inset: 0;
   overflow: hidden;
+  border-radius: 32px;
   background: #D7E4E8;
 }
 
 .feed-frame img {
-  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  display: block;
   opacity: 0.8;
-  pointer-events: none;
   user-select: none;
+  -webkit-user-drag: none;
 }
 
-/* no picture yet: a calm tinted panel naming the format */
+/* no picture: a calm panel in the format's colour with its icon */
 .feed-frame.is-blank {
   display: grid;
   place-items: center;
-  background: linear-gradient(160deg, #F6E3E6, #D7E4E8);
+  background: var(--sand);
 }
 
-.feed-frame-label {
-  font-size: 22px;
-  color: #5E6872;
+.feed-frame-icon {
+  transform: scale(2.6);
+  opacity: 0.55;
 }
 
-/* comments and hearts, over the picture's top right corner */
-.feed-social {
-  position: absolute;
-  top: 14px;
-  right: 12px;
-  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.45));
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  transition: opacity 260ms;
-}
-
-.feed-social-btn {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1px;
-  min-width: 34px;
-  padding: 0;
-  border: none;
-  background: none;
-  color: #fff;
-}
-
-.feed-social-btn svg {
-  transition: transform 260ms var(--ease-drift), color 200ms;
-}
-
-.feed-social-btn:active svg {
-  transform: scale(0.85);
-}
-
-.feed-social-btn.is-liked {
-  color: #D667AB;
-}
-
-.feed-social-btn.is-liked svg {
-  animation: heart-pop 420ms var(--ease-drift);
-}
-
-@keyframes heart-pop {
-  40% { transform: scale(1.25); }
-}
-
-.feed-count {
-  font-size: 16px;
-  line-height: 25px;
-  color: #fff;
-}
-
-/* Not interested + Save for later: big circles near the picture's bottom corners (Figma 139:2381) */
+/* Not interested + Save for later: big circles over the picture's bottom corners */
 .feed-actions {
+  position: absolute;
+  left: 20.5px;
+  right: 18px;
+  bottom: -34.5px;
   display: flex;
   justify-content: space-between;
-  margin: -29px -12px 0 -12px;
-  position: relative;
-  transition: opacity 260ms;
+  pointer-events: none;
 }
 
 .feed-pass,
 .feed-save {
-  position: relative;
-  isolation: isolate;
-  width: 80px;
-  height: 69px;
-  display: grid;
-  place-items: center;
-  border: none;
-  background: none;
-  color: #FAFAFD;
-}
-
-.feed-pass::before,
-.feed-save::before {
-  content: '';
-  position: absolute;
+  pointer-events: auto;
   width: 57.5px;
   height: 57.5px;
+  display: grid;
+  place-items: center;
+  padding: 0;
   border-radius: 50%;
-  z-index: -1;
-  transition: transform 220ms var(--ease-drift);
+  transition: transform 220ms var(--ease-drift), background 200ms;
 }
 
-.feed-pass::before { background: #000; }
-.feed-save::before { background: #D667AB; }
+.feed-pass {
+  border: 2.156px solid var(--bark);
+  background: var(--cream);
+}
 
-.feed-pass:active::before,
-.feed-save:active::before {
-  transform: scale(0.9);
+.feed-save {
+  border: none;
+  background: var(--charcoal);
+}
+
+.feed-pass:hover {
+  background: var(--sand);
+}
+
+.feed-save:hover {
+  background: var(--bark-deep);
+}
+
+.feed-pass:active,
+.feed-save:active {
+  transform: scale(0.92);
+}
+
+.feed-pass img,
+.feed-save img {
+  display: block;
 }
 
 .feed-body {
-  margin-top: 21px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  transition: opacity 260ms;
+  flex: none;
+  margin-top: 53px;
 }
 
 .feed-len {
-  font-size: 18.18px;
-  font-weight: 600;
-  line-height: 28px;
-  letter-spacing: -0.01em;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 14px;
+  line-height: 25.36px;
+  color: var(--pebble);
+}
+
+.feed-len-icon {
+  opacity: 0.45;
 }
 
 .feed-blurb {
-  font-size: 16.36px;
+  margin-top: 5px;
+  font-size: 16px;
   line-height: 25.36px;
+  max-width: 289px;
   display: -webkit-box;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
 
-/* comments open: the picture shrinks to a strip and the rest steps aside for the sheet */
-.is-commenting .feed-media {
-  max-height: 146px;
-  min-height: 146px;
-  margin-top: 17px;
-}
-
-.is-commenting :is(.feed-social, .feed-actions, .feed-body) {
-  opacity: 0;
-  pointer-events: none;
-}
-
 /* ── the end of the stack ── */
 .feed-end {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: var(--space-3);
-}
-
-.feed-end-meta {
-  font-size: 13px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: #5E6872;
+  display: grid;
+  place-items: center;
+  text-align: center;
 }
 
 .feed-end-h {
-  font-size: 38px;
-  line-height: 1.1;
+  font-size: 38.18px;
+  font-weight: 500;
+  letter-spacing: -0.38px;
 }
 
-.feed-end-sub {
-  font-size: 16.36px;
-  color: #48484B;
-}
-
-.feed-end-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  margin-top: var(--space-4);
-}
-
-.feed-refresh {
-  min-height: 48px;
-  padding: 0 var(--space-5);
-  border: none;
-  background: #1E2328;
-  color: #EEF1F3;
-  font-size: 16px;
-}
-
-/* ── comments sheet ── */
-.comments {
+/* ── "Saved · Undo" for a few seconds after X or save ── */
+.feed-toast {
   position: fixed;
-  left: 50%;
-  bottom: 0;
-  top: var(--sheet-top, 383px);
-  z-index: 40;
-  width: min(100%, var(--app-w));
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  width: fit-content;
+  bottom: calc(76px + env(safe-area-inset-bottom));
+  z-index: 35;
   display: flex;
-  flex-direction: column;
-  border-radius: 32px 32px 0 0;
-  background: #1E2328;
-  color: #FAF9FD;
-  translate: -50% 0;
-  animation: sheet-up 420ms var(--ease-drift);
-  transition: transform 300ms var(--ease-drift);
+  align-items: center;
+  gap: 18px;
+  padding: 4px 6px 4px 20px;
+  border-radius: 999px;
+  background: var(--charcoal);
+  color: var(--cream);
+  font-size: 15px;
+  box-shadow: 0 12px 28px -12px rgba(30, 35, 40, 0.5);
+  animation: toast-in 320ms var(--ease-drift) both;
 }
 
-@keyframes sheet-up {
-  from { transform: translateY(100%); }
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(10px); }
 }
 
-.comments-grab {
-  flex: none;
-  align-self: center;
-  width: 88px;
-  height: 28px;
-  display: grid;
-  place-items: center;
+.feed-toast-undo {
+  min-height: 36px;
+  padding: 0 16px;
   border: none;
-  background: none;
-  touch-action: none;
+  border-radius: 999px;
+  background: var(--sage);
+  color: var(--charcoal);
+  font-weight: 500;
 }
 
-.comments-grab span {
-  width: 40px;
-  height: 4px;
-  border-radius: 4px;
-  background: rgba(250, 249, 253, 0.28);
-}
-
+/* ── comments (once you've finished a piece): avatars and a line each (Figma 152:142) ── */
 .comments-list {
-  flex: 1;
-  overflow-y: auto;
-  overscroll-behavior: contain;
   list-style: none;
   margin: 0;
-  padding: 11px 40px var(--space-4);
+  padding: 0;
   display: flex;
   flex-direction: column;
   gap: 18px;
@@ -402,26 +314,27 @@
   flex: none;
   width: 34px;
   height: 34px;
-  display: grid;
-  place-items: center;
   border-radius: 50%;
-  color: rgba(255, 255, 255, 0.92);
-  font-size: 14px;
-  font-weight: 500;
+  overflow: hidden;
+}
+
+.comment-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .comment-text {
   font-size: 13.63px;
   line-height: 20px;
+  color: var(--charcoal);
 }
 
 .comments-form {
-  flex: none;
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  padding: var(--space-3) 28px calc(env(safe-area-inset-bottom) + var(--space-4));
-  border-top: 1px solid rgba(250, 249, 253, 0.1);
 }
 
 .comments-input {
@@ -429,19 +342,20 @@
   min-width: 0;
   min-height: 44px;
   padding: 0 var(--space-4);
-  border: 1px solid rgba(250, 249, 253, 0.18);
+  border: 1.5px solid transparent;
   border-radius: 999px;
-  background: rgba(250, 249, 253, 0.06);
-  color: #FAF9FD;
+  background: var(--cream);
+  color: var(--charcoal);
   font-size: 16px; /* 16px keeps iOS from zooming in */
 }
 
 .comments-input::placeholder {
-  color: rgba(250, 249, 253, 0.5);
+  color: var(--stone);
 }
 
 .comments-input:focus-visible {
-  outline-color: #F3A6D2;
+  border-color: var(--bark);
+  outline-color: var(--bark);
 }
 
 .comments-send {
@@ -452,70 +366,16 @@
   place-items: center;
   border: none;
   border-radius: 50%;
-  background: #D667AB;
-  color: #fff;
+  background: var(--charcoal);
+  color: var(--cream);
   transition: opacity 200ms;
 }
 
 .comments-send:disabled {
-  opacity: 0.35;
+  opacity: 0.3;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .feed-page,
-  .feed-card,
-  .feed-media,
-  .comments,
-  .comment {
-    transition: none;
-    animation: none;
-  }
-}
-
-/* ── view-only until you've finished it ── */
-.feed-social {
-  width: 34px;
-}
-
-.feed-social-btn.is-locked {
-  color: rgba(255, 255, 255, 0.85);
-}
-
-/* "Watch it first, then you can like it" */
-.feed-hint {
-  position: absolute;
-  top: 100%;
-  right: 0;
-  margin-top: 10px;
-  width: max-content;
-  max-width: 240px;
-  padding: 8px 12px;
-  border-radius: 14px;
-  background: #1E2328;
-  color: #FAF9FD;
-  font-size: 13.63px;
-  line-height: 18px;
-  animation: hint-in 260ms var(--ease-drift);
-  z-index: 3;
-}
-
-@keyframes hint-in {
-  from { opacity: 0; transform: translateY(-4px); }
-}
-
-.comments-locked {
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  padding: var(--space-4) 28px calc(env(safe-area-inset-bottom) + var(--space-5));
-  border-top: 1px solid rgba(250, 249, 253, 0.1);
-  color: rgba(250, 249, 253, 0.7);
-  font-size: 14px;
-}
-
-/* ── heart + comments once finished, on a light surface (History, finish popup) ── */
+/* heart + comments once finished (the finish popup and a piece's page) */
 .reactions {
   display: flex;
   flex-direction: column;
@@ -529,79 +389,53 @@
   gap: var(--space-2);
   min-height: 44px;
   padding: 0 var(--space-4);
-  border: 1.5px solid var(--line);
+  border: 1.5px solid var(--bark-deep);
   border-radius: 999px;
   background: transparent;
-  color: var(--ink);
+  color: var(--bark-deep);
   font-size: 15px;
   transition: background 200ms, border-color 200ms, color 200ms;
 }
 
 .like-pill.is-liked {
-  border-color: #D667AB;
-  background: color-mix(in srgb, #D667AB 12%, transparent);
-  color: #A8357C;
+  border-color: var(--bark-deep);
+  background: var(--bark-deep);
+  color: var(--cream);
 }
 
 .like-pill.is-liked svg {
-  color: #D667AB;
   animation: heart-pop 420ms var(--ease-drift);
 }
 
+@keyframes heart-pop {
+  40% { transform: scale(1.3); }
+}
+
 .like-count {
-  color: var(--muted);
+  opacity: 0.7;
   font-size: 14px;
 }
 
 .reactions-h {
   margin-top: var(--space-2);
+  color: var(--bark-deep);
 }
 
 .reactions .reactions-list {
-  flex: none;
   width: 100%;
-  max-height: 240px;
-  padding: 0;
-  gap: 14px;
-}
-
-.reactions .comment-text {
-  color: var(--ink);
+  max-height: 260px;
+  overflow-y: auto;
 }
 
 .reactions .reactions-form {
   width: 100%;
-  padding: 0;
-  border: none;
 }
 
-.reactions .comments-input {
-  border-color: var(--line);
-  background: var(--sunken);
-  color: var(--ink);
-}
-
-.reactions .comments-input::placeholder {
-  color: var(--muted);
-}
-
-.reactions .comments-input:focus-visible {
-  outline-color: var(--accent);
-}
-
-/* no picture: the counts sit on a pale panel, so they stay dark */
-.feed-frame.is-blank + .feed-social {
-  filter: none;
-}
-
-.feed-frame.is-blank + .feed-social :is(.feed-social-btn, .feed-count) {
-  color: #1E2328;
-}
-
-.feed-frame.is-blank + .feed-social .feed-social-btn.is-locked {
-  color: rgba(30, 35, 40, 0.6);
-}
-
-.feed-frame.is-blank + .feed-social .feed-social-btn.is-liked {
-  color: #D667AB;
+@media (prefers-reduced-motion: reduce) {
+  .feed-page,
+  .feed-card,
+  .comment {
+    transition: none;
+    animation: none;
+  }
 }

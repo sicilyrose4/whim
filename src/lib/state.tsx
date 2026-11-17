@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useReducer, type ReactNode } from 'react';
 import type { AppState } from './types';
 import { clearState, initialState, loadState, saveState } from './storage';
-import { applyTheme } from './themes';
+import { applyTheme, DEFAULT_ACCENT, DEFAULT_THEME } from './themes';
 
 type Action =
   | { type: 'patch'; patch: Partial<AppState> }
@@ -51,7 +51,7 @@ export function StateProvider({ children }: { children: ReactNode }) {
   }, [state]);
 
   useEffect(() => {
-    applyTheme(state.theme, state.accent);
+    applyTheme(DEFAULT_THEME, DEFAULT_ACCENT); // one look now (Figma 139:2380)
   }, [state.theme, state.accent]);
 
   const value = useMemo(() => ({ state, day: currentDay(state), dispatch }), [state]);

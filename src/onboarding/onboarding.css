@@ -380,3 +380,66 @@
 .accent-dot[aria-pressed='true'] {
   box-shadow: 0 0 0 2.5px var(--dot);
 }
+
+/* ── The cream look (Figma 139:2380) ── */
+.ob {
+  padding-left: 32px;
+  padding-right: 32px;
+  color: var(--charcoal);
+}
+
+.ob-tagline {
+  font-style: normal;
+  font-weight: 500;
+  font-size: 38.18px;
+  line-height: 42px;
+  letter-spacing: -0.38px;
+}
+
+.ob-lede {
+  font-size: 16px;
+  line-height: 25.36px;
+  color: var(--bark);
+}
+
+.drift-word {
+  font-style: normal;
+  color: var(--pebble);
+}
+
+.ob-back {
+  border: none;
+  background: var(--sand);
+  color: var(--bark-deep);
+}
+
+.ob-back:hover {
+  background: var(--bark-deep);
+  color: var(--cream);
+}
+
+.ob-h {
+  font-weight: 500;
+  font-size: 32px;
+  line-height: 36px;
+  letter-spacing: -0.32px;
+}
+
+.ob-sub {
+  color: var(--bark);
+}
+
+.ob-group legend,
+.ob .meta {
+  color: var(--stone);
+}
+
+.ob-kinds .pill {
+  min-height: 52px;
+  padding: 0 20px;
+  font-size: 17px;
+}
+
+.ob-actions {
+  background: linear-gradient(to top, var(--cream) 70%, transparent);
+}

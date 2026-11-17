@@ -46,6 +46,14 @@ export const notInterested = (day: number, id: string) => (s: AppState): AppStat
   return { ...next, notInterested: [...new Set([...next.notInterested, id])] };
 };
 
+/** Undo a save or pass from the stack: the piece goes back where it was. */
+export const undoAct = (day: number, id: string, kind: 'save' | 'pass') => (s: AppState): AppState => ({
+  ...s,
+  handActed: { ...s.handActed, [day]: (s.handActed[day] ?? []).filter((x) => x !== id) },
+  saved: kind === 'save' ? s.saved.filter((x) => x.itemId !== id) : s.saved,
+  notInterested: kind === 'pass' ? s.notInterested.filter((x) => x !== id) : s.notInterested,
+});
+
 export const openItem = (day: number, id: string) => (s: AppState): AppState => ({
   ...markActed(s, day, id),
   pendingFinish: id,

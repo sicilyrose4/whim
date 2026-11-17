@@ -237,3 +237,84 @@
 .finish-note-label {
   font-size: 15px;
 }
+
+/* ── The cream look: sheets are sand with big rounded tops (Figma 152:142) ── */
+.sheet {
+  background: var(--sand);
+  border: none;
+  color: var(--charcoal);
+}
+
+@media all {
+  .sheet,
+  .drawer {
+    border-radius: 39px 39px 0 0;
+    border: none;
+  }
+}
+
+.sheet::backdrop {
+  background: rgba(30, 35, 40, 0.18);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.sheet-body,
+.drawer-body {
+  padding-left: 40px;
+  padding-right: 40px;
+  padding-top: 32px;
+}
+
+.sheet-h,
+.drawer-title {
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--charcoal);
+}
+
+.sheet-h em {
+  font-style: normal;
+  color: var(--bark);
+}
+
+.sheet-note {
+  background: var(--cream);
+  border-color: transparent;
+}
+
+.sheet-note:focus-visible {
+  border-color: var(--bark);
+}
+
+.sheet .icon-btn {
+  border-color: transparent;
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.sheet .icon-btn:hover {
+  background: var(--bark-deep);
+  color: var(--cream);
+}
+
+.tag {
+  border-color: var(--stone);
+  color: var(--bark-deep);
+}
+
+.drawer-note {
+  background: var(--cream);
+}
+
+.note-quote {
+  border-left-color: var(--sage-deep);
+}
+
+.drawer-actions {
+  border-top-color: rgba(65, 54, 46, 0.15);
+}
+
+.about p {
+  font-size: 16px;
+  line-height: 1.55;
+}

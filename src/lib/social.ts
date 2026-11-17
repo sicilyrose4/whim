@@ -9,6 +9,8 @@ export interface Comment {
   text: string;
   /** a soft colour for the avatar circle */
   tone: string;
+  /** a placeholder portrait (randomuser.me's free test photos); the tone shows if it doesn't load */
+  photo?: string;
   mine?: boolean;
 }
 
@@ -17,7 +19,7 @@ const NAMES = [
   'noor', 'felix', 'ada', 'marcus', 'yuki', 'dani', 'zoe', 'arlo', 'bea', 'cal', 'june', 'ravi',
 ];
 
-const TONES = ['#8C6E7E', '#6E7E8C', '#7E8C6E', '#8C7E6E', '#6E6E8C', '#8C6E6E', '#5E7A78', '#7A5E78'];
+const TONES = ['#41362E', '#968A82', '#C2C2A3']; // the avatar colours in Figma 152:142
 
 const ANY = [
   'I really liked this',
@@ -87,6 +89,12 @@ function seeded(key: string) {
 }
 
 /** made-up comments for a piece, newest first */
+/** The same commenter always gets the same face. */
+function photoFor(rand: () => number) {
+  const set = rand() < 0.5 ? 'women' : 'men';
+  return `https://randomuser.me/api/portraits/${set}/${Math.floor(rand() * 100)}.jpg`;
+}
+
 export function sampleComments(item: ContentItem): Comment[] {
   const rand = seeded(`c:${item.id}`);
   const pool = [...BY_FORMAT[item.format], ...ANY];
@@ -99,6 +107,7 @@ export function sampleComments(item: ContentItem): Comment[] {
       name: NAMES[Math.floor(rand() * NAMES.length)],
       text,
       tone: TONES[Math.floor(rand() * TONES.length)],
+      photo: photoFor(rand),
     });
   }
   return out;

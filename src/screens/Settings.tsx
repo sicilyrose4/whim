@@ -1,123 +1,90 @@
+import { ArrowLeft } from 'lucide-react';
 import { useApp } from '../lib/state';
-import { isPathDone } from '../lib/actions';
-import { FormatPicker, InterestPicker, ThemePicker } from '../components/Pickers';
+import { InterestPicker } from '../components/Pickers';
+import { FormatIcon, KIND_LABEL, type Kind } from '../components/FormatIcon';
 import { ALL_FORMATS } from '../data/interests';
+import type { Format, TimeBudget } from '../lib/types';
 import './settings.css';
 
-export function Settings() {
-  const { state, day, dispatch } = useApp();
+const KIND_FORMATS: Record<Kind, Format[]> = {
+  video: ['video', 'documentary'],
+  audio: ['podcast'],
+  article: ['article', 'longread'],
+  book: ['book'],
+};
 
-  const reset = () => {
-    if (window.confirm('Reset Whim? This clears your interests, Shelf, paths, whims and notes, and starts onboarding again. This can’t be undone.')) {
-      dispatch({ type: 'reset' });
-    }
+const TIMES: { id: TimeBudget | null; label: string }[] = [
+  { id: null, label: 'Any length' },
+  { id: '10', label: '10 min' },
+  { id: '30', label: '30 min' },
+  { id: '60', label: 'An hour' },
+  { id: 'evening', label: 'An evening' },
+];
+
+/** Settings, from the ☰ menu: what you're curious about, and what your stack deals. */
+export function Settings({ onBack }: { onBack: () => void }) {
+  const { state, dispatch } = useApp();
+  const kinds = (Object.keys(KIND_FORMATS) as Kind[]).filter((k) => KIND_FORMATS[k].some((f) => state.formats.includes(f)));
+
+  const toggleKind = (k: Kind) => {
+    const on = kinds.includes(k);
+    let next = on ? state.formats.filter((f) => !KIND_FORMATS[k].includes(f)) : [...state.formats, ...KIND_FORMATS[k]];
+    if (!next.length) next = [...ALL_FORMATS]; // never nothing at all
+    dispatch({ type: 'patch', patch: { formats: [...new Set(next)] } });
   };
-
-  const stats = [
-    { n: state.finished.length, label: state.finished.length === 1 ? 'thing finished' : 'things finished' },
-    { n: state.finished.filter((f) => f.note).length, label: 'notes written' },
-    { n: state.paths.filter(isPathDone).length, label: 'paths completed' },
-    { n: state.whims.length, label: 'whims caught' },
-  ];
 
   return (
     <div className="settings rise">
-      <header className="masthead">
-        <h1 className="masthead-h">Settings</h1>
-        <p className="masthead-sub">Everything here saves as you go. Changes to interests or formats reshuffle the cards you haven’t played yet.</p>
-      </header>
+      <div className="settings-top">
+        <button className="settings-back" onClick={onBack} aria-label="Back">
+          <ArrowLeft size={24} strokeWidth={1.6} aria-hidden="true" />
+        </button>
+        <h1 className="settings-title">Settings</h1>
+      </div>
+      <p className="settings-sub">Changes save as you go and reshuffle the pieces in your stack you haven’t seen yet.</p>
 
-      <nav className="settings-toc" aria-label="Settings sections">
-        {[
-          ['set-progress', 'Progress'],
-          ['set-interests', 'Interests'],
-          ['set-formats', 'Formats'],
-          ['set-look', 'Look'],
-          ['set-demo', 'Demo tools'],
-        ].map(([id, label]) => (
-          <button
-            key={id}
-            type="button"
-            onClick={() => {
-              const el = document.getElementById(id);
-              el?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-              el?.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true });
-            }}
-          >
-            {label}
-          </button>
-        ))}
-      </nav>
-
-      <section id="set-progress" className="settings-block" aria-labelledby="progress-h">
-        <h2 id="progress-h" className="settings-h" tabIndex={-1}>Your quiet tally</h2>
-        <p className="muted settings-note">No streaks, nothing to keep up. Just what you’ve spent time on.</p>
-        <dl className="stats">
-          {stats.map((s) => (
-            <div key={s.label} className="stat">
-              <dt className="stat-label">{s.label}</dt>
-              <dd className="stat-n">{s.n}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
-
-      <section id="set-interests" className="settings-block" aria-labelledby="interests-h">
-        <h2 id="interests-h" className="settings-h" tabIndex={-1}>What you’re curious about</h2>
+      <section className="settings-block" aria-labelledby="interests-h">
+        <h2 id="interests-h" className="settings-h">Interests</h2>
         <InterestPicker
           interests={state.interests}
           custom={state.customInterests}
           idPrefix="set"
           onChange={(interests, customInterests) => {
-            // keep at least one interest so hands always have something to lean on
+            // keep at least one interest so the stack always has something to lean on
             if (interests.length + customInterests.length === 0) return;
             dispatch({ type: 'patch', patch: { interests, customInterests } });
           }}
         />
       </section>
 
-      <section id="set-formats" className="settings-block" aria-labelledby="formats-h">
-        <h2 id="formats-h" className="settings-h" tabIndex={-1}>How you like to take things in</h2>
-        <FormatPicker
-          formats={state.formats}
-          onChange={(formats) => dispatch({ type: 'patch', patch: { formats: formats.length ? formats : [...ALL_FORMATS] } })}
-        />
-      </section>
-
-      <section id="set-look" className="settings-block" aria-labelledby="look-h">
-        <h2 id="look-h" className="settings-h" tabIndex={-1}>Look</h2>
-        <ThemePicker
-          theme={state.theme}
-          accent={state.accent}
-          onTheme={(theme) => dispatch({ type: 'patch', patch: { theme } })}
-          onAccent={(accent) => dispatch({ type: 'patch', patch: { accent } })}
-        />
-      </section>
-
-      <section id="set-demo" className="settings-block" aria-labelledby="demo-h">
-        <h2 id="demo-h" className="settings-h" tabIndex={-1}>Demo tools</h2>
-        <p className="muted settings-note">For presenting: the daily stack moves on a day at a time.</p>
-        <div className="settings-row">
-          <div>
-            <p>Skip ahead a day</p>
-            <p className="meta">
-              Day {day + 1}
-              {state.dayOffset > 0 ? ` · ${state.dayOffset} skipped` : ''}
-            </p>
+      <section className="settings-block" aria-labelledby="formats-h">
+        <h2 id="formats-h" className="settings-h">Formats &amp; time</h2>
+        <fieldset className="settings-field">
+          <legend className="settings-legend">Show me</legend>
+          <div className="pill-row">
+            {(Object.keys(KIND_FORMATS) as Kind[]).map((k) => (
+              <button key={k} className="pill" aria-pressed={kinds.includes(k)} onClick={() => toggleKind(k)}>
+                <FormatIcon kind={k} className="pill-icon" />
+                {KIND_LABEL[k]}
+              </button>
+            ))}
           </div>
-          <button className="btn btn-ghost" onClick={() => dispatch({ type: 'skipDay' })}>
-            Next day →
-          </button>
-        </div>
-        <div className="settings-row">
-          <div>
-            <p>Reset demo data</p>
-            <p className="meta">Clears everything and restarts onboarding</p>
+        </fieldset>
+        <fieldset className="settings-field">
+          <legend className="settings-legend">I usually have</legend>
+          <div className="pill-row">
+            {TIMES.map((t) => (
+              <button
+                key={t.label}
+                className="pill"
+                aria-pressed={state.timeBudget === t.id}
+                onClick={() => dispatch({ type: 'patch', patch: { timeBudget: t.id } })}
+              >
+                {t.label}
+              </button>
+            ))}
           </div>
-          <button className="btn btn-ghost btn-danger" onClick={reset}>
-            Reset
-          </button>
-        </div>
+        </fieldset>
       </section>
     </div>
   );

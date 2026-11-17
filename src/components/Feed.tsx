@@ -7,14 +7,16 @@ import {
   type PointerEvent,
   type WheelEvent,
 } from 'react';
-import { ArrowUpRight, Bookmark, Lock, Shuffle, X } from 'lucide-react';
 import { useApp } from '../lib/state';
 import { getItem, hasRealUrl } from '../lib/library';
 import { reasonParts } from '../lib/generator/LocalTagGenerator';
-import { notInterested, openItem, refreshHand, saveForLater, toggleLike } from '../lib/actions';
-import { formatInfo, lengthLabel } from '../lib/format';
+import { notInterested, openItem, saveForLater, undoAct } from '../lib/actions';
+import { formatInfo } from '../lib/format';
 import { thumbFor } from '../lib/thumbs';
-import { canReact, CommentForm, CommentIcon, CommentList, HeartIcon, useComments, useLikes } from './Reactions';
+import { FormatIcon } from './FormatIcon';
+import arrowLight from '../assets/brand/arrow-light.svg';
+import xIcon from '../assets/brand/x.svg';
+import bookmarkIcon from '../assets/brand/bookmark.svg';
 import type { ContentItem } from '../lib/types';
 import './feed.css';
 
@@ -66,14 +68,18 @@ function pageStyle(k: number, p: number, dragging: boolean): CSSProperties {
   };
 }
 
-interface Props {
-  onGoShelf: () => void;
-  /** tells the app when the comments sheet covers the bottom of the screen */
-  onSheet: (open: boolean) => void;
+/** "30 minutes", "1 hr 20 min", "about 6 hours" */
+function minutesLabel(item: ContentItem): string {
+  const m = item.minutes;
+  if (item.format === 'book') return `about ${Math.round(m / 60)} hours`;
+  if (m < 60) return `${m} minutes`;
+  const h = Math.floor(m / 60);
+  const r = m % 60;
+  return r ? `${h} hr ${r} min` : h === 1 ? '1 hour' : `${h} hours`;
 }
 
 /** My stack as a full-screen feed (Figma 137:2358): one piece per screen, swipe up for the next. */
-export function Feed({ onGoShelf, onSheet }: Props) {
+export function Feed() {
   const { state, day, dispatch } = useApp();
   const hand = state.hands[day] ?? [];
   const acted = state.handActed[day] ?? [];
@@ -81,17 +87,35 @@ export function Feed({ onGoShelf, onSheet }: Props) {
 
   const [index, setIndex] = useState(0);
   const [exiting, setExiting] = useState<{ id: string; kind: Exit } | null>(null);
-  const [commentsFor, setCommentsFor] = useState<string | null>(null);
-  const [sheetTop, setSheetTop] = useState(380);
+  const [toast, setToast] = useState<{ id: string; kind: 'save' | 'pass'; title: string } | null>(null);
+  const toastTimer = useRef<number>();
+  const comeBack = useRef<string | null>(null);
   const [announce, setAnnounce] = useState('');
   const feed = useRef<HTMLDivElement>(null);
   const reduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const last = live.length; // the end-of-stack page
 
-  // a piece that leaves the stack can leave the index past the end
+  // a piece that leaves the stack can leave the index past the end; an undone one comes back into view
   useEffect(() => {
+    if (comeBack.current) {
+      const i = live.findIndex((x) => x.id === comeBack.current);
+      comeBack.current = null;
+      if (i >= 0) return setIndex(i);
+    }
     if (index > last) setIndex(last);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [index, last]);
+
+  useEffect(() => () => window.clearTimeout(toastTimer.current), []);
+
+  const undo = () => {
+    if (!toast) return;
+    window.clearTimeout(toastTimer.current);
+    comeBack.current = toast.id;
+    dispatch({ type: 'update', fn: undoAct(day, toast.id, toast.kind) });
+    setAnnounce(`Undone. “${toast.title}” is back in your stack.`);
+    setToast(null);
+  };
 
   // ── moving between pieces: drag, flick, wheel or keys; each move is one animated step ──
   const [drag, setDrag] = useState(0); // fraction of the screen, negative = pulling up
@@ -104,7 +128,6 @@ export function Feed({ onGoShelf, onSheet }: Props) {
   const go = (d: number) => setIndex((i) => Math.min(last, Math.max(0, i + d)));
 
   const onPointerDown = (e: PointerEvent) => {
-    if (commentsFor) return;
     gesture.current = { y: e.clientY, x: e.clientX, t: e.timeStamp, lastY: e.clientY, lastT: e.timeStamp, active: false };
   };
   const onPointerMove = (e: PointerEvent) => {
@@ -140,7 +163,6 @@ export function Feed({ onGoShelf, onSheet }: Props) {
     window.setTimeout(() => (justDragged.current = false), 0);
   };
   const onWheel = (e: WheelEvent) => {
-    if (commentsFor) return;
     const now = performance.now();
     if (now < wheelLock.current) return;
     wheelSum.current += e.deltaY;
@@ -151,7 +173,7 @@ export function Feed({ onGoShelf, onSheet }: Props) {
     }
   };
   const onKey = (e: ReactKeyboardEvent) => {
-    if (commentsFor || (e.target as HTMLElement).closest('input, textarea')) return;
+    if ((e.target as HTMLElement).closest('input, textarea')) return;
     if (['ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); go(1); }
     if (['ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); go(-1); }
   };
@@ -166,10 +188,15 @@ export function Feed({ onGoShelf, onSheet }: Props) {
       if (kind === 'pass') dispatch({ type: 'update', fn: notInterested(day, item.id) });
       if (kind === 'open') dispatch({ type: 'update', fn: openItem(day, item.id) });
       setExiting(null);
+      if (kind !== 'open') {
+        setToast({ id: item.id, kind, title: item.title });
+        window.clearTimeout(toastTimer.current);
+        toastTimer.current = window.setTimeout(() => setToast(null), 4500);
+      }
     };
     setAnnounce(
       kind === 'save'
-        ? `Saved “${item.title}” to your Shelf.`
+        ? `Saved “${item.title}”.`
         : kind === 'pass'
           ? `Won’t show “${item.title}” again.`
           : `Opened “${item.title}” in a new tab.`,
@@ -181,28 +208,11 @@ export function Feed({ onGoShelf, onSheet }: Props) {
     }
   };
 
-  const openComments = (id: string, page: HTMLElement) => {
-    // the sheet rises to just under the shrunken picture: heading + 17px + 146px picture + 13px (Figma)
-    const head = page.querySelector('.feed-head');
-    if (head) setSheetTop(head.getBoundingClientRect().bottom + 17 + 146 + 13);
-    setCommentsFor(id);
-    onSheet(true);
-  };
-  const closeComments = () => {
-    setCommentsFor(null);
-    onSheet(false);
-  };
-
-  // leaving the screen with the sheet open shouldn't leave the tab bar hidden
-  useEffect(() => () => onSheet(false), [onSheet]);
-
-  const savedToday = acted.filter((id) => state.saved.some((s) => s.itemId === id)).length;
-
   return (
     <div className="feed-wrap">
       <div
         ref={feed}
-        className={`feed${commentsFor ? ' feed-locked' : ''}`}
+        className="feed"
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
@@ -231,10 +241,7 @@ export function Feed({ onGoShelf, onSheet }: Props) {
             isCurrent={i === index}
             style={pageStyle(i - index, drag, dragging)}
             exit={exiting?.id === item.id ? exiting.kind : null}
-            commenting={commentsFor === item.id}
             onAct={(kind) => act(item, kind)}
-            onComments={(page) => openComments(item.id, page)}
-            onCloseComments={closeComments}
           />
         ))}
 
@@ -244,33 +251,15 @@ export function Feed({ onGoShelf, onSheet }: Props) {
           style={pageStyle(last - index, drag, dragging)}
           {...(index < live.length ? { inert: '' } : {})}
         >
-          <h2 id="feed-end-h" className="feed-end-h">That’s the end of today’s stack.</h2>
-          <p className="feed-end-sub">
-            {hand.length === 0
-              ? 'Nothing fits right now. Try a fresh stack.'
-              : savedToday
-                ? `${savedToday} saved for later. Want a few more?`
-                : 'Go enjoy the thing you picked, or deal a fresh stack.'}
-          </p>
-          <div className="feed-end-actions">
-            <button
-              className="btn feed-refresh"
-              onClick={() => {
-                dispatch({ type: 'update', fn: refreshHand(day) });
-                setIndex(0);
-              }}
-            >
-              <Shuffle size={18} aria-hidden="true" /> Refresh stack
-            </button>
-            {state.saved.length > 0 && (
-              <button className="btn btn-ghost feed-shelf" onClick={onGoShelf}>Visit your Shelf</button>
-            )}
-          </div>
+          <h2 id="feed-end-h" className="feed-end-h">That’s the end</h2>
         </section>
       </div>
 
-      {commentsFor && getItem(commentsFor) && (
-        <CommentsSheet item={getItem(commentsFor)!} top={sheetTop} onClose={closeComments} />
+      {toast && (
+        <div className="feed-toast" role="status">
+          <span>{toast.kind === 'save' ? 'Saved' : 'Passed'}</span>
+          <button className="feed-toast-undo" onClick={undo}>Undo</button>
+        </div>
       )}
 
       <p className="visually-hidden" aria-live="polite">{announce}</p>
@@ -283,49 +272,28 @@ function FeedPage({
   isCurrent,
   style,
   exit,
-  commenting,
   onAct,
-  onComments,
-  onCloseComments,
 }: {
   item: ContentItem;
   isCurrent: boolean;
   style: CSSProperties;
   exit: Exit | null;
-  commenting: boolean;
   onAct: (kind: Exit) => void;
-  onComments: (page: HTMLElement) => void;
-  onCloseComments: () => void;
 }) {
-  const { state, dispatch } = useApp();
+  const { state } = useApp();
   const [broken, setBroken] = useState(false);
-  const page = useRef<HTMLElement>(null);
   const fi = formatInfo(item);
   const thumb = broken ? undefined : thumbFor(item.id);
   const reason = reasonParts(item, state);
-  const { liked, count: likes } = useLikes(item);
-  const comments = useComments(item).length;
-  // hearts and comments open up once you've finished it; until then the counts are just to look at
-  const unlocked = canReact(state, item.id);
-  const [hint, setHint] = useState(false);
-  const hintTimer = useRef<number>();
-  const showHint = () => {
-    setHint(true);
-    window.clearTimeout(hintTimer.current);
-    hintTimer.current = window.setTimeout(() => setHint(false), 2400);
-  };
   // long titles step down so they still sit beside the Watch button
-  const titleSize = item.title.length > 34 ? 'is-long' : item.title.length > 16 ? 'is-mid' : '';
+  const titleSize = item.title.length > 34 ? 'is-long' : item.title.length > 14 ? 'is-mid' : '';
 
   return (
     <section
-      ref={page}
       style={style}
-      className={`feed-page${commenting ? ' is-commenting' : ''}${exit ? ` exit-${exit}` : ''}`}
+      className={`feed-page${exit ? ` exit-${exit}` : ''}`}
       aria-labelledby={`feed-title-${item.id}`}
       {...(isCurrent ? {} : { inert: '' })}
-      // tapping the top of the screen while comments are open closes them
-      onClick={commenting ? onCloseComments : undefined}
     >
       <div className="feed-card">
         <p className="feed-reason">
@@ -337,18 +305,11 @@ function FeedPage({
             <h2 id={`feed-title-${item.id}`} className={`feed-title ${titleSize}`}>{item.title}</h2>
             <p className="feed-by">
               {item.creator}
-              <span className="feed-src"> · {item.year ?? item.source}</span>
+              <span className="feed-src"> · {item.source}</span>
             </p>
           </div>
-          <button
-            className="feed-open"
-            onClick={(e) => {
-              e.stopPropagation();
-              onAct('open');
-            }}
-            disabled={!hasRealUrl(item)}
-          >
-            {fi.verb} <ArrowUpRight size={16.36} strokeWidth={1.36} aria-hidden="true" />
+          <button className="feed-open" onClick={() => onAct('open')} disabled={!hasRealUrl(item)}>
+            {fi.verb} <img src={arrowLight} width={16.36} height={16.36} alt="" />
             <span className="visually-hidden">(opens in a new tab)</span>
           </button>
         </div>
@@ -365,124 +326,28 @@ function FeedPage({
                 onError={() => setBroken(true)}
               />
             ) : (
-              <span className="feed-frame-label" aria-hidden="true">{fi.label}</span>
+              <FormatIcon item={item} className="feed-frame-icon" />
             )}
           </div>
 
-          {/* comments and hearts, up the right side of the picture */}
-          <div className="feed-social">
-            <button
-              className="feed-social-btn"
-              onClick={(e) => {
-                e.stopPropagation();
-                if (page.current) onComments(page.current);
-              }}
-              aria-label={`${comments} comments`}
-            >
-              <span className="feed-count">{comments}</span>
-              <CommentIcon size={0.725} />
+          <div className="feed-actions">
+            <button className="feed-pass" onClick={() => onAct('pass')} aria-label="Not interested">
+              <img src={xIcon} width={25.875} height={25.875} alt="" />
             </button>
-            <button
-              className={`feed-social-btn${liked ? ' is-liked' : ''}${unlocked ? '' : ' is-locked'}`}
-              onClick={(e) => {
-                e.stopPropagation();
-                if (unlocked) dispatch({ type: 'update', fn: toggleLike(item.id) });
-                else showHint();
-              }}
-              aria-pressed={unlocked ? liked : undefined}
-              aria-label={unlocked ? `Like, ${likes} likes` : `${likes} likes. You can like it after you’ve finished it.`}
-            >
-              <span className="feed-count">{likes}</span>
-              <HeartIcon outline={!liked} size={0.69} />
+            <button className="feed-save" onClick={() => onAct('save')} aria-label="Save for later">
+              <img src={bookmarkIcon} width={57.5} height={57.5} alt="" />
             </button>
-            {hint && (
-              <p className="feed-hint" role="status">
-                {fi.verb} it first, then you can like it
-              </p>
-            )}
           </div>
-        </div>
-
-        <div className="feed-actions">
-          <button className="feed-pass" onClick={() => onAct('pass')} aria-label="Not interested">
-            <X size={26} strokeWidth={2} aria-hidden="true" />
-          </button>
-          <button className="feed-save" onClick={() => onAct('save')} aria-label="Save for later">
-            <Bookmark size={26} strokeWidth={2} aria-hidden="true" />
-          </button>
         </div>
 
         <div className="feed-body">
-          <p className="feed-len">{lengthLabel(item)}</p>
+          <p className="feed-len">
+            <FormatIcon item={item} className="feed-len-icon" label />
+            {minutesLabel(item)}
+          </p>
           <p className="feed-blurb">{item.blurb}</p>
         </div>
       </div>
-    </section>
-  );
-}
-
-/** The dark comments sheet (Figma "stack screen comments"). Drag it down, tap above it, or press Escape to close. */
-function CommentsSheet({ item, top, onClose }: { item: ContentItem; top: number; onClose: () => void }) {
-  const { state } = useApp();
-  const [drag, setDrag] = useState(0);
-  const dragStart = useRef<number | null>(null);
-  const closeBtn = useRef<HTMLButtonElement>(null);
-
-  const list = useComments(item);
-  const unlocked = canReact(state, item.id);
-  const verb = formatInfo(item).verb;
-
-  // focus the sheet once when it opens; Escape closes it
-  const closeRef = useRef(onClose);
-  closeRef.current = onClose;
-  useEffect(() => {
-    closeBtn.current?.focus({ preventScroll: true });
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && closeRef.current();
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, []);
-
-  const onDown = (e: PointerEvent) => {
-    dragStart.current = e.clientY;
-    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-  };
-  const onMove = (e: PointerEvent) => {
-    if (dragStart.current !== null) setDrag(Math.max(0, e.clientY - dragStart.current));
-  };
-  const onUp = () => {
-    if (dragStart.current === null) return;
-    dragStart.current = null;
-    if (drag > 80) onClose();
-    setDrag(0);
-  };
-
-  const style = { '--sheet-top': `${top}px`, transform: drag ? `translateY(${drag}px)` : undefined, transition: drag ? 'none' : undefined } as CSSProperties;
-
-  return (
-    <section className="comments" style={style} role="dialog" aria-modal="false" aria-label={`Comments on ${item.title}`}>
-      <button
-        ref={closeBtn}
-        className="comments-grab"
-        onClick={onClose}
-        onPointerDown={onDown}
-        onPointerMove={onMove}
-        onPointerUp={onUp}
-        onPointerCancel={onUp}
-        aria-label="Close comments"
-      >
-        <span aria-hidden="true" />
-      </button>
-
-      <CommentList comments={list} />
-
-      {/* reading is open to everyone; adding yours waits until you've finished it */}
-      {unlocked ? (
-        <CommentForm item={item} id="comment-input" />
-      ) : (
-        <p className="comments-locked">
-          <Lock size={15} aria-hidden="true" /> {verb} it first, then add yours.
-        </p>
-      )}
     </section>
   );
 }

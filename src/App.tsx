@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useApp } from './lib/state';
-import { isWhimReady, setWhimMatches } from './lib/actions';
+import { setWhimMatches } from './lib/actions';
 import { generator } from './lib/generator';
 import { Onboarding } from './onboarding/Onboarding';
 import { Shell, type Route } from './components/Shell';
@@ -11,6 +11,7 @@ import { Shelf } from './screens/Shelf';
 import { Paths } from './screens/Paths';
 import { Whims } from './screens/Whims';
 import { CaptureSheet } from './components/CaptureSheet';
+import { About } from './components/About';
 import type { Whim } from './lib/types';
 
 const ROUTES: Route[] = ['today', 'shelf', 'paths', 'history', 'whims', 'settings'];
@@ -21,11 +22,10 @@ function readHash(): Route {
 }
 
 export default function App() {
-  const { state, day, dispatch } = useApp();
+  const { state, dispatch } = useApp();
   const [route, setRoute] = useState<Route>(readHash);
   const [captureOpen, setCaptureOpen] = useState(false);
-  // a sheet covering the bottom of the screen (comments) tucks the tab bar away
-  const [sheetOpen, setSheetOpen] = useState(false);
+  const [aboutOpen, setAboutOpen] = useState(false);
   const [pathSeed, setPathSeed] = useState<{ topic: string; whimId: string } | null>(null);
 
   useEffect(() => {
@@ -36,7 +36,7 @@ export default function App() {
 
   // Each screen gets its own tab title (also announced by screen readers on navigation).
   useEffect(() => {
-    const names: Record<Route, string> = { today: 'My stack', shelf: 'Shelf', paths: 'Paths', history: 'History', whims: 'Whims', settings: 'Settings' };
+    const names: Record<Route, string> = { today: 'My stack', shelf: 'Saved', paths: 'Paths', history: 'History', whims: 'Whims', settings: 'Settings' };
     document.title = state.onboarded ? `${names[route]} · Whim` : 'Whim · Follow a passing curiosity';
   }, [route, state.onboarded]);
 
@@ -65,23 +65,32 @@ export default function App() {
     navigate('paths');
   };
 
-  // quiet counts beside nav items
-  const badges = {
-    whims: state.whims.filter((w) => isWhimReady(w) && day - w.createdDay <= 3 && !w.pathStarted).length,
+  const startOver = () => {
+    if (window.confirm('Start over? This clears your interests, saved pieces, paths, whims and notes, and begins again. It can’t be undone.')) {
+      dispatch({ type: 'reset' });
+      window.location.hash = '/today';
+    }
   };
 
   if (!state.onboarded) return <Onboarding />;
 
   return (
-    <Shell route={route} onNavigate={navigate} badges={badges} hideTabs={route === 'today' && sheetOpen}>
-      {route === 'today' && <Today onGoShelf={() => navigate('shelf')} onSheet={setSheetOpen} />}
+    <Shell
+      route={route}
+      onNavigate={navigate}
+      onStartOver={startOver}
+      onAbout={() => setAboutOpen(true)}
+      hideTabs={route === 'settings'}
+    >
+      {route === 'today' && <Today />}
       {(route === 'shelf' || route === 'history') && (
-        <Shelf view={route === 'shelf' ? 'saved' : 'finished'} onGoToday={() => navigate('today')} onNavigate={navigate} />
+        <Shelf onGoToday={() => navigate('today')} />
       )}
       {route === 'paths' && <Paths seed={pathSeed} onSeedUsed={() => setPathSeed(null)} />}
       {route === 'whims' && <Whims onCapture={() => setCaptureOpen(true)} onMakePath={makePath} />}
-      {route === 'settings' && <Settings />}
+      {route === 'settings' && <Settings onBack={() => window.history.length > 1 ? window.history.back() : navigate('today')} />}
       <FinishDialog />
+      <About open={aboutOpen} onClose={() => setAboutOpen(false)} />
       <CaptureSheet open={captureOpen} onClose={() => setCaptureOpen(false)} />
     </Shell>
   );

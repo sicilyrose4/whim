@@ -4,10 +4,18 @@ import { useApp } from '../lib/state';
 import { ALL_FORMATS } from '../data/interests';
 import type { Format } from '../lib/types';
 import { Wordmark } from '../components/Wordmark';
-import { FormatPicker, InterestPicker, ThemePicker } from '../components/Pickers';
+import { InterestPicker } from '../components/Pickers';
+import { FormatIcon, KIND_LABEL, type Kind } from '../components/FormatIcon';
 import './onboarding.css';
 
-type Step = 0 | 1 | 2 | 3;
+type Step = 0 | 1 | 2;
+
+const KIND_FORMATS: Record<Kind, Format[]> = {
+  video: ['video', 'documentary'],
+  audio: ['podcast'],
+  article: ['article', 'longread'],
+  book: ['book'],
+};
 
 const DRIFTING_CURIOSITIES = [
   'why do cats purr?',
@@ -71,13 +79,13 @@ export function Onboarding() {
           <Wordmark size="xl" />
           <h1 className="ob-tagline">Follow a passing curiosity.</h1>
           <p className="ob-lede">
-            A small, finite hand of things worth your time each day: articles, podcasts, films and
+            A small, finite stack of things worth your time each day: articles, podcasts, films and
             books chosen around what you’re curious about. When it’s done, it’s done.
           </p>
           <button className="btn btn-primary ob-begin" onClick={() => setStep(1)}>
             Begin
           </button>
-          <p className="meta ob-welcome-meta">Three quick questions · about a minute</p>
+          <p className="meta ob-welcome-meta">Two quick questions · under a minute</p>
         </div>
       </main>
     );
@@ -98,7 +106,7 @@ export function Onboarding() {
         <p className="meta ob-progress" aria-live="polite">
           <span className="visually-hidden">Step </span>
           {step} <span aria-hidden="true">/</span>
-          <span className="visually-hidden"> of </span> 3
+          <span className="visually-hidden"> of </span> 2
         </p>
       </header>
 
@@ -132,37 +140,33 @@ export function Onboarding() {
       {step === 2 && (
         <section className="ob-step rise" aria-labelledby="ob-formats-h">
           <h1 id="ob-formats-h" className="ob-h">How do you like to take things in?</h1>
-          <p className="ob-sub">Choose one or all. You can change this anytime from the top of Today.</p>
+          <p className="ob-sub">Choose one or all. You can change this anytime in Settings.</p>
 
-          <FormatPicker formats={formats} onChange={setFormats} animate />
+          <div className="pill-row ob-kinds">
+            {(Object.keys(KIND_FORMATS) as Kind[]).map((k) => {
+              const on = KIND_FORMATS[k].some((f) => formats.includes(f));
+              return (
+                <button
+                  key={k}
+                  className="pill"
+                  aria-pressed={on}
+                  onClick={() =>
+                    setFormats(on ? formats.filter((f) => !KIND_FORMATS[k].includes(f)) : [...new Set([...formats, ...KIND_FORMATS[k]])])
+                  }
+                >
+                  <FormatIcon kind={k} className="pill-icon" />
+                  {KIND_LABEL[k]}
+                </button>
+              );
+            })}
+          </div>
 
           <div className="ob-actions">
             <p className="meta" aria-live="polite">
-              {formats.length === 0 ? 'Choose at least one' : allFormats ? 'Everything' : `${formats.length} of 6`}
+              {formats.length === 0 ? 'Choose at least one' : allFormats ? 'Everything' : 'A few kinds'}
             </p>
-            <button className="btn btn-primary" disabled={formats.length === 0} onClick={() => setStep(3)}>
-              Continue
-            </button>
-          </div>
-        </section>
-      )}
-
-      {step === 3 && (
-        <section className="ob-step rise" aria-labelledby="ob-look-h">
-          <h1 id="ob-look-h" className="ob-h">Make it yours.</h1>
-          <p className="ob-sub">Pick a mood and an accent color. You can change these later in Settings.</p>
-
-          <ThemePicker
-            theme={state.theme}
-            accent={state.accent}
-            onTheme={(t) => dispatch({ type: 'patch', patch: { theme: t } })}
-            onAccent={(ac) => dispatch({ type: 'patch', patch: { accent: ac } })}
-          />
-
-          <div className="ob-actions">
-            <span />
-            <button className="btn btn-primary" onClick={finish}>
-              Deal my first hand
+            <button className="btn btn-primary" disabled={formats.length === 0} onClick={finish}>
+              Deal my first stack
             </button>
           </div>
         </section>

@@ -13,7 +13,7 @@ export const canReact = (state: AppState, id: string) => state.finished.some((f)
 export function useComments(item: ContentItem): Comment[] {
   const { state } = useApp();
   const mine: Comment[] = (state.comments?.[item.id] ?? [])
-    .map((c, i) => ({ id: `${item.id}-m${i}`, name: 'you', text: c.text, tone: '#D667AB', mine: true }))
+    .map((c, i) => ({ id: `${item.id}-m${i}`, name: 'you', text: c.text, tone: '#A1A486', mine: true }))
     .reverse();
   return [...mine, ...sampleComments(item)];
 }
@@ -56,7 +56,17 @@ export function CommentList({ comments, className = '' }: { comments: Comment[];
       {comments.map((c) => (
         <li key={c.id} className={`comment${c.mine ? ' is-mine' : ''}`}>
           <span className="comment-avatar" style={{ background: c.tone }} aria-hidden="true">
-            {c.name[0].toUpperCase()}
+            {c.photo && (
+              <img
+                src={c.photo}
+                alt=""
+                width={34}
+                height={34}
+                loading="lazy"
+                referrerPolicy="no-referrer"
+                onError={(e) => (e.currentTarget.style.display = 'none')}
+              />
+            )}
           </span>
           <p className="comment-text">
             <span className="visually-hidden">{c.name}: </span>

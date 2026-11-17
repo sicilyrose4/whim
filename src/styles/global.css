@@ -317,65 +317,71 @@ a {
   }
 }
 
-/* ── Blossom (pink) look: details from the Figma redesign ── */
-[data-theme='blossom'] .btn-primary {
-  background: var(--ink);
-  color: var(--surface);
-}
-
-[data-theme='blossom'] .btn-primary:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--ink) 82%, var(--accent));
-}
-
-/* Muted text is a deep plum on the pink page; on white surfaces it stays the Figma grey. */
-[data-theme='blossom'] :is(.sheet, .card, .path-card, .path-preview, .shelf-card, .stat, .theme-card,
-  .pill, .seg-btn[aria-pressed='true'], .field, .path-field, .capture-input, .capture-inline, .ob-back, .nav-arrow) {
-  --muted: #5E6872;
-}
-
-/* ── Phone only (Figma 137:2358): the app fills the screen edge to edge ── */
+/* ── The cream look (Figma 139:2380): one palette, earthy browns and sage ── */
 :root {
   --app-w: 100vw;
+  --cream: #F8F4F0;
+  --sand: #E8E2DD;
+  --sage: #C2C2A3;
+  --sage-deep: #A1A486;
+  --bark: #574233;
+  --bark-deep: #41362E;
+  --stone: #968A82;
+  --pebble: #B0A59A;
+  --moss-ink: #2D3529;
+  --charcoal: #1E2328;
 }
 
 #root {
   position: relative;
 }
 
-/* Blossom: the peach-to-lavender wash, with two soft blurred ovals (Figma ellipses 6 and 7) */
-html[data-theme='blossom'],
-[data-theme='blossom'] body {
-  background: linear-gradient(180deg, #F2DAD5 0%, #DDDAF2 100%) fixed;
-  background-color: #E8DAE4;
+html,
+body {
+  background: var(--cream);
 }
 
-[data-theme='blossom'] .haze {
-  inset: 0 auto 0 50%;
-  width: min(100vw, var(--app-w));
-  transform: translateX(-50%);
+.haze {
+  display: none;
 }
 
-[data-theme='blossom'] .haze::before,
-[data-theme='blossom'] .haze::after {
-  width: 229px;
-  height: 301px;
-  border-radius: 50%;
-  filter: blur(32px);
-  opacity: 1;
-  animation: none;
+.btn-primary {
+  background: var(--charcoal);
+  color: var(--cream);
 }
 
-[data-theme='blossom'] .haze::before {
-  background: #FFEEEB;
-  top: 61px;
-  left: -111px;
-  right: auto;
+.btn-primary:hover:not(:disabled) {
+  background: var(--bark-deep);
 }
 
-[data-theme='blossom'] .haze::after {
-  background: #D1D0EC;
-  top: auto;
-  bottom: -11px;
-  left: auto;
-  right: -119px;
+.btn-primary:disabled {
+  background: var(--sand);
+  color: var(--stone);
+}
+
+.btn-ghost {
+  border-color: var(--bark-deep);
+  color: var(--bark-deep);
+}
+
+.btn-ghost:hover {
+  background: var(--bark-deep);
+  border-color: var(--bark-deep);
+  color: var(--cream);
+}
+
+.pill {
+  background: var(--sand);
+  border-color: transparent;
+  color: var(--bark-deep);
+}
+
+.pill:hover {
+  border-color: var(--bark-deep);
+}
+
+.pill[aria-pressed='true'] {
+  background: var(--bark-deep);
+  border-color: var(--bark-deep);
+  color: var(--cream);
 }

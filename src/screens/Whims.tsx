@@ -1,75 +1,76 @@
-import { Plus, Route as RouteIcon } from 'lucide-react';
+import { useState } from 'react';
+import { Plus } from 'lucide-react';
 import { useApp } from '../lib/state';
-import { isWhimReady, removeWhim } from '../lib/actions';
-import { WhimDeck } from '../components/WhimDeck';
-import type { Whim } from '../lib/types';
+import { getItem, hasRealUrl } from '../lib/library';
+import { markOpened, removeWhim } from '../lib/actions';
+import { ItemSheet } from '../components/ItemSheet';
+import { Tile } from './Shelf';
+import type { ContentItem, Whim } from '../lib/types';
+import './shelf.css';
 import './whims.css';
 
+/** Whims: questions you caught, each with the pieces Whim found for it as Saved-style tiles. */
 export function Whims({ onCapture, onMakePath }: { onCapture: () => void; onMakePath: (w: Whim) => void }) {
   const { state, dispatch } = useApp();
-  const ready = state.whims.filter(isWhimReady);
+  const [openId, setOpenId] = useState<string | null>(null);
 
-  const block = (w: Whim) => (
-    <section key={w.id} className="whim-block" aria-labelledby={`whim-h-${w.id}`}>
-      <div className="whim-block-head">
-        <h2 id={`whim-h-${w.id}`} className="whim-block-h">{w.text}</h2>
-        <div className="whim-block-actions">
-          {w.pathStarted ? (
-            <span className="whim-block-note">Path started</span>
-          ) : (
-            <button className="btn btn-text whim-block-btn" onClick={() => onMakePath(w)}>
-              <RouteIcon size={16} aria-hidden="true" /> Make it a path
-            </button>
-          )}
-          <button
-            className="btn btn-text whim-block-btn"
-            onClick={() => dispatch({ type: 'update', fn: removeWhim(w.id) })}
-          >
-            Let it go
-          </button>
-        </div>
-      </div>
-      {w.matchedItemIds.length > 0 ? (
-        <WhimDeck whim={w} />
-      ) : (
-        <p className="whim-block-none">
-          Nothing in Whim’s library speaks to this directly yet. A path can wander toward it through nearby ideas.
-        </p>
-      )}
-    </section>
-  );
+  const piecesFor = (w: Whim) =>
+    w.matchedItemIds
+      .filter((id) => !(w.actedItemIds ?? []).includes(id))
+      .map(getItem)
+      .filter(Boolean) as ContentItem[];
 
   return (
-    <div className="whims">
-      {/* the tab bar has no + button, so catching a whim starts here */}
-      <header className="whims-head">
-        <h1 className="masthead-h whims-h">Whims</h1>
-        {state.whims.length > 0 && (
-          <button className="btn btn-primary whims-catch" onClick={onCapture}>
-            <Plus size={18} aria-hidden="true" /> Catch a whim
-          </button>
-        )}
-      </header>
+    <div className="whims rise">
+      <h1 className="whims-h">Whims</h1>
+      <p className="whims-sub">A question crosses your mind? Catch it and Whim finds a few free things about it.</p>
+      <button className="btn btn-primary whims-catch" onClick={onCapture}>
+        <Plus size={18} aria-hidden="true" /> Catch a whim
+      </button>
 
-      {/* every whim's deck, one under another */}
-      <div className={`whims-main rise${ready.length ? ' whims-grid' : ''}`}>
-        {ready.length === 0 ? (
-          <section className="whims-empty">
-            <p className="whims-empty-h">
-              {state.whims.length === 0 ? 'Nothing caught yet.' : 'Nothing has come back yet.'}
-            </p>
-            <p>
-              {state.whims.length === 0
-                ? 'Next time a question crosses your mind, catch it with + Whim. Come back later to see a curated stack based on your whim.'
-                : 'Come back later to see a curated stack based on your whim.'}
-            </p>
-            <button className="btn btn-primary" onClick={onCapture}>Catch a whim</button>
-          </section>
-        ) : (
-          <div className="whims-col">{ready.map(block)}</div>
-        )}
-      </div>
+      {state.whims.length === 0 ? (
+        <p className="whims-empty">Nothing caught yet.</p>
+      ) : (
+        state.whims.map((w) => {
+          const pieces = piecesFor(w);
+          return (
+            <section key={w.id} className="whim" aria-labelledby={`whim-h-${w.id}`}>
+              <h2 id={`whim-h-${w.id}`} className="whim-h">{w.text}</h2>
+              <div className="whim-actions">
+                {w.pathStarted ? (
+                  <span className="whim-note">Path started</span>
+                ) : (
+                  <button className="whim-btn" onClick={() => onMakePath(w)}>Make it a path</button>
+                )}
+                <button className="whim-btn" onClick={() => dispatch({ type: 'update', fn: removeWhim(w.id) })}>
+                  Let it go
+                </button>
+              </div>
+              {pieces.length > 0 ? (
+                <ul className="tiles whim-tiles" aria-label={`Found for “${w.text}”`}>
+                  {pieces.map((item) => (
+                    <li key={item.id} className="tiles-li">
+                      <Tile
+                        item={item}
+                        onOpen={() => setOpenId(item.id)}
+                        onLink={() => hasRealUrl(item) && dispatch({ type: 'update', fn: markOpened(item.id) })}
+                      />
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="whim-none">
+                  {w.matchedItemIds.length
+                    ? 'You’ve been through everything found for this one.'
+                    : 'Still looking. A path can wander toward it through nearby ideas.'}
+                </p>
+              )}
+            </section>
+          );
+        })
+      )}
 
+      <ItemSheet itemId={openId} onClose={() => setOpenId(null)} />
     </div>
   );
 }

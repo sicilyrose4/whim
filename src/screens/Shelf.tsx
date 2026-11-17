@@ -1,178 +1,172 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Settings, Shuffle } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { Check } from 'lucide-react';
 import { useApp } from '../lib/state';
-import { getItem } from '../lib/library';
-import { daysAgoLabel } from '../lib/actions';
-import { metaLine } from '../lib/format';
-import { fitsTime } from '../lib/generator/ContentGenerator';
-import { FORMATS } from '../data/interests';
+import { getItem, hasRealUrl } from '../lib/library';
+import { markOpened } from '../lib/actions';
 import { ItemSheet } from '../components/ItemSheet';
-import type { ContentItem, Format, TimeBudget } from '../lib/types';
-import type { Route } from '../components/Shell';
+import { FormatIcon, kindOf, toneOf, type Kind } from '../components/FormatIcon';
+import arrowSmall from '../assets/brand/arrow-small.svg';
+import type { ContentItem } from '../lib/types';
 import './shelf.css';
 
-type View = 'saved' | 'finished';
+type Time = 'any' | '10' | '20' | '30' | '60' | 'evening';
 
-const TIMES: { id: TimeBudget | null; label: string }[] = [
-  { id: null, label: 'Any length' },
+const TIMES: { id: Time; label: string }[] = [
+  { id: 'any', label: 'Any' },
   { id: '10', label: '10 min' },
+  { id: '20', label: '20 min' },
   { id: '30', label: '30 min' },
-  { id: '60', label: 'An hour' },
+  { id: '60', label: '60 min' },
   { id: 'evening', label: 'An evening' },
 ];
 
-/** Shelf (saved for later) and History (finished) share this screen. */
-export function Shelf({ view, onGoToday, onNavigate }: { view: View; onGoToday: () => void; onNavigate: (r: Route) => void }) {
-  const { state, day } = useApp();
-  const [format, setFormat] = useState<Format | null>(null);
-  const [time, setTime] = useState<TimeBudget | null>(null);
-  const [openId, setOpenId] = useState<string | null>(null);
-  const [pickNote, setPickNote] = useState('');
+const KINDS: { id: Kind | 'all'; label: string }[] = [
+  { id: 'all', label: 'All content' },
+  { id: 'video', label: 'Video' },
+  { id: 'audio', label: 'Audio' },
+  { id: 'article', label: 'Articles' },
+  { id: 'book', label: 'Books' },
+];
 
-  const savedItems = useMemo(
-    () =>
-      state.saved
-        .map((s) => ({ entry: s, item: getItem(s.itemId) }))
-        .filter((x): x is { entry: typeof x.entry; item: ContentItem } => !!x.item),
-    [state.saved],
-  );
-  const finishedItems = useMemo(
+/** Does it fit the time you have? An evening is a few hours, or a sitting with a book. */
+const fits = (item: ContentItem, t: Time) =>
+  t === 'any' ? true : t === 'evening' ? item.minutes <= 240 || item.format === 'book' : item.format !== 'book' && item.minutes <= Number(t);
+
+/** 2d, 5d, 1w… */
+function ago(then: number, now: number) {
+  const d = Math.max(0, now - then);
+  if (d === 0) return 'today';
+  if (d < 7) return `${d}d`;
+  if (d < 30) return `${Math.floor(d / 7)}w`;
+  return `${Math.floor(d / 30)}mo`;
+}
+
+/** Saved (Figma 155:154): what you kept, as tiles, with what you've finished listed underneath. */
+export function Shelf({ onGoToday }: { onGoToday: () => void }) {
+  const { state, day, dispatch } = useApp();
+  const [time, setTime] = useState<Time>('any');
+  const [kind, setKind] = useState<Kind | 'all'>('all');
+  const [openId, setOpenId] = useState<string | null>(null);
+
+  const saved = useMemo(() => state.saved.map((s) => getItem(s.itemId)).filter(Boolean) as ContentItem[], [state.saved]);
+  const finished = useMemo(
     () =>
       state.finished
         .map((f) => ({ entry: f, item: getItem(f.itemId) }))
         .filter((x): x is { entry: typeof x.entry; item: ContentItem } => !!x.item),
     [state.finished],
   );
+  const shown = saved.filter((i) => fits(i, time) && (kind === 'all' || kindOf(i) === kind));
 
-  const source = view === 'saved' ? savedItems : finishedItems;
-  const formatsPresent = FORMATS.filter((f) => source.some((x) => x.item.format === f.id));
-  const filtered = source.filter(
-    (x) => (!format || x.item.format === format) && fitsTime(x.item, time),
-  );
-
-  const finishedThisMonth = state.finished.filter((f) => day - f.day < 30).length;
-
-  const pickOne = () => {
-    const pool = filtered.filter((x) => x.item.id !== openId);
-    if (!pool.length) return;
-    const choice = pool[Math.floor(Math.random() * pool.length)];
-    setPickNote(`Whim picked “${choice.item.title}”.`);
-    setOpenId(choice.item.id);
+  const openLink = (item: ContentItem) => {
+    if (!state.finished.some((f) => f.itemId === item.id)) dispatch({ type: 'update', fn: markOpened(item.id) });
   };
-
-  // a fresh set of filters for each screen
-  useEffect(() => {
-    setFormat(null);
-    setTime(null);
-  }, [view]);
 
   return (
     <div className="shelf rise">
-      <header className="masthead shelf-head">
-        <div className="shelf-top">
-          {/* Saved and finished share the Shelf tab; Settings lives here too */}
-          <div className="seg shelf-switch" role="group" aria-label="Show">
-            <button className="seg-btn" aria-pressed={view === 'saved'} onClick={() => onNavigate('shelf')}>Saved</button>
-            <button className="seg-btn" aria-pressed={view === 'finished'} onClick={() => onNavigate('history')}>History</button>
-          </div>
-          <button className="icon-btn shelf-settings" aria-label="Settings" onClick={() => onNavigate('settings')}>
-            <Settings size={20} strokeWidth={1.6} aria-hidden="true" />
-          </button>
-        </div>
-        <h1 className="masthead-h">{view === 'saved' ? 'Shelf' : 'History'}</h1>
-        {view === 'finished' && (
-          <p className="masthead-sub">
-            Review content you’ve completed.
-            {finishedItems.length > 0 && finishedThisMonth > 0 && ` ${finishedThisMonth} in the last month.`}
-          </p>
-        )}
-      </header>
+      <h1 className="shelf-h">Saved</h1>
 
-      {source.length > 0 && (
-        <div className="shelf-filters">
-          <fieldset className="control-group">
-            <legend className="control-legend">Format</legend>
-            <div className="pill-row pill-row-compact">
-              <button className="pill pill-s" aria-pressed={!format} onClick={() => setFormat(null)}>
-                All
-              </button>
-              {formatsPresent.map((f) => (
-                <button
-                  key={f.id}
-                  className="pill pill-s"
-                  aria-pressed={format === f.id}
-                  onClick={() => setFormat(format === f.id ? null : f.id)}
-                >
-                  {f.label}
-                </button>
-              ))}
-            </div>
-          </fieldset>
-          <div className="shelf-filter-row">
-            <fieldset className="control-group">
-              <legend className="control-legend">I have…</legend>
-              <div className="seg">
-                {TIMES.map((t) => (
-                  <button key={t.label} className="seg-btn" aria-pressed={time === t.id} onClick={() => setTime(t.id)}>
-                    {t.label}
-                  </button>
-                ))}
-              </div>
-            </fieldset>
-            {view === 'saved' && savedItems.length > 1 && (
-              <button className="btn btn-primary pick-btn" onClick={pickOne} disabled={!filtered.length}>
-                <Shuffle size={18} aria-hidden="true" /> Pick one for me
-              </button>
-            )}
-          </div>
-        </div>
-      )}
+      <div className="shelf-filters">
+        <label className="shelf-filter">
+          <span className="shelf-filter-label">I have</span>
+          <select className="shelf-select" value={time} onChange={(e) => setTime(e.target.value as Time)}>
+            {TIMES.map((t) => (
+              <option key={t.id} value={t.id}>{t.label}</option>
+            ))}
+          </select>
+        </label>
+        <label className="shelf-filter">
+          <span className="shelf-filter-label">Show me</span>
+          <select className="shelf-select" value={kind} onChange={(e) => setKind(e.target.value as Kind | 'all')}>
+            {KINDS.map((k) => (
+              <option key={k.id} value={k.id}>{k.label}</option>
+            ))}
+          </select>
+        </label>
+      </div>
 
-      {source.length === 0 ? (
+      {saved.length === 0 ? (
         <section className="shelf-empty">
-          <p className="shelf-empty-h">{view === 'saved' ? 'Nothing saved yet.' : 'Nothing finished yet.'}</p>
-          <p className="muted">
-            {view === 'saved'
-              ? 'Tap “Save for later” on any card in today’s hand and it will wait here.'
-              : 'When you come back from something you opened, tell Whim you finished it.'}
-          </p>
-          <button className="btn btn-ghost" onClick={onGoToday}>Go to My stack</button>
+          <p className="shelf-empty-h">Nothing saved yet.</p>
+          <p className="muted">Tap the bookmark on anything in your stack and it waits here.</p>
+          <button className="btn btn-ghost" onClick={onGoToday}>Go to my stack</button>
         </section>
-      ) : filtered.length === 0 ? (
+      ) : shown.length === 0 ? (
         <section className="shelf-empty">
-          <p className="shelf-empty-h">Nothing fits that combination.</p>
+          <p className="shelf-empty-h">Nothing saved fits that.</p>
           <button
             className="btn btn-ghost"
             onClick={() => {
-              setFormat(null);
-              setTime(null);
+              setTime('any');
+              setKind('all');
             }}
           >
-            Clear filters
+            Show everything
           </button>
         </section>
       ) : (
-        <ul className="shelf-grid" aria-label={view === 'saved' ? 'Saved items' : 'Finished items'}>
-          {filtered.map(({ item, entry }, i) => (
-            <li key={item.id} style={{ animationDelay: `${Math.min(i, 8) * 40}ms` }} className="shelf-li">
-              <button className={`shelf-card fmt-${item.format}`} onClick={() => setOpenId(item.id)}>
-                <span className="meta card-meta">{metaLine(item)}</span>
-                <span className="shelf-title">{item.title}</span>
-                <span className="shelf-by">{item.creator}</span>
-                {'note' in entry && entry.note && <span className="shelf-note">“{entry.note}”</span>}
-                <span className="meta shelf-when">
-                  {'savedDay' in entry
-                    ? daysAgoLabel('Saved', entry.savedDay, day)
-                    : daysAgoLabel('Finished', entry.day, day)}
-                </span>
-              </button>
+        <ul className="tiles" aria-label="Saved pieces">
+          {shown.map((item, i) => (
+            <li key={item.id} className="tiles-li" style={{ animationDelay: `${Math.min(i, 8) * 40}ms` }}>
+              <Tile item={item} onOpen={() => setOpenId(item.id)} onLink={() => openLink(item)} />
             </li>
           ))}
         </ul>
       )}
 
-      <p className="visually-hidden" aria-live="polite">{pickNote}</p>
+      {finished.length > 0 && (
+        <section className="done" aria-labelledby="done-h">
+          <h2 id="done-h" className="done-h">Finished</h2>
+          <ul className="done-list">
+            {finished.map(({ item, entry }) => (
+              <li key={item.id}>
+                <button className="done-row" onClick={() => setOpenId(item.id)}>
+                  <Check className="done-check" size={16} strokeWidth={2.4} aria-hidden="true" />
+                  <FormatIcon item={item} className="done-icon" />
+                  <span className="done-title">
+                    {item.title}
+                    <span className="done-by"> · {item.creator}</span>
+                  </span>
+                  <span className="done-when">
+                    <span className="visually-hidden">finished </span>
+                    {ago(entry.day, day)}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       <ItemSheet itemId={openId} onClose={() => setOpenId(null)} />
+    </div>
+  );
+}
+
+/** A Saved tile: tap it for the piece's page; the little ↗ opens the link straight away. */
+export function Tile({ item, onOpen, onLink }: { item: ContentItem; onOpen: () => void; onLink?: () => void }) {
+  return (
+    <div className={`tile ${toneOf(item)}`}>
+      <button className="tile-main" onClick={onOpen} aria-label={`${item.title}, ${item.creator}`} />
+      <div className="tile-top" aria-hidden="true">
+        <FormatIcon item={item} />
+      </div>
+      {hasRealUrl(item) && (
+        <a
+          className="tile-link"
+          href={item.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={onLink}
+          aria-label={`Open ${item.title} (new tab)`}
+        >
+          <img src={arrowSmall} width={16.36} height={16.36} alt="" />
+        </a>
+      )}
+      <div className="tile-text" aria-hidden="true">
+        <p className="tile-title">{item.title}</p>
+        <p className="tile-by">{item.creator}</p>
+      </div>
     </div>
   );
 }

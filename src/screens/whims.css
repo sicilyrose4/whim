@@ -1,246 +1,76 @@
-/* ───────── Whims (Figma 96:461): a deck per answered whim, two to a row ───────── */
+/* ───────── Whims: same tiles as Saved ───────── */
 
-:root {
-  /* room either side of a deck for its arrows: 44px arrow + 24px clear of the peeking cards */
-  --mini-gutter: 68px;
+.whims-h {
+  font-size: 38.18px;
+  line-height: 42px;
+  letter-spacing: -0.38px;
+  color: var(--charcoal);
 }
 
-.whims-main {
-  padding: 85px 0 var(--space-7);
-}
-
-/* two columns that each stack on their own (Whims.tsx picks one column when narrower).
-   The space between decks down a column matches the space between the two cards across a row:
-   the column gap plus each deck's arrow gutter. */
-.whims-grid {
-  --whims-col-gap: 80px;
-  display: flex;
-  align-items: flex-start;
-  gap: var(--whims-col-gap);
-}
-
-.whims-col {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: calc(var(--whims-col-gap) + 2 * var(--mini-gutter));
-}
-
-/* one whim: its question, then its deck */
-.whim-block {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 28px;
-  min-width: 0;
-}
-
-/* the heading lines up with the card's left edge */
-.whim-block-head {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-2);
-  width: 100%;
-  max-width: calc(572px + 2 * var(--mini-gutter));
-  padding-inline: var(--mini-gutter);
-}
-
-.whim-block-actions {
-  display: flex;
-  gap: var(--space-1);
-  margin-left: calc(var(--space-2) * -1);
-}
-
-.whim-block-h {
-  font-size: 24px;
-  font-weight: 400;
-  line-height: 1.15;
-  letter-spacing: -0.01em;
-  color: var(--ink);
-  text-wrap: balance;
-}
-
-.whim-block-btn {
-  min-height: 36px;
-  padding: 0 var(--space-2);
-  font-size: 14px;
-  color: var(--ink);
-  opacity: 0.75;
-}
-
-.whim-block-btn:hover {
-  opacity: 1;
-}
-
-.whim-block-note {
-  font-size: 14px;
-  color: var(--ink);
-  opacity: 0.75;
-}
-
-.whim-block-none {
-  width: calc(100% - 2 * var(--mini-gutter));
-  max-width: 572px;
-  padding: var(--space-5);
-  border: 1.5px dashed var(--line);
-  border-radius: var(--radius-l);
-  color: var(--ink);
-}
-
-/* the smaller deck, with gutters wide enough that the arrows never leave it */
-.mini-deck {
-  display: flex;
-  justify-content: center;
-  width: 100%;
-  padding-inline: var(--mini-gutter);
-}
-
-.mini-deck .stack {
-  width: min(572px, 100%);
-  margin: 0;
-}
-
-.mini-deck .nav-prev { left: calc(var(--mini-gutter) * -1); }
-.mini-deck .nav-next { right: calc(var(--mini-gutter) * -1); }
-
-/* Not interested / Save for later, sized down to sit under the smaller deck */
-.whim-deck-actions {
-  gap: var(--space-5);
-  margin-top: -8px;
-  padding-top: 0;
-}
-
-.whim-deck-actions .pass-btn {
-  min-height: 44px;
+.whims-sub {
+  margin-top: 10px;
   font-size: 15px;
-  gap: var(--space-2);
-}
-
-.whim-deck-actions .pass-icon {
-  width: 34px;
-  height: 34px;
-}
-
-.whim-deck-actions .save-btn {
-  min-width: 180px;
-  min-height: 44px;
-  font-size: 15px;
-}
-
-/* a compact card to fit half the row */
-.mini-deck .card-top {
-  padding: var(--space-4) var(--space-4) var(--space-4) var(--space-5);
-}
-
-.mini-deck .card-title {
-  font-size: clamp(24px, 2.2vw, 32px);
-}
-
-.mini-deck .card-open {
-  min-height: 40px;
-  padding: 0 var(--space-4);
-  font-size: 15px;
-}
-
-.mini-deck .card-body {
-  grid-template-columns: 1fr 112px;
-  gap: var(--space-4);
-  min-height: 0;
-  padding: var(--space-4) var(--space-4) var(--space-5) var(--space-5);
-}
-
-.mini-deck .card-body-text {
-  gap: var(--space-4);
-}
-
-.mini-deck .card-thumb {
-  height: 156px;
-  min-height: 0;
-}
-
-/* empty state */
-.whims-empty {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-3);
-  max-width: 520px;
-  margin-inline: auto;
-  color: var(--ink);
-}
-
-.whims-empty-h {
-  font-size: 28px;
-  line-height: 1.2;
-}
-
-/* ── Phone: one column; decks swipe ── */
-@media all {
-  .whims-main {
-    padding: 0;
-  }
-
-  .whims-col {
-    gap: var(--space-7);
-  }
-
-  .whim-block {
-    align-items: stretch;
-    gap: var(--space-4);
-  }
-
-  .whim-block-head {
-    padding-inline: 0;
-  }
-
-  .mini-deck {
-    padding-inline: 0;
-  }
-
-  .mini-deck .stack {
-    flex: 1;
-    width: auto;
-    margin-inline: 0 20px;
-  }
-
-  .whims .mini-deck .card-body {
-    grid-template-columns: 1fr 104px;
-    padding: var(--space-4);
-  }
-
-  .whims .mini-deck .card-thumb {
-    height: 132px;
-  }
-
-  .whim-block-none {
-    width: auto;
-  }
-}
-
-/* heading + Catch a whim */
-.whims-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  margin-bottom: var(--space-6);
+  color: var(--bark);
 }
 
 .whims-catch {
-  min-height: 44px;
-  padding: 0 var(--space-4);
+  margin-top: 18px;
+}
+
+.whims-empty {
+  margin-top: 40px;
+  font-size: 18px;
+  color: var(--stone);
+}
+
+.whim {
+  margin-top: 40px;
+}
+
+.whim-h {
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 28px;
+  letter-spacing: -0.24px;
+  color: var(--charcoal);
+  text-wrap: balance;
+}
+
+.whim-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 6px 0 0 -10px;
+}
+
+.whim-btn {
+  min-height: 36px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 999px;
+  background: none;
+  color: var(--bark);
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.whim-btn:hover {
+  background: var(--sand);
+}
+
+.whim-note {
+  padding: 0 10px;
+  font-size: 14px;
+  color: var(--stone);
+}
+
+.whim-tiles {
+  margin-top: 14px;
+}
+
+.whim-none {
+  margin-top: 10px;
   font-size: 15px;
-}
-
-/* keep both deck buttons on one line at phone width */
-.whim-deck-actions .pass-btn {
-  white-space: nowrap;
-}
-
-.whim-deck-actions .save-btn {
-  min-width: 0;
-  padding: 0 var(--space-4);
-  white-space: nowrap;
+  color: var(--stone);
 }
