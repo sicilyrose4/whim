@@ -261,9 +261,13 @@
 
 /* "Not yet, save it for later" pieces, above the rest of Saved */
 .shelf-progress {
-  margin: 8px 0 28px;
+  margin-top: 40px;
 }
 
 .shelf-progress .done-h {
   margin-bottom: 14px;
+}
+
+.shelf-progress .tiles {
+  margin-top: 0;
 }

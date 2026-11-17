@@ -74,19 +74,6 @@ export function Shelf({ onGoToday, onSaveLink }: { onGoToday: () => void; onSave
         </button>
       </div>
 
-      {inProgress.length > 0 && (
-        <section className="shelf-progress" aria-labelledby="progress-h">
-          <h2 id="progress-h" className="done-h">In progress</h2>
-          <ul className="tiles" aria-label="In progress">
-            {inProgress.map((item) => (
-              <li key={item.id} className="tiles-li">
-                <Tile item={item} onOpen={() => setOpenId(item.id)} onLink={() => openLink(item)} />
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
       <div className="shelf-filters">
         <Dropdown label="I have" value={time} options={TIMES} onChange={setTime} />
         <Dropdown label="Show me" value={kind} options={KINDS} onChange={setKind} />
@@ -119,6 +106,19 @@ export function Shelf({ onGoToday, onSaveLink }: { onGoToday: () => void; onSave
             </li>
           ))}
         </ul>
+      )}
+
+      {inProgress.length > 0 && (
+        <section className="shelf-progress" aria-labelledby="progress-h">
+          <h2 id="progress-h" className="done-h">In progress</h2>
+          <ul className="tiles" aria-label="In progress">
+            {inProgress.map((item) => (
+              <li key={item.id} className="tiles-li">
+                <Tile item={item} onOpen={() => setOpenId(item.id)} onLink={() => openLink(item)} />
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
 
       {finished.length > 0 && (
