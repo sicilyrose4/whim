@@ -82,7 +82,7 @@ export function Onboarding() {
             <img src={whimScript} width={184} height={78} alt="Whim" />
           </h1>
           <p className="ob-lede">
-            <span>Stop doomscrolling.</span> <span>Follow curiosity.</span> <span>Feed your brain.</span>
+            Feed your brain.
           </p>
           <button className="btn btn-primary ob-begin" onClick={() => setStep(1)}>
             Begin
