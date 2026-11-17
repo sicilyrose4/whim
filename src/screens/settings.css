@@ -77,3 +77,18 @@
 .pill[aria-pressed='true'] .pill-icon {
   filter: invert(1) brightness(1.6);
 }
+
+/* Save changes: pinned to the bottom of the screen so it's always in reach */
+.settings-save {
+  position: sticky;
+  bottom: 0;
+  margin: 36px -24px 0;
+  padding: 16px 24px calc(20px + env(safe-area-inset-bottom));
+  background: linear-gradient(to bottom, rgba(248, 244, 240, 0), var(--cream) 28%);
+}
+
+.settings-save-btn {
+  width: 100%;
+  min-height: 52px;
+  font-size: 17px;
+}

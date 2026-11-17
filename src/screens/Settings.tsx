@@ -1,5 +1,7 @@
 import chevron from '../assets/brand/chevron.svg';
+import { useState } from 'react';
 import { useApp } from '../lib/state';
+import { askConfirm } from '../lib/confirm';
 import { InterestPicker } from '../components/Pickers';
 import { FormatIcon, KIND_LABEL, type Kind } from '../components/FormatIcon';
 import { ALL_FORMATS } from '../data/interests';
@@ -24,37 +26,59 @@ const TIMES: { id: TimeBudget | null; label: string }[] = [
 /** Settings, from the ☰ menu: what you're curious about, and what your stack deals. */
 export function Settings({ onBack }: { onBack: () => void }) {
   const { state, dispatch } = useApp();
-  const kinds = (Object.keys(KIND_FORMATS) as Kind[]).filter((k) => KIND_FORMATS[k].some((f) => state.formats.includes(f)));
+  // a draft: nothing changes until Save changes
+  const saved = { interests: state.interests, customInterests: state.customInterests, formats: state.formats, timeBudget: state.timeBudget };
+  const [draft, setDraft] = useState(saved);
+  const [justSaved, setJustSaved] = useState(false);
+  const same = (a: string[], b: string[]) => a.length === b.length && [...a].sort().join() === [...b].sort().join();
+  const dirty =
+    !same(draft.interests, saved.interests) ||
+    !same(draft.customInterests, saved.customInterests) ||
+    !same(draft.formats, saved.formats) ||
+    draft.timeBudget !== saved.timeBudget;
+  const edit = (patch: Partial<typeof draft>) => {
+    setDraft((d) => ({ ...d, ...patch }));
+    setJustSaved(false);
+  };
+  const save = () => {
+    dispatch({ type: 'patch', patch: draft });
+    setJustSaved(true);
+  };
+  const back = async () => {
+    if (dirty && !(await askConfirm({ title: 'Leave without saving?', body: 'Your changes to Settings won’t be kept.', yes: 'Leave', no: 'Keep editing' }))) return;
+    onBack();
+  };
 
-  const all = state.formats.length === ALL_FORMATS.length;
-  const setFormats = (formats: Format[]) => dispatch({ type: 'patch', patch: { formats } });
+  const kinds = (Object.keys(KIND_FORMATS) as Kind[]).filter((k) => KIND_FORMATS[k].some((f) => draft.formats.includes(f)));
+  const all = draft.formats.length === ALL_FORMATS.length;
+  const setFormats = (formats: Format[]) => edit({ formats });
   // All, or just the kinds you pick; picking one from All means just that one
   const toggleKind = (k: Kind) => {
     if (all) return setFormats([...KIND_FORMATS[k]]);
-    const next = kinds.includes(k) ? state.formats.filter((f) => !KIND_FORMATS[k].includes(f)) : [...new Set([...state.formats, ...KIND_FORMATS[k]])];
+    const next = kinds.includes(k) ? draft.formats.filter((f) => !KIND_FORMATS[k].includes(f)) : [...new Set([...draft.formats, ...KIND_FORMATS[k]])];
     setFormats(next.length ? next : [...ALL_FORMATS]); // never nothing at all
   };
 
   return (
     <div className="settings rise">
       <div className="settings-top">
-        <button className="settings-back" onClick={onBack} aria-label="Back">
+        <button className="settings-back" onClick={back} aria-label="Back">
           <img src={chevron} width={7.33} height={12.83} alt="" />
         </button>
         <h1 className="settings-title">Settings</h1>
       </div>
-      <p className="settings-sub">Changes save as you go and reshuffle the pieces in your stack you haven’t seen yet.</p>
+      <p className="settings-sub">Saving reshuffles the pieces in your stack you haven’t seen yet.</p>
 
       <section className="settings-block" aria-labelledby="interests-h">
         <h2 id="interests-h" className="settings-h">Interests</h2>
         <InterestPicker
-          interests={state.interests}
-          custom={state.customInterests}
+          interests={draft.interests}
+          custom={draft.customInterests}
           idPrefix="set"
           onChange={(interests, customInterests) => {
             // keep at least one interest so the stack always has something to lean on
             if (interests.length + customInterests.length === 0) return;
-            dispatch({ type: 'patch', patch: { interests, customInterests } });
+            edit({ interests, customInterests });
           }}
         />
       </section>
@@ -82,8 +106,8 @@ export function Settings({ onBack }: { onBack: () => void }) {
               <button
                 key={t.label}
                 className="pill"
-                aria-pressed={state.timeBudget === t.id}
-                onClick={() => dispatch({ type: 'patch', patch: { timeBudget: t.id } })}
+                aria-pressed={draft.timeBudget === t.id}
+                onClick={() => edit({ timeBudget: t.id })}
               >
                 {t.label}
               </button>
@@ -91,6 +115,12 @@ export function Settings({ onBack }: { onBack: () => void }) {
           </div>
         </fieldset>
       </section>
+
+      <div className="settings-save">
+        <button className="btn btn-primary settings-save-btn" onClick={save} disabled={!dirty}>
+          {justSaved && !dirty ? 'Saved' : 'Save changes'}
+        </button>
+      </div>
     </div>
   );
 }
