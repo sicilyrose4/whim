@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { Plus } from 'lucide-react';
+import { Plus, RotateCw } from 'lucide-react';
 import { useApp } from '../lib/state';
 import { getItem, hasRealUrl } from '../lib/library';
 import { markOpened, removeWhim } from '../lib/actions';
 import { ItemSheet } from '../components/ItemSheet';
-import { useSearching } from '../lib/searching';
+import { searchWhim, useSearching } from '../lib/searching';
 import { askConfirm } from '../lib/confirm';
 import { Tile } from './Shelf';
 import type { ContentItem, Whim } from '../lib/types';
@@ -16,6 +16,17 @@ export function Whims({ onCapture, onMakePath }: { onCapture: () => void; onMake
   const { state, dispatch } = useApp();
   const [openId, setOpenId] = useState<string | null>(null);
   const searching = useSearching();
+  // after a refresh that found nothing new, say so for a moment (the pieces you had stay)
+  const [nothingNew, setNothingNew] = useState<string | null>(null);
+
+  const refresh = async (w: Whim) => {
+    setNothingNew(null);
+    const found = await searchWhim(w.id, w.searchedAs ?? w.text, state, dispatch, 1200, w.matchedItemIds);
+    if (!found) {
+      setNothingNew(w.id);
+      window.setTimeout(() => setNothingNew((x) => (x === w.id ? null : x)), 4000);
+    }
+  };
 
   const piecesFor = (w: Whim) =>
     w.matchedItemIds
@@ -38,7 +49,21 @@ export function Whims({ onCapture, onMakePath }: { onCapture: () => void; onMake
           const pieces = piecesFor(w);
           return (
             <section key={w.id} className="whim" aria-labelledby={`whim-h-${w.id}`}>
-              <h2 id={`whim-h-${w.id}`} className="whim-h">{w.text}</h2>
+              <div className="whim-top">
+                <h2 id={`whim-h-${w.id}`} className="whim-h">{w.text}</h2>
+                <button
+                  className={`whim-refresh${searching.has(w.id) ? ' is-spinning' : ''}`}
+                  onClick={() => refresh(w)}
+                  disabled={searching.has(w.id)}
+                  aria-label={`Find different results for ${w.text}`}
+                  title="Find different results"
+                >
+                  <RotateCw size={20} strokeWidth={1.8} aria-hidden="true" />
+                </button>
+              </div>
+              {nothingNew === w.id && (
+                <p className="whim-searched" role="status">Nothing new turned up, so these stay for now.</p>
+              )}
               {w.searchedAs && <p className="whim-searched">Showing results for <em>{w.searchedAs}</em></p>}
               <div className="whim-actions">
                 {w.pathStarted ? (
