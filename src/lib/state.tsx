@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useReducer, type ReactNode } from 'react';
 import type { AppState } from './types';
-import { clearState, initialState, loadState, saveState, STATE_KEY } from './storage';
+import { clearState, initialState, loadState, saveState, STATE_KEY, wouldWipe } from './storage';
 import { applyTheme, DEFAULT_ACCENT, DEFAULT_THEME } from './themes';
 
 type Action =
@@ -57,7 +57,14 @@ export function StateProvider({ children }: { children: ReactNode }) {
   // (each copy saves its whole state, so the last one to save would otherwise win)
   useEffect(() => {
     const onStorage = (e: StorageEvent) => {
-      if (e.key === STATE_KEY && e.newValue) dispatch({ type: 'replace', state: loadState() });
+      if (e.key !== STATE_KEY || !e.newValue) return;
+      // another window starting from scratch doesn't wipe this one (only Delete account does)
+      try {
+        if (wouldWipe(JSON.parse(e.newValue) as AppState)) return;
+      } catch {
+        return;
+      }
+      dispatch({ type: 'replace', state: loadState() });
     };
     window.addEventListener('storage', onStorage);
     return () => window.removeEventListener('storage', onStorage);

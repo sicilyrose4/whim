@@ -5,6 +5,28 @@ import { getItem } from './library';
 
 const KEY = 'whim:v1';
 export const STATE_KEY = KEY;
+// a copy of the last set-up state, so nothing but Delete account can blank everything
+const BACKUP = 'whim:backup';
+// set by Delete account: starting fresh is wanted, don't restore the backup
+const RESET = 'whim:reset';
+
+/** True when a fresh, not-set-up state would wipe out a set-up one without Delete account asking for it. */
+export function wouldWipe(next: AppState): boolean {
+  try {
+    return !next.onboarded && !localStorage.getItem(RESET) && !!localStorage.getItem(BACKUP);
+  } catch {
+    return false;
+  }
+}
+
+function backup(): AppState | null {
+  try {
+    const raw = localStorage.getItem(BACKUP);
+    return raw ? (JSON.parse(raw) as AppState) : null;
+  } catch {
+    return null;
+  }
+}
 /** bump to move everyone onto a new default look once */
 const LOOK_VERSION = 3;
 
@@ -61,6 +83,16 @@ function withoutTestPieces(s: AppState): AppState {
 }
 
 export function loadState(): AppState {
+  const loaded = loadSaved();
+  // blanked without Delete account (another window, a glitch): bring back the last set-up state
+  if (wouldWipe(loaded)) {
+    const b = backup();
+    if (b) return { ...initialState(), ...b };
+  }
+  return loaded;
+}
+
+function loadSaved(): AppState {
   try {
     const raw = localStorage.getItem(KEY);
     if (!raw) return initialState();
@@ -83,6 +115,10 @@ export function saveState(state: AppState) {
     const json = JSON.stringify(state);
     // unchanged: don't write (a write tells every other open window to reload)
     if (localStorage.getItem(KEY) !== json) localStorage.setItem(KEY, json);
+    if (state.onboarded) {
+      localStorage.setItem(BACKUP, json);
+      localStorage.removeItem(RESET); // set up again after a Delete account
+    }
   } catch {
     /* storage full or blocked — the app keeps working in memory */
   }
@@ -91,6 +127,8 @@ export function saveState(state: AppState) {
 export function clearState() {
   try {
     localStorage.removeItem(KEY);
+    localStorage.removeItem(BACKUP);
+    localStorage.setItem(RESET, '1');
   } catch {
     /* ignore */
   }
