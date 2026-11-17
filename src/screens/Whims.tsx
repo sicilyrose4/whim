@@ -5,6 +5,7 @@ import { getItem, hasRealUrl } from '../lib/library';
 import { markOpened, removeWhim } from '../lib/actions';
 import { ItemSheet } from '../components/ItemSheet';
 import { useSearching } from '../lib/searching';
+import { askConfirm } from '../lib/confirm';
 import { Tile } from './Shelf';
 import type { ContentItem, Whim } from '../lib/types';
 import './shelf.css';
@@ -38,6 +39,7 @@ export function Whims({ onCapture, onMakePath }: { onCapture: () => void; onMake
           return (
             <section key={w.id} className="whim" aria-labelledby={`whim-h-${w.id}`}>
               <h2 id={`whim-h-${w.id}`} className="whim-h">{w.text}</h2>
+              {w.searchedAs && <p className="whim-searched">Showing results for <em>{w.searchedAs}</em></p>}
               <div className="whim-actions">
                 {w.pathStarted ? (
                   <span className="whim-note">Path started</span>
@@ -46,8 +48,8 @@ export function Whims({ onCapture, onMakePath }: { onCapture: () => void; onMake
                 )}
                 <button
                   className="whim-btn"
-                  onClick={() => {
-                    if (window.confirm(`Let “${w.text}” go? Its finds go with it. Anything you saved stays in Saved.`)) {
+                  onClick={async () => {
+                    if (await askConfirm({ title: `Let “${w.text}” go?`, body: 'Its finds go with it. Anything you saved stays in Saved.', yes: 'Let it go' })) {
                       dispatch({ type: 'update', fn: removeWhim(w.id) });
                     }
                   }}

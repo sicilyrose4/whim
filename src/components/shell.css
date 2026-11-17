@@ -258,3 +258,12 @@
 .tab:active .tab-icon {
   transform: scale(0.92);
 }
+
+.menu-row-danger .menu-row-label {
+  color: #9A4A3C;
+}
+
+/* a screen inside the menu slides over it */
+.menu-sub {
+  z-index: 51;
+}

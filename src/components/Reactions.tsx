@@ -13,7 +13,7 @@ export const canReact = (state: AppState, id: string) => state.finished.some((f)
 export function useComments(item: ContentItem): Comment[] {
   const { state } = useApp();
   const mine: Comment[] = (state.comments?.[item.id] ?? [])
-    .map((c, i) => ({ id: `${item.id}-m${i}`, name: 'you', text: c.text, tone: '#A1A486', mine: true }))
+    .map((c, i) => ({ id: `${item.id}-m${i}`, name: state.profileName?.trim() || 'you', text: c.text, tone: '#A1A486', mine: true }))
     .reverse();
   return [...mine, ...sampleComments(item)];
 }

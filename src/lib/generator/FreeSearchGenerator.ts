@@ -407,6 +407,20 @@ export class FreeSearchGenerator implements ContentGenerator {
     return item.why ?? this.local.reasonFor(item, state);
   }
 
+  /** Typos shouldn't sink a search: Wikipedia's "did you mean" is free, fast and knows proper names. */
+  async fixSpelling(text: string): Promise<string> {
+    try {
+      const plain = text.trim().replace(/[?!.]+$/, '');
+      const data = await getJSON<{ query?: { searchinfo?: { suggestion?: string } } }>(
+        `https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&list=search&srsearch=${q(plain)}&srinfo=suggestion&srlimit=1&srprop=`,
+      );
+      const s = data.query?.searchinfo?.suggestion?.trim();
+      return s && s.toLowerCase() !== plain.toLowerCase() ? s : text;
+    } catch {
+      return text;
+    }
+  }
+
   async answerWhim(text: string, state: AppState): Promise<string[]> {
     try {
       const { main, extra } = await searchAll(text, state);

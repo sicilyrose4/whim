@@ -1,0 +1,266 @@
+/* ── Profile card, at the top of the menu ── */
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 16px;
+  padding: 18px;
+  border-radius: 24px;
+  background: var(--sand);
+}
+
+.profile-avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--sage);
+  color: var(--moss-ink);
+  font-weight: 500;
+}
+
+.profile-avatar.is-m { width: 64px; height: 64px; font-size: 26px; }
+.profile-avatar.is-l { width: 96px; height: 96px; font-size: 38px; }
+
+.profile-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profile-who {
+  min-width: 0;
+  flex: 1;
+}
+
+.profile-name {
+  font-size: 20px;
+  line-height: 26px;
+  font-weight: 500;
+  color: var(--charcoal);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profile-name.is-empty {
+  color: var(--stone);
+}
+
+.profile-email {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--bark);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profile-since {
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--stone);
+}
+
+.profile-edit {
+  align-self: flex-start;
+  flex: none;
+  min-height: 32px;
+  padding: 0 14px;
+  border: 1px solid var(--bark-deep);
+  border-radius: 999px;
+  background: none;
+  color: var(--bark-deep);
+  font-size: 14px;
+}
+
+.profile-edit:hover {
+  background: rgba(255, 255, 255, 0.55);
+}
+
+/* ── Edit profile ── */
+.menu-save {
+  margin-left: auto;
+  min-height: 36px;
+  padding: 0 18px;
+  border: none;
+  border-radius: 999px;
+  background: var(--charcoal);
+  color: var(--cream);
+  font-size: 15px;
+}
+
+.edit-photo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin: 4px 0 22px;
+}
+
+.edit-photo-btn {
+  position: relative;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+}
+
+.profile-avatar-badge {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--cream);
+  border-radius: 50%;
+  background: var(--charcoal);
+  color: var(--cream);
+}
+
+.edit-photo-links {
+  display: flex;
+  gap: 18px;
+}
+
+.edit-link {
+  padding: 4px 2px;
+  border: none;
+  background: none;
+  color: var(--bark-deep);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.edit-link.is-quiet {
+  color: var(--stone);
+  font-weight: 400;
+}
+
+.edit-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.edit-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 0;
+}
+
+.edit-label {
+  padding-left: 4px;
+  font-size: 14px;
+  color: var(--bark);
+}
+
+.edit-input {
+  min-height: 42px;
+  padding: 0 16px;
+  border: 1px solid var(--bark-deep);
+  border-radius: 30px;
+  background: var(--cream);
+  color: var(--charcoal);
+  font-size: 16px;
+}
+
+.edit-locked {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 42px;
+  padding: 0 16px;
+  border-radius: 30px;
+  background: var(--sand);
+  color: var(--stone);
+  font-size: 16px;
+}
+
+.edit-locked-value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.edit-hint {
+  padding-left: 4px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--stone);
+}
+
+/* ── Notifications ── */
+.notify-row {
+  cursor: pointer;
+}
+
+.switch {
+  appearance: none;
+  flex: none;
+  position: relative;
+  width: 46px;
+  height: 28px;
+  margin: 0;
+  border-radius: 999px;
+  background: var(--pebble);
+  cursor: pointer;
+  transition: background 200ms var(--ease-drift);
+}
+
+.switch::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--cream);
+  box-shadow: 0 1px 3px rgba(45, 53, 41, 0.25);
+  transition: transform 200ms var(--ease-drift);
+}
+
+.switch:checked {
+  background: var(--sage-deep);
+}
+
+.switch:checked::after {
+  transform: translateX(18px);
+}
+
+.switch:focus-visible {
+  outline: 2px solid var(--bark);
+  outline-offset: 2px;
+}
+
+.notify-time {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 16px 12px;
+  font-size: 15px;
+  color: var(--bark);
+}
+
+.notify-time input {
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--bark-deep);
+  border-radius: 30px;
+  background: var(--cream);
+  color: var(--bark-deep);
+  font: inherit;
+}
+
+.notify-note {
+  margin: 4px 8px 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--stone);
+}

@@ -36,6 +36,8 @@ export interface ContentGenerator {
   buildPath(topic: string, state: AppState): Promise<PathPlan>;
   /** Up to 3 item ids that speak to a captured question. */
   answerWhim(text: string, state: AppState): Promise<string[]>;
+  /** the same words with typos fixed, or the words as they were */
+  fixSpelling?(text: string): Promise<string>;
 }
 
 export const PATH_LENGTH = 5;

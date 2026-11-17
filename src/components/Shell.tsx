@@ -1,7 +1,9 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Menu } from 'lucide-react';
 import chevron from '../assets/brand/chevron.svg';
 import { Wordmark } from './Wordmark';
+import { EditProfile, Profile } from './Profile';
+import { Notifications } from './Notifications';
 import tabStack from '../assets/brand/tab-stack.svg';
 import tabSaved from '../assets/brand/tab-saved.svg';
 import tabPaths from '../assets/brand/tab-paths.svg';
@@ -25,7 +27,8 @@ const tabFor = (r: Route): TabId | null => (r === 'history' ? 'shelf' : r === 's
 interface Props {
   route: Route;
   onNavigate: (r: Route) => void;
-  onStartOver: () => void;
+  onLogOut: () => void;
+  onDeleteAccount: () => void;
   onAbout: () => void;
   /** the ☰ menu, a full screen of its own */
   menu: boolean;
@@ -35,22 +38,28 @@ interface Props {
   children: ReactNode;
 }
 
-export function Shell({ route, onNavigate, onStartOver, onAbout, menu, onMenu: setMenu, hideTabs, children }: Props) {
+export function Shell({ route, onNavigate, onLogOut, onDeleteAccount, onAbout, menu, onMenu: setMenu, hideTabs, children }: Props) {
   const current = tabFor(route);
   const menuBtn = useRef<HTMLButtonElement>(null);
   const firstItem = useRef<HTMLButtonElement>(null);
 
+  const [sub, setSub] = useState<'notifications' | 'profile' | null>(null);
   const close = () => {
+    setSub(null);
     setMenu(false);
     menuBtn.current?.focus();
   };
   useEffect(() => {
     if (!menu) return;
     firstItem.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && !document.querySelector('dialog[open]') && close();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || document.querySelector('dialog[open]')) return;
+      if (sub) setSub(null);
+      else close();
+    };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [menu]);
+  }, [menu, sub]);
 
   return (
     <div className={`shell shell-${route}`}>
@@ -80,12 +89,23 @@ export function Shell({ route, onNavigate, onStartOver, onAbout, menu, onMenu: s
             <h1 id="menu-h" className="menu-title">Menu</h1>
           </div>
 
+          <Profile onEdit={() => setSub('profile')} />
+
           <ul className="menu-group">
             <li>
               <button ref={firstItem} className="menu-row" onClick={() => { setMenu(false); onNavigate('settings'); }}>
                 <span>
                   <span className="menu-row-label">Settings</span>
                   <span className="menu-row-sub">Interests, formats and time</span>
+                </span>
+                <img src={chevron} width={7.33} height={12.83} alt="" />
+              </button>
+            </li>
+            <li>
+              <button className="menu-row" onClick={() => setSub('notifications')}>
+                <span>
+                  <span className="menu-row-label">Notifications</span>
+                  <span className="menu-row-sub">Your stack, whims and paths</span>
                 </span>
                 <img src={chevron} width={7.33} height={12.83} alt="" />
               </button>
@@ -103,13 +123,20 @@ export function Shell({ route, onNavigate, onStartOver, onAbout, menu, onMenu: s
 
           <ul className="menu-group">
             <li>
-              <button className="menu-row menu-row-quiet" onClick={onStartOver}>
-                <span className="menu-row-label">Start over</span>
+              <button className="menu-row menu-row-quiet" onClick={onLogOut}>
+                <span className="menu-row-label">Log out</span>
+              </button>
+            </li>
+            <li>
+              <button className="menu-row menu-row-quiet menu-row-danger" onClick={onDeleteAccount}>
+                <span className="menu-row-label">Delete account</span>
               </button>
             </li>
           </ul>
         </nav>
       )}
+      {menu && sub === 'notifications' && <Notifications onBack={() => setSub(null)} />}
+      {menu && sub === 'profile' && <EditProfile onBack={() => setSub(null)} />}
 
       <main id="main" className="page" tabIndex={-1}>
         {children}

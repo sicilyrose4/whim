@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { useApp } from '../lib/state';
-import { generator } from '../lib/generator';
-import { addWhim, setWhimMatches } from '../lib/actions';
-import { atLeast, markSearching } from '../lib/searching';
+import { addWhim } from '../lib/actions';
+import { searchWhim } from '../lib/searching';
 import './dialog.css';
 import './capture.css';
 
@@ -62,14 +61,8 @@ export function CaptureSheet({ open, onClose }: { open: boolean; onClose: () => 
     if (!open && d.open) d.close();
   }, [open]);
 
-  const search = (id: string, t: string) => {
-    markSearching(id, true);
-    // a little extra time on purpose: it reads as care, and the search gets to finish properly
-    atLeast(generator.answerWhim(t, state), 2600)
-      .then((ids) => dispatch({ type: 'update', fn: setWhimMatches(id, ids) }))
-      .catch(() => {})
-      .finally(() => markSearching(id, false));
-  };
+  // a little extra time on purpose: it reads as care, and the search gets to finish properly
+  const search = (id: string, t: string) => searchWhim(id, t, state, dispatch, 2600);
 
   const submit = (e?: FormEvent) => {
     e?.preventDefault();

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useApp } from './lib/state';
-import { setWhimMatches } from './lib/actions';
-import { generator } from './lib/generator';
+import { searchWhim } from './lib/searching';
+import { askConfirm } from './lib/confirm';
+import { ConfirmHost } from './components/ConfirmHost';
 import { Onboarding } from './onboarding/Onboarding';
 import { Shell, type Route } from './components/Shell';
 import { Today } from './screens/Today';
@@ -47,9 +48,7 @@ export default function App() {
     for (const w of state.whims) {
       if (w.matchedItemIds.length || retried.current.has(w.id)) continue;
       retried.current.add(w.id);
-      generator.answerWhim(w.text, state).then((ids) => {
-        if (ids.length) dispatch({ type: 'update', fn: setWhimMatches(w.id, ids) });
-      });
+      searchWhim(w.id, w.text, state, dispatch, 1500);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.whims]);
@@ -66,8 +65,21 @@ export default function App() {
     navigate('paths');
   };
 
-  const startOver = () => {
-    if (window.confirm('Start over? This clears your interests, saved pieces, paths, whims and notes, and begins again. It can’t be undone.')) {
+  const logOut = () => {
+    setMenuOpen(false);
+    dispatch({ type: 'patch', patch: { signedOut: true } });
+    window.location.hash = '/today';
+  };
+
+  const deleteAccount = async () => {
+    if (
+      await askConfirm({
+        title: 'Delete your account?',
+        body: 'This erases your name, interests, saved pieces, paths, whims, notes and comments. It can’t be undone.',
+        yes: 'Delete',
+        danger: true,
+      })
+    ) {
       setMenuOpen(false);
       dispatch({ type: 'reset' });
       window.location.hash = '/today';
@@ -75,12 +87,14 @@ export default function App() {
   };
 
   if (!state.onboarded) return <Onboarding />;
+  if (state.signedOut) return <Onboarding returning />;
 
   return (
     <Shell
       route={route}
       onNavigate={navigate}
-      onStartOver={startOver}
+      onLogOut={logOut}
+      onDeleteAccount={deleteAccount}
       onAbout={() => setAboutOpen(true)}
       menu={menuOpen}
       onMenu={setMenuOpen}
@@ -102,6 +116,7 @@ export default function App() {
         />}
       <FinishDialog />
       <About open={aboutOpen} onClose={() => setAboutOpen(false)} />
+      <ConfirmHost />
       <CaptureSheet open={captureOpen} onClose={() => setCaptureOpen(false)} />
     </Shell>
   );

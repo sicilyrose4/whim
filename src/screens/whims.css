@@ -119,3 +119,14 @@
 @media (prefers-reduced-motion: reduce) {
   .whim-dots i, .whim-ghost { animation: none; opacity: 0.6; }
 }
+
+.whim-searched {
+  margin: 2px 0 0;
+  font-size: 14px;
+  color: var(--stone);
+}
+
+.whim-searched em {
+  font-style: normal;
+  color: var(--bark);
+}

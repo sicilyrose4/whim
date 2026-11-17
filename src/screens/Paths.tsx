@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { askConfirm } from '../lib/confirm';
 import { ArrowRight, Check, X } from 'lucide-react';
 import { useApp } from '../lib/state';
 import { generator } from '../lib/generator';
@@ -180,8 +181,8 @@ function PathSteps({ path, onOpenItem }: { path: Path; onOpenItem: (id: string) 
   const items = path.itemIds.map(getItem) as ContentItem[];
   const done = isPathDone(path);
   const doneCount = path.finishedOn.filter((d) => d !== null).length;
-  const letGo = () => {
-    if (window.confirm(`Let the “${path.topic}” path go? Anything you finished stays under Saved.`)) {
+  const letGo = async () => {
+    if (await askConfirm({ title: `Let the “${path.topic}” path go?`, body: 'Anything you finished stays under Saved.', yes: 'Let it go' })) {
       dispatch({ type: 'update', fn: abandonPath(path.id) });
     }
   };

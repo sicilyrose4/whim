@@ -56,6 +56,8 @@ export interface Whim {
   actedItemIds?: string[];
   /** set once the user turns it into a five-day path */
   pathStarted?: boolean;
+  /** what Whim actually searched for, when it fixed a typo ("hieroglyphicd" → "hieroglyphics") */
+  searchedAs?: string;
 }
 
 export interface AppState {
@@ -95,6 +97,15 @@ export interface AppState {
   liked?: string[];
   /** the user's own comments, per item id (the other comments are made up, see social.ts) */
   comments?: Record<string, { text: string; day: number }[]>;
+  /** what you'd like to be called (the menu's profile); comments sign with it */
+  profileName?: string;
+  profileEmail?: string;
+  /** your photo, shrunk to a small JPEG data URL so it fits in local storage */
+  profilePhoto?: string;
+  /** logged out: the welcome screen shows "Log back in", and everything is kept */
+  signedOut?: boolean;
+  /** what Whim may tell you about (the menu's Notifications) */
+  notify?: { stack: boolean; stackTime: string; whims: boolean; paths: boolean; replies: boolean };
   /** which default look the user has been moved onto (see storage.ts) */
   lookVersion?: number;
 }

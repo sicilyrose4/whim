@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { askConfirm } from '../lib/confirm';
 import { ArrowUpRight, Book, Check, ChevronDown, FileText, Mic, SquarePlay, X } from 'lucide-react';
 import { useApp } from '../lib/state';
 import { getItem, hasRealUrl } from '../lib/library';
@@ -40,8 +41,8 @@ export function PathCard({ path, onOpenItem }: Props) {
     dispatch({ type: 'update', fn: markOpened(item.id) });
   };
 
-  const letGo = () => {
-    if (window.confirm(`Let the “${path.topic}” path go? Anything you finished stays in your History.`)) {
+  const letGo = async () => {
+    if (await askConfirm({ title: `Let the “${path.topic}” path go?`, body: 'Anything you finished stays in your History.', yes: 'Let it go' })) {
       dispatch({ type: 'update', fn: abandonPath(path.id) });
     }
   };

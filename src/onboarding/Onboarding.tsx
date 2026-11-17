@@ -41,7 +41,7 @@ const DRIFT_SPOTS: [string, string][] = [
   ['76%', '58%'],
 ];
 
-export function Onboarding() {
+export function Onboarding({ returning = false }: { returning?: boolean }) {
   const { state, dispatch } = useApp();
   const [step, setStep] = useState<Step>(0);
   const [interests, setInterests] = useState<string[]>(state.interests);
@@ -84,8 +84,11 @@ export function Onboarding() {
           <p className="ob-lede">
             Feed your brain.
           </p>
-          <button className="btn btn-primary ob-begin" onClick={() => setStep(1)}>
-            Begin
+          <button
+            className="btn btn-primary ob-begin"
+            onClick={() => (returning ? dispatch({ type: 'patch', patch: { signedOut: false } }) : setStep(1))}
+          >
+            {returning ? 'Log back in' : 'Begin'}
           </button>
         </div>
       </main>

@@ -1,3 +1,7 @@
+import type { Dispatch } from 'react';
+import { generator } from './generator';
+import { setWhimMatches, setWhimSearchedAs } from './actions';
+import type { AppState } from './types';
 import { useSyncExternalStore } from 'react';
 
 /** Whims whose search is still running, so the Whims screen can say "Finding results…". Kept in memory only. */
@@ -29,3 +33,19 @@ export function useSearching(): ReadonlySet<string> {
 /** Wait at least `ms` (searches that come back instantly still get a moment of "Finding results…"). */
 export const atLeast = <T,>(p: Promise<T>, ms: number) =>
   Promise.all([p, new Promise((r) => setTimeout(r, ms))]).then(([v]) => v);
+
+/** Find things for a whim: fix any typo first, take at least `minMs` (so the search can finish properly),
+ *  and show "Finding results…" on the Whims screen meanwhile. */
+export async function searchWhim(id: string, text: string, state: AppState, dispatch: Dispatch<any>, minMs = 0) {
+  markSearching(id, true);
+  try {
+    const fixed = generator.fixSpelling ? await generator.fixSpelling(text) : text;
+    if (fixed !== text) dispatch({ type: 'update', fn: setWhimSearchedAs(id, fixed) });
+    const ids = await atLeast(generator.answerWhim(fixed, state), minMs);
+    if (ids.length) dispatch({ type: 'update', fn: setWhimMatches(id, ids) });
+  } catch {
+    /* offline: the retry on the next visit tries again */
+  } finally {
+    markSearching(id, false);
+  }
+}
