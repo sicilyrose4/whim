@@ -87,7 +87,6 @@ export function Onboarding() {
           <button className="btn btn-primary ob-begin" onClick={() => setStep(1)}>
             Begin
           </button>
-          <p className="meta ob-welcome-meta">Two quick questions · under a minute</p>
         </div>
       </main>
     );
