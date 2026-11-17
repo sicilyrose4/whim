@@ -7,11 +7,11 @@ import {
   type PointerEvent,
   type WheelEvent,
 } from 'react';
-import { ArrowDown, ArrowUp } from 'lucide-react';
+import { ArrowDown, ArrowUp, RotateCw } from 'lucide-react';
 import { useApp } from '../lib/state';
 import { getItem, hasRealUrl } from '../lib/library';
 import { reasonParts } from '../lib/generator/LocalTagGenerator';
-import { notInterested, openItem, saveForLater, undoAct } from '../lib/actions';
+import { notInterested, openItem, refreshHand, saveForLater, undoAct } from '../lib/actions';
 import { formatInfo } from '../lib/format';
 import { thumbFor } from '../lib/thumbs';
 import { FormatIcon } from './FormatIcon';
@@ -95,6 +95,13 @@ export function Feed() {
   const feed = useRef<HTMLDivElement>(null);
   const reduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const last = live.length; // the end-of-stack page
+  // one fresh stack a day; after that, see you tomorrow
+  const refreshed = (state.handSeen?.[day]?.length ?? 0) > 0;
+  const dealFresh = () => {
+    dispatch({ type: 'update', fn: refreshHand(day) });
+    setIndex(0);
+    setAnnounce('A fresh stack. Your last one for today.');
+  };
 
   // a piece that leaves the stack can leave the index past the end; an undone one comes back into view
   useEffect(() => {
@@ -279,7 +286,16 @@ export function Feed() {
               </button>
             )}
             <h2 id="feed-end-h" className="feed-end-h">That’s the end</h2>
-            <p className="feed-end-sub">Come back tomorrow for another personalized stack.</p>
+            {refreshed ? (
+              <p className="feed-end-sub">Come back tomorrow for another personalized stack.</p>
+            ) : (
+              <>
+                <p className="feed-end-sub">Still curious? You get one fresh stack a day.</p>
+                <button className="btn btn-primary feed-end-refresh" onClick={dealFresh}>
+                  <RotateCw size={18} strokeWidth={1.8} aria-hidden="true" /> Deal a fresh stack
+                </button>
+              </>
+            )}
           </div>
         </section>
       </div>
