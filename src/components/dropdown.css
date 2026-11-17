@@ -22,7 +22,7 @@
   justify-content: space-between;
   gap: 8px;
   padding: 2px 14px;
-  border: 1px solid var(--bark-deep);
+  border: 1px solid transparent; /* no stroke until it's open */
   border-radius: 30px;
   background: var(--sand);
   color: var(--bark-deep);
@@ -40,6 +40,10 @@
 .dd-chevron {
   flex: none;
   transition: transform 220ms var(--ease-drift);
+}
+
+.dd-button[aria-expanded='true'] {
+  border-color: var(--bark-deep);
 }
 
 .dd-button[aria-expanded='true'] .dd-chevron {
@@ -98,7 +102,8 @@
   font-weight: 500;
 }
 
-.dd-menu:focus-visible .dd-option.is-active {
-  outline: 2px solid var(--bark);
-  outline-offset: -2px;
+/* the menu takes focus for the arrow keys: no ring around it, the highlighted row shows where you are */
+.dd-menu:focus,
+.dd-menu:focus-visible {
+  outline: none;
 }
