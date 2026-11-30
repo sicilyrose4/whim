@@ -518,8 +518,8 @@
   position: absolute;
   left: 0;
   right: 0;
-  /* just under the last edge showing (Figma: 14px below the sixth) */
-  top: calc(var(--card-top) + var(--card-h) + var(--behind, 6) * 18px + 14px);
+  /* fixed in place (Figma: 14px below where the sixth edge sits); only the number of edges above it changes */
+  top: calc(var(--card-top) + var(--card-h) + 6 * 18px + 14px);
   display: flex;
   justify-content: center;
   align-items: center;

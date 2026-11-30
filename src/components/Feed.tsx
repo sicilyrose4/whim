@@ -27,23 +27,33 @@ type Exit = 'save' | 'pass' | 'open';
 const PEEK = 18;
 const PEEKING = 6;
 
+/** all the way up and clear of the stack: the moment a card swaps between top and back */
+const OUT = 'translateY(calc(-1 * (var(--card-h) + var(--card-top))))';
+
 /**
  * Where a card sits for its distance k from the top one, with p = how far you've dragged
  * (a fraction of the screen; negative = pulling up for the next).
- * The top card lifts up until only its bottom edge shows under the turtle; the ones behind each move up one slot.
- * Pulling down brings that card back.
+ * Like shuffling a deck: the top card goes up and out, then slides down behind the stack and waits there.
+ * Going back, it rises from behind and comes down on top. `lift` holds a card up at the swap point.
  */
-function pageStyle(k: number, p: number, dragging: boolean): CSSProperties {
+function pageStyle(k: number, p: number, dragging: boolean, lift: 'fwd' | 'back' | null, atEnd: boolean): CSSProperties {
   const up = Math.min(0, p); // pulling the next one up
-  const down = Math.max(0, p); // pulling the last one back down
+  const down = Math.max(0, p); // pulling the last one back
   let t: string;
   let o = 1;
+  let z = 100 - k;
+  if (lift) {
+    // up and out: above everything on the way out, behind everything on the way back in
+    return { transform: OUT, opacity: 1, zIndex: lift === 'fwd' ? 100 : 4, transition: 'transform 300ms cubic-bezier(0.3, 0.7, 0.3, 1)' };
+  }
   if (k < 0) {
-    // gone: parked up top with just its bottom edge showing under the turtle; the last one follows your finger back down
+    // passed: tucked behind the stack; the last one rises from behind as you pull down
     const back = k === -1 ? down : 0;
-    t = `translateY(calc(${back - 1} * (var(--card-h) + 8px)))`;
+    t = back > 0 ? `translateY(calc(${-back} * (var(--card-h) + var(--card-top))))` : 'translateY(0) scale(0.97)';
+    z = 5 + k;
+    if (atEnd && back === 0) o = 0; // nothing peeks out from behind "That's the end"
   } else if (k === 0) {
-    t = up < 0 ? `translateY(calc(${-up} * (-1 * var(--card-h) - 8px)))` : `translateY(${down * PEEK}px)`;
+    t = up < 0 ? `translateY(calc(${-up} * -1 * (var(--card-h) + var(--card-top))))` : `translateY(${down * PEEK}px)`;
   } else {
     // behind: each one a little lower, moving up a slot as the top one leaves
     t = `translateY(${Math.min(k + up + down, PEEKING + 1) * PEEK}px)`;
@@ -53,7 +63,7 @@ function pageStyle(k: number, p: number, dragging: boolean): CSSProperties {
   return {
     transform: t,
     opacity: o,
-    zIndex: 100 - k,
+    zIndex: z,
     visibility: k < -1 || k > PEEKING + 1 ? 'hidden' : undefined,
     transition: dragging ? 'none' : undefined,
   };
@@ -123,7 +133,23 @@ export function Feed() {
   const wheelLock = useRef(0);
   const wheelSum = useRef(0);
 
-  const go = (d: number) => setIndex((i) => Math.min(last, Math.max(0, i + d)));
+  // the card being shuffled: held up and out for a moment before it tucks behind (or lands on top)
+  const [lift, setLift] = useState<{ id: string; dir: 'fwd' | 'back' } | null>(null);
+  const liftTimer = useRef<number>();
+  useEffect(() => () => window.clearTimeout(liftTimer.current), []);
+  const go = (d: number) => {
+    const next = Math.min(last, Math.max(0, index + d));
+    if (next === index) return;
+    if (!reduced) {
+      const moving = d > 0 ? live[index] : live[next];
+      if (moving) {
+        setLift({ id: moving.id, dir: d > 0 ? 'fwd' : 'back' });
+        window.clearTimeout(liftTimer.current);
+        liftTimer.current = window.setTimeout(() => setLift(null), 300);
+      }
+    }
+    setIndex(next);
+  };
 
 
   const onPointerDown = (e: PointerEvent) => {
@@ -239,7 +265,7 @@ export function Feed() {
             item={item}
             isCurrent={i === index}
             behind={i !== index}
-            style={pageStyle(i - index, drag, dragging)}
+            style={pageStyle(i - index, drag, dragging, lift?.id === item.id ? lift.dir : null, index >= live.length)}
             exit={exiting?.id === item.id ? exiting.kind : null}
             onAct={(kind) => act(item, kind)}
           />
@@ -247,7 +273,7 @@ export function Feed() {
 
         {/* where you are in today's stack (Figma 200:378): a long dash for this card, dots for the rest */}
         {live.length > 1 && index < live.length && (
-          <div className="feed-dots" aria-hidden="true" style={{ '--behind': Math.min(PEEKING, live.length - 1 - index) } as CSSProperties}>
+          <div className="feed-dots" aria-hidden="true">
             {live.map((item, i) => (
               <span key={item.id} className={i === index ? 'is-on' : undefined} />
             ))}
