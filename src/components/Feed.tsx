@@ -238,6 +238,7 @@ export function Feed() {
             key={item.id}
             item={item}
             isCurrent={i === index}
+            behind={i !== index}
             style={pageStyle(i - index, drag, dragging)}
             exit={exiting?.id === item.id ? exiting.kind : null}
             onAct={(kind) => act(item, kind)}
@@ -246,7 +247,7 @@ export function Feed() {
 
         {/* where you are in today's stack (Figma 200:378): a long dash for this card, dots for the rest */}
         {live.length > 1 && index < live.length && (
-          <div className="feed-dots" aria-hidden="true">
+          <div className="feed-dots" aria-hidden="true" style={{ '--behind': Math.min(PEEKING, live.length - 1 - index) } as CSSProperties}>
             {live.map((item, i) => (
               <span key={item.id} className={i === index ? 'is-on' : undefined} />
             ))}
@@ -300,12 +301,15 @@ export function Feed() {
 function FeedPage({
   item,
   isCurrent,
+  behind,
   style,
   exit,
   onAct,
 }: {
   item: ContentItem;
   isCurrent: boolean;
+  /** not the top card (waiting underneath, or already passed above): only its edge shows, never its buttons */
+  behind: boolean;
   style: CSSProperties;
   exit: Exit | null;
   onAct: (kind: Exit) => void;
@@ -321,7 +325,7 @@ function FeedPage({
   return (
     <section
       style={style}
-      className={`feed-page${exit ? ` exit-${exit}` : ''}`}
+      className={`feed-page${behind ? ' is-behind' : ''}${exit ? ` exit-${exit}` : ''}`}
       aria-labelledby={`feed-title-${item.id}`}
       {...(isCurrent ? {} : { inert: '' })}
     >

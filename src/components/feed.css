@@ -518,7 +518,8 @@
   position: absolute;
   left: 0;
   right: 0;
-  top: calc(var(--card-top) + var(--card-h) + 122px);
+  /* just under the last edge showing (Figma: 14px below the sixth) */
+  top: calc(var(--card-top) + var(--card-h) + var(--behind, 6) * 18px + 14px);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -537,4 +538,13 @@
 .feed-dots span.is-on {
   width: 21px;
   background: #7D7D7D;
+}
+
+/* only the top card shows its X and save: the ones waiting underneath are just edges */
+.feed-actions {
+  transition: opacity 300ms var(--ease-drift);
+}
+
+.feed-page.is-behind .feed-actions {
+  opacity: 0;
 }
