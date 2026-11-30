@@ -27,35 +27,37 @@ type Exit = 'save' | 'pass' | 'open';
 const PEEK = 18;
 const PEEKING = 6;
 
-/** all the way up and clear of the stack: the moment a card swaps between top and back */
-const OUT = 'translateY(calc(-1 * (var(--card-h) + var(--card-top))))';
+/** clear of the stack, up or down: the moment the card you're on swaps from the top to behind */
+const OUT_UP = 'translateY(calc(-1 * (var(--card-h) + var(--card-top))))';
+const OUT_DOWN = 'translateY(calc(var(--card-h) + 24px))';
 
 /**
  * Where a card sits for its distance k from the top one, with p = how far you've dragged
  * (a fraction of the screen; negative = pulling up for the next).
  * A deck you shuffle through: the top card goes up and out, then tucks in behind and shows as an edge
  * ABOVE the top card; the ones still to come show as edges below. The top card and the dots never move,
- * only the edges above and below change. Going back, the card just above rises out and comes down on top.
- * `lift` holds a card up at the swap point.
+ * only the edges above and below change. It's always the card you're on that moves: swiping up it goes up
+ * and tucks in above; swiping down it goes down and tucks in below, and the one above slides into place.
+ * `lift` holds it out at the swap point.
  */
 function pageStyle(k: number, p: number, dragging: boolean, lift: 'fwd' | 'back' | null, atEnd: boolean): CSSProperties {
   const up = Math.min(0, p); // pulling the next one up
   const down = Math.max(0, p); // pulling the last one back
   if (lift) {
-    // up and out: above everything on the way out, behind everything on the way back in
-    return { transform: OUT, opacity: 1, zIndex: lift === 'fwd' ? 100 : 1, transition: 'transform 300ms cubic-bezier(0.3, 0.7, 0.3, 1)' };
+    // out, over everything, before it tucks in behind
+    return { transform: lift === 'fwd' ? OUT_UP : OUT_DOWN, opacity: 1, zIndex: 101, transition: 'transform 300ms cubic-bezier(0.3, 0.7, 0.3, 1)' };
   }
   if (k === 0) {
-    const t = up < 0 ? `translateY(calc(${-up} * -1 * (var(--card-h) + var(--card-top))))` : `translateY(${down * PEEK}px)`;
+    // follows your finger up or down
+    const t =
+      up < 0
+        ? `translateY(calc(${-up} * -1 * (var(--card-h) + var(--card-top))))`
+        : `translateY(calc(${down} * (var(--card-h) + 24px)))`;
     return { transform: t, opacity: 1, zIndex: 100, transition: dragging ? 'none' : undefined };
   }
   if (k < 0) {
     // passed: an edge above the top card, the most recent one closest (the top bar hides any past the first few)
     const j = -k;
-    if (j === 1 && down > 0) {
-      // pulling down lifts it out from behind, ready to come down on top
-      return { transform: `translateY(calc(${-down} * (var(--card-h) + var(--card-top))))`, opacity: 1, zIndex: 1, transition: 'none' };
-    }
     const slot = Math.max(0, j + up - down); // the edges above shift up a slot as one more joins them
     return {
       transform: `translateY(${-Math.min(slot, PEEKING + 1) * PEEK}px)`,
@@ -150,7 +152,8 @@ export function Feed() {
     const next = Math.min(last, Math.max(0, index + d));
     if (next === index) return;
     if (!reduced) {
-      const moving = d > 0 ? live[index] : live[next];
+      // always the card you're on that moves
+      const moving = live[index];
       if (moving) {
         setLift({ id: moving.id, dir: d > 0 ? 'fwd' : 'back' });
         window.clearTimeout(liftTimer.current);
