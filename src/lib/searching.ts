@@ -52,7 +52,9 @@ export async function searchWhim(
   try {
     const fixed = generator.fixSpelling ? await generator.fixSpelling(text) : text;
     if (fixed !== text) dispatch({ type: 'update', fn: setWhimSearchedAs(id, fixed) });
-    const asked = avoid.length ? { ...state, notInterested: [...state.notInterested, ...avoid] } : state;
+    // never what a stack has shown: whims and the stack each bring their own pieces
+    const inStacks = [...Object.values(state.hands).flat(), ...Object.values(state.handSeen ?? {}).flat()];
+    const asked = { ...state, notInterested: [...state.notInterested, ...avoid, ...inStacks] };
     const ids = (await atLeast(generator.answerWhim(fixed, asked), minMs)).filter((x) => !avoid.includes(x));
     if (ids.length) dispatch({ type: 'update', fn: setWhimMatches(id, ids, SEARCH_VERSION) });
     return ids.length;

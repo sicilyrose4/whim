@@ -172,6 +172,8 @@ export class LocalTagGenerator implements ContentGenerator {
       ...state.saved.map((s) => s.itemId),
       ...state.finished.map((f) => f.itemId),
       ...state.paths.flatMap((p) => p.itemIds),
+      // what your whims found stays with your whims: the stack never recycles it
+      ...state.whims.flatMap((w) => w.matchedItemIds),
     ]);
 
     const pool = LIBRARY.filter((i) => !excluded.has(i.id) && state.formats.includes(i.format) && fitsAge(i, state.maxAge) && sourceAllowed(i, state.blockedSources));
