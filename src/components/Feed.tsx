@@ -24,7 +24,7 @@ import './feed.css';
 type Exit = 'save' | 'pass' | 'open';
 
 /** how far down each card behind the top one sits, and how many show */
-const PEEK = 16;
+const PEEK = 18;
 const PEEKING = 6;
 
 /**
@@ -244,6 +244,15 @@ export function Feed() {
           />
         ))}
 
+        {/* where you are in today's stack (Figma 200:378): a long dash for this card, dots for the rest */}
+        {live.length > 1 && index < live.length && (
+          <div className="feed-dots" aria-hidden="true">
+            {live.map((item, i) => (
+              <span key={item.id} className={i === index ? 'is-on' : undefined} />
+            ))}
+          </div>
+        )}
+
         <section
           className="feed-end"
           aria-labelledby="feed-end-h"
@@ -350,15 +359,6 @@ function FeedPage({
               <FormatIcon item={item} className="feed-frame-icon" />
             )}
           </div>
-
-          <div className="feed-actions">
-            <button className="feed-pass" onClick={() => onAct('pass')} aria-label="Not interested">
-              <img src={xIcon} width={24.5} height={24.5} alt="" />
-            </button>
-            <button className="feed-save" onClick={() => onAct('save')} aria-label="Save for later">
-              <img src={bookmarkIcon} width={54.46} height={54.46} alt="" />
-            </button>
-          </div>
         </div>
 
         <div className="feed-body">
@@ -367,6 +367,16 @@ function FeedPage({
             {minutesLabel(item)}
           </p>
           <p className="feed-blurb">{item.blurb}</p>
+        </div>
+
+        {/* Not interested + Save for later, along the bottom (Figma 200:232) */}
+        <div className="feed-actions">
+          <button className="feed-pass" onClick={() => onAct('pass')} aria-label="Not interested">
+            <img src={xIcon} width={24.5} height={24.5} alt="" />
+          </button>
+          <button className="feed-save" onClick={() => onAct('save')} aria-label="Save for later">
+            <img src={bookmarkIcon} width={54.46} height={54.46} alt="" />
+          </button>
         </div>
       </div>
     </section>
