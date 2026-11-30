@@ -72,7 +72,7 @@ export default function App() {
       const fine = w.matchedItemIds.some((id) => getItem(id)) && w.searchV === SEARCH_VERSION;
       if (fine || retried.current.has(w.id)) continue;
       retried.current.add(w.id);
-      searchWhim(w.id, w.text, state, dispatch, 3600);
+      searchWhim(w.id, w.text, state, dispatch, 1500);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.whims]);

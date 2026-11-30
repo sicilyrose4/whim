@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { Bean, Plus, RotateCw, Sprout } from 'lucide-react';
+import { useState } from 'react';
+import { Plus, RotateCw } from 'lucide-react';
 import { useApp } from '../lib/state';
 import { fitsAge, getItem, hasRealUrl } from '../lib/library';
 import { markOpened, removeWhim } from '../lib/actions';
@@ -16,23 +16,12 @@ export function Whims({ onCapture, onMakePath }: { onCapture: () => void; onMake
   const { state, dispatch } = useApp();
   const [openId, setOpenId] = useState<string | null>(null);
   const searching = useSearching();
-  // whims whose search just finished: their results grow up out of the ground
-  const [grown, setGrown] = useState<ReadonlySet<string>>(new Set());
-  const wasSearching = useRef<ReadonlySet<string>>(searching);
-  useEffect(() => {
-    const done = [...wasSearching.current].filter((id) => !searching.has(id));
-    wasSearching.current = searching;
-    if (!done.length) return;
-    setGrown((g) => new Set([...g, ...done]));
-    const t = window.setTimeout(() => setGrown((g) => new Set([...g].filter((id) => !done.includes(id)))), 1600);
-    return () => window.clearTimeout(t);
-  }, [searching]);
   // after a refresh that found nothing new, say so for a moment (the pieces you had stay)
   const [nothingNew, setNothingNew] = useState<string | null>(null);
 
   const refresh = async (w: Whim) => {
     setNothingNew(null);
-    const found = await searchWhim(w.id, w.searchedAs ?? w.text, state, dispatch, 3200, w.matchedItemIds.filter((id) => getItem(id)));
+    const found = await searchWhim(w.id, w.searchedAs ?? w.text, state, dispatch, 1200, w.matchedItemIds.filter((id) => getItem(id)));
     if (!found) {
       setNothingNew(w.id);
       window.setTimeout(() => setNothingNew((x) => (x === w.id ? null : x)), 4000);
@@ -95,23 +84,18 @@ export function Whims({ onCapture, onMakePath }: { onCapture: () => void; onMake
                 </button>
               </div>
               {searching.has(w.id) ? (
-                // the whim goes out, floats up, drops into the ground where its results will be, and grows while Whim looks
                 <div className="whim-finding" role="status">
                   <p className="whim-finding-text">
-                    <span className="whim-says">
-                      <span className="whim-say is-planting">Planting it</span>
-                      <span className="whim-say is-growing">Growing</span>
-                    </span>
-                    <span className="whim-dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span>
+                    Finding results<span className="whim-dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span>
                   </p>
-                  <div className="whim-plot" aria-hidden="true">
-                    <Bean className="whim-seed" size={18} strokeWidth={2} />
-                    <Sprout className="whim-shoot" size={46} strokeWidth={1.6} />
-                    <span className="whim-soil" />
-                  </div>
+                  <ul className="tiles whim-tiles" aria-hidden="true">
+                    {[0, 1].map((n) => (
+                      <li key={n} className={`tiles-li whim-ghost${n ? ' is-sand' : ' is-sage'}`} />
+                    ))}
+                  </ul>
                 </div>
               ) : pieces.length > 0 ? (
-                <ul className={`tiles whim-tiles${grown.has(w.id) ? ' is-grown' : ''}`} aria-label={`Found for “${w.text}”`}>
+                <ul className="tiles whim-tiles" aria-label={`Found for “${w.text}”`}>
                   {pieces.map((item) => (
                     <li key={item.id} className="tiles-li">
                       <Tile
