@@ -12,9 +12,9 @@
   touch-action: none;
   outline: none;
   z-index: 0; /* the cards stay under the top bar, so a card swiped up shows just its bottom edge under the turtle */
-  /* the card (Figma 200:2): 500px tall, 120px down; the one before shows its bottom edge under the turtle,
-     the six after peek out below, then the dots */
-  --card-top: calc(env(safe-area-inset-top) + 120px);
+  /* the top card never moves: room for six edges above it (cards you've passed) and six below (cards to come),
+     then the dots, which stay put too */
+  --card-top: calc(env(safe-area-inset-top) + 72px + 6 * 18px);
   --card-h: min(500px, calc(100dvh - var(--card-top) - env(safe-area-inset-bottom) - 224px));
 }
 
@@ -81,22 +81,27 @@
 }
 
 .feed-title {
-  font-size: 36.16px;
+  font-size: 32px;
   font-weight: 500;
-  line-height: 39.78px;
+  line-height: 36px;
+  /* never taller than three lines, so the card always fits */
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
   letter-spacing: -0.36px;
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
 
 .feed-title.is-mid {
-  font-size: 28px;
-  line-height: 32px;
+  font-size: 26px;
+  line-height: 30px;
 }
 
 .feed-title.is-long {
-  font-size: 22px;
-  line-height: 26px;
+  font-size: 21px;
+  line-height: 25px;
 }
 
 .feed-by {
@@ -140,8 +145,8 @@
 .feed-media {
   /* gives way first when a long title needs the room, so the buttons always fit */
   flex: 0 1 112px;
-  min-height: 60px;
-  margin-top: 23px;
+  min-height: 48px;
+  margin-top: 16px;
   display: flex;
 }
 
@@ -190,7 +195,7 @@
 .feed-actions {
   flex: none;
   margin-top: auto;
-  padding-top: 12px;
+  padding-top: 8px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -238,7 +243,7 @@
 
 .feed-body {
   flex: none;
-  margin-top: 27px;
+  margin-top: 16px;
   min-height: 0;
 }
 
