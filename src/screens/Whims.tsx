@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Plus, RotateCw } from 'lucide-react';
-import { useApp } from '../lib/state';
+import { Bean, Leaf, Plus, RotateCw, Sprout, TreeDeciduous } from 'lucide-react';
+import { currentDay, useApp } from '../lib/state';
 import { fitsAge, getItem, hasRealUrl } from '../lib/library';
 import { markOpened, removeWhim } from '../lib/actions';
 import { ItemSheet } from '../components/ItemSheet';
@@ -35,6 +35,17 @@ export function Whims({ onCapture, onMakePath }: { onCapture: () => void; onMake
       // older than the "How recent" setting allows: hidden (refresh finds newer ones)
       .filter((i) => i && fitsAge(i, state.maxAge)) as ContentItem[];
 
+  // a whim grows: planted when you catch it, sprouts when Whim finds things, grows as you read them
+  const stageOf = (w: Whim, found: number) => {
+    const all = [...w.matchedItemIds, ...(w.actedItemIds ?? [])];
+    const read = state.finished.filter((f) => all.includes(f.itemId)).length;
+    if (w.pathStarted) return { key: 'rooted', Icon: TreeDeciduous, label: 'Rooted · grew into a path' };
+    if (read) return { key: 'growing', Icon: Leaf, label: `Growing · ${read} read` };
+    if (found) return { key: 'sprouted', Icon: Sprout, label: `Sprouted · ${found} found` };
+    const ago = currentDay(state) - w.createdDay;
+    return { key: 'planted', Icon: Bean, label: `Planted ${ago <= 0 ? 'today' : ago === 1 ? 'yesterday' : `${ago} days ago`}` };
+  };
+
   return (
     <div className="whims rise">
       <h1 className="whims-h">Whims</h1>
@@ -62,6 +73,14 @@ export function Whims({ onCapture, onMakePath }: { onCapture: () => void; onMake
                   <RotateCw size={20} strokeWidth={1.8} aria-hidden="true" />
                 </button>
               </div>
+              {(() => {
+                const st = stageOf(w, searching.has(w.id) ? 0 : pieces.length);
+                return (
+                  <p className={`whim-stage is-${st.key}`}>
+                    <st.Icon size={14} strokeWidth={2} aria-hidden="true" /> {st.label}
+                  </p>
+                );
+              })()}
               {nothingNew === w.id && (
                 <p className="whim-searched" role="status">Nothing new turned up, so these stay for now.</p>
               )}
@@ -86,7 +105,7 @@ export function Whims({ onCapture, onMakePath }: { onCapture: () => void; onMake
               {searching.has(w.id) ? (
                 <div className="whim-finding" role="status">
                   <p className="whim-finding-text">
-                    Finding results<span className="whim-dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span>
+                    Sprouting<span className="whim-dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span>
                   </p>
                   <ul className="tiles whim-tiles" aria-hidden="true">
                     {[0, 1].map((n) => (

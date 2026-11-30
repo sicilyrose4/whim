@@ -385,3 +385,10 @@ body {
   border-color: var(--bark-deep);
   color: var(--cream);
 }
+
+/* the leaf colour turns with the seasons (set on <html data-season> at start) */
+:root { --leaf: var(--sage-deep, #A1A486); }
+:root[data-season='spring'] { --leaf: #8FA472; }
+:root[data-season='summer'] { --leaf: #A1A486; }
+:root[data-season='autumn'] { --leaf: #B39465; }
+:root[data-season='winter'] { --leaf: #8E9790; }
