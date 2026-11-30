@@ -7,7 +7,7 @@ import { ALL_FORMATS } from '../data/interests';
 export const HAND_SIZE = 7;
 
 export const handSignature = (s: AppState) =>
-  `${[...s.formats].sort().join(',')}|${s.timeBudget ?? 'any'}|${s.maxAge ?? 'any'}|${[...s.interests, ...s.customInterests].sort().join(',')}`;
+  `${[...s.formats].sort().join(',')}|${s.timeBudget ?? 'any'}|${s.maxAge ?? 'any'}|${[...(s.blockedSources ?? [])].sort().join(',')}|${[...s.interests, ...s.customInterests].sort().join(',')}`;
 
 /** Deal (or re-deal) today's hand. Cards already acted on stay counted, so the hand never grows past 7. */
 export function ensureHand(s: AppState, day: number): AppState {
@@ -15,7 +15,8 @@ export function ensureHand(s: AppState, day: number): AppState {
   if (s.hands[day] && s.handSig[day] === sig) return s;
   const keep = s.handActed[day] ?? [];
   const ids = generator.dealHand({ state: s, day, keep, size: HAND_SIZE });
-  return { ...s, hands: { ...s.hands, [day]: ids }, handSig: { ...s.handSig, [day]: sig } };
+  // a re-deal (new time, formats or sources) gets whim pieces that fit it too
+  return { ...s, hands: { ...s.hands, [day]: ids }, handSig: { ...s.handSig, [day]: sig }, handWhims: { ...s.handWhims, [day]: false } };
 }
 
 /** Refresh stack: a whole new hand, leaving out everything shown today (saved pieces stay on the Shelf). */

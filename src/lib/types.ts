@@ -8,6 +8,8 @@ export interface ContentItem {
   creator: string;
   source: string;
   year?: number;
+  /** publish date (ISO) when the source gives one, so "past week" and "past month" can work */
+  date?: string;
   /** A real URL, or the literal 'TODO_URL' when a specific link still needs checking. */
   url: string;
   format: Format;
@@ -110,8 +112,10 @@ export interface AppState {
   profilePhoto?: string;
   /** logged out: the welcome screen shows "Log back in", and everything is kept */
   signedOut?: boolean;
-  /** only pieces from the last this-many years (null or missing: any age) */
+  /** only pieces from the last this-many years, a fraction for a week or a month (null or missing: any age) */
   maxAge?: number | null;
+  /** sources Whim shouldn't pull from (ids in data/sources.ts) */
+  blockedSources?: string[];
   /** what Whim may tell you about (the menu's Notifications) */
   notify?: { stack: boolean; stackTime: string; whims: boolean; paths: boolean; replies: boolean };
   /** which default look the user has been moved onto (see storage.ts) */

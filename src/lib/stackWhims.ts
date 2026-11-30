@@ -2,6 +2,7 @@ import type { Dispatch } from 'react';
 import type { AppState, ContentItem } from './types';
 import { generator } from './generator';
 import { aboutQuestion } from './generator/LocalTagGenerator';
+import { fitsTime } from './generator/ContentGenerator';
 import { fitsAge, getItem } from './library';
 import { thumbFor } from './thumbs';
 
@@ -43,7 +44,7 @@ export async function addWhimPieces(state: AppState, day: number, dispatch: Disp
       const fresh = plan.itemIds
         .filter((id) => !used.has(id) && !picks.includes(id))
         .map(getItem)
-        .filter((i): i is ContentItem => !!i && fitsAge(i, state.maxAge) && aboutQuestion(text, i));
+        .filter((i): i is ContentItem => !!i && fitsAge(i, state.maxAge) && fitsTime(i, state.timeBudget) && aboutQuestion(text, i));
       // a card with a real picture first
       const best = fresh.find((i) => thumbFor(i.id)) ?? fresh[0];
       if (best) picks.push(best.id);

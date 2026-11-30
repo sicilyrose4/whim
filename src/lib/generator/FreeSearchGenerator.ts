@@ -222,6 +222,7 @@ async function podcasts(query: string, why: string, ctx: Context = null): Promis
       creator: r.collectionName,
       source: r.collectionName,
       year: r.releaseDate ? new Date(r.releaseDate).getFullYear() : undefined,
+      date: r.releaseDate || undefined,
       url: r.trackViewUrl,
       format: 'podcast' as Format,
       minutes: Math.round((r.trackTimeMillis ?? 30 * 60_000) / 60_000),
@@ -414,6 +415,7 @@ async function wordpress(query: string, why: string): Promise<ContentItem[]> {
             creator: name,
             source: name,
             year: p.date ? new Date(p.date).getFullYear() : undefined,
+            date: p.date || undefined,
             url: p.link,
             format: 'longread' as Format,
             minutes: 15,
@@ -432,8 +434,8 @@ async function wordpress(query: string, why: string): Promise<ContentItem[]> {
 
 async function magazines(query: string, why: string, ctx: Context = null): Promise<ContentItem[]> {
   const [hn, wp] = await Promise.all([
-    hackerNews(query, why, ctx).catch(() => [] as ContentItem[]),
-    wordpress(query, why).catch(() => [] as ContentItem[]),
+    blocked.has('news') ? ([] as ContentItem[]) : hackerNews(query, why, ctx).catch(() => [] as ContentItem[]),
+    blocked.has('indie') ? ([] as ContentItem[]) : wordpress(query, why).catch(() => [] as ContentItem[]),
   ]);
   // headline matches from both, then the rest; one copy of each piece
   const strong = (i: ContentItem) => isAbout(i.title, query);
@@ -516,6 +518,8 @@ async function hackerNews(query: string, why: string, ctx: Context = null): Prom
         creator: name,
         source: name,
         year: Number(h.title.match(/\(((?:19|20)\d\d)\)$/)?.[1]) || new Date(h.created_at_i * 1000).getFullYear(),
+        // a "(2015)" title is an old piece shared again: only the year is known then
+        date: /\((19|20)\d\d\)$/.test(h.title) ? undefined : new Date(h.created_at_i * 1000).toISOString(),
         url: h.url!,
         format: 'longread' as Format,
         minutes: 15,
@@ -550,11 +554,13 @@ const MAGAZINE_NAMES: Record<string, string> = {
 /* ───────── putting it together ───────── */
 
 type Source = (query: string, why: string, ctx: Context) => Promise<ContentItem[]>;
-const SOURCES: { format: Format[]; run: Source }[] = [
-  { format: ['longread', 'article'], run: magazines },
-  { format: ['podcast'], run: podcasts },
-  { format: ['book'], run: books },
+const SOURCES: { format: Format[]; run: Source; ids: string[] }[] = [
+  { format: ['longread', 'article'], run: magazines, ids: ['news', 'indie'] },
+  { format: ['podcast'], run: podcasts, ids: ['podcasts'] },
+  { format: ['book'], run: books, ids: ['books'] },
 ];
+/** the sources this search may use (Settings → Sources); set at the start of each search */
+let blocked = new Set<string>();
 
 /** Search every source the person's formats allow, in parallel. Lists keep each source's own ranking.
  *  Wikipedia comes back separately: it only fills in when the main sources come up short. */
@@ -562,9 +568,11 @@ async function searchAll(query: string, state: AppState): Promise<{ main: Conten
   const why = `Because you wondered: ${query.trim()}`;
   const skip = new Set([...state.notInterested, ...state.finished.map((f) => f.itemId)]);
   const keep = (items: ContentItem[]) => items.filter((i) => !skip.has(i.id) && fitsAge(i, state.maxAge));
-  const picked = SOURCES.filter((s) => s.format.some((f) => state.formats.includes(f)));
-  // formats with no free source yet (video only, say) shouldn't mean finding nothing: then search everything
-  const allowed = picked.length ? picked : SOURCES;
+  blocked = new Set(state.blockedSources ?? []);
+  const open = SOURCES.filter((s) => s.ids.some((id) => !blocked.has(id)));
+  const picked = open.filter((s) => s.format.some((f) => state.formats.includes(f)));
+  // formats with no free source yet (video only, say) shouldn't mean finding nothing: then search every open source
+  const allowed = picked.length ? picked : open;
   const ctx = await subjectContext(query);
   const [wiki, ...results] = await Promise.allSettled([
     Promise.resolve([] as ContentItem[]), // no Wikipedia: the user asked for real sources only

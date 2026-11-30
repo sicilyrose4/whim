@@ -74,9 +74,23 @@ export function allItems(): ContentItem[] {
   return [...byId.values()];
 }
 
-/** Recent enough for the "How recent" setting. A piece with no known date isn't held against it. */
-export function fitsAge(item: Pick<ContentItem, 'year'>, maxAge: number | null | undefined, now = new Date().getFullYear()): boolean {
-  return !maxAge || !item.year || now - item.year < maxAge;
+/** Recent enough for the "How recent" setting. A piece with no known date isn't held against it.
+ *  maxAge is in years: a week is 7/365. With only a year to go on, "past week/month" means this year. */
+export function fitsAge(item: Pick<ContentItem, 'year' | 'date'>, maxAge: number | null | undefined, now = Date.now()): boolean {
+  if (!maxAge) return true;
+  const t = item.date ? Date.parse(item.date) : NaN;
+  if (!Number.isNaN(t)) return now - t <= maxAge * 365.25 * 864e5;
+  if (!item.year) return true;
+  const year = new Date(now).getFullYear();
+  return maxAge < 1 ? item.year === year : year - item.year < maxAge;
+}
+
+/** Not from a source you've turned off in Settings (library pieces: YouTube, films and streaming). */
+export function sourceAllowed(item: Pick<ContentItem, 'source' | 'url'>, blocked: string[] | undefined): boolean {
+  if (!blocked?.length) return true;
+  if (blocked.includes('youtube') && (/youtube\.com|youtu\.be/.test(item.url) || /youtube/i.test(item.source))) return false;
+  if (blocked.includes('films') && (/netflix|justwatch/i.test(`${item.source} ${item.url}`) || /^film$/i.test(item.source))) return false;
+  return true;
 }
 
 export function getItem(id: string): ContentItem | undefined {

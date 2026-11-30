@@ -100,6 +100,8 @@ function loadSaved(): AppState {
     if (parsed.version !== 1) return initialState();
     // merge so newly added fields always exist
     const merged = withoutTestPieces({ ...initialState(), ...parsed } as AppState);
+    // "How recent" is now a slider topping out at 2 years: the old 5- and 10-year choices become "Any time"
+    if ((merged.maxAge ?? 0) > 2) merged.maxAge = null;
     // v2: the pink Blossom look becomes the default, and My stack drops its time filter
     if (parsed.lookVersion !== LOOK_VERSION) {
       return { ...merged, theme: DEFAULT_THEME, accent: DEFAULT_ACCENT, timeBudget: null, lookVersion: LOOK_VERSION };

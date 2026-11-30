@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Menu } from 'lucide-react';
 import chevron from '../assets/brand/chevron.svg';
 import { Wordmark } from './Wordmark';
+import { QuickTime } from './QuickTime';
 import { EditProfile, Profile } from './Profile';
 import { Notifications } from './Notifications';
 import tabStack from '../assets/brand/tab-stack.svg';
@@ -67,6 +68,7 @@ export function Shell({ route, onNavigate, onLogOut, onDeleteAccount, onAbout, m
       <a href="#main" className="skip-link">Skip to content</a>
 
       <header className="topbar">
+        {route === 'today' && <QuickTime />}
         <Wordmark />
         <button
           ref={menuBtn}
