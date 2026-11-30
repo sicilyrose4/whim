@@ -7,7 +7,7 @@ import {
   type PointerEvent,
   type WheelEvent,
 } from 'react';
-import { ArrowUp, RotateCw } from 'lucide-react';
+import { RotateCw } from 'lucide-react';
 import { useApp } from '../lib/state';
 import { getItem, hasRealUrl } from '../lib/library';
 import { reasonParts } from '../lib/generator/LocalTagGenerator';
@@ -148,10 +148,19 @@ export function Feed() {
   const [lift, setLift] = useState<{ id: string; dir: 'fwd' | 'back' } | null>(null);
   const liftTimer = useRef<number>();
   useEffect(() => () => window.clearTimeout(liftTimer.current), []);
+  // the end: the last card stays in place as the stack slides up to show the end text
+  const atEnd = index >= last;
+  const view = atEnd ? Math.max(0, last - 1) : index;
+  const clamp01 = (n: number) => Math.max(0, Math.min(1, n));
+  const endP = atEnd ? clamp01(1 - Math.max(0, drag) * 3) : index === last - 1 ? clamp01(-drag * 3) : 0;
+  // pulling past the last card moves the whole stack, not the card
+  const cardDrag = atEnd || (index === last - 1 && drag < 0) ? 0 : drag;
+
   const go = (d: number) => {
     const next = Math.min(last, Math.max(0, index + d));
     if (next === index) return;
-    if (!reduced) {
+    // onto or off the end: the whole stack slides, no card shuffles
+    if (!reduced && next !== last && index !== last) {
       // always the card you're on that moves
       const moving = live[index];
       if (moving) {
@@ -271,43 +280,45 @@ export function Feed() {
             : 'Today’s stack'
         }
       >
-        {live.map((item, i) => (
-          <FeedPage
-            key={item.id}
-            item={item}
-            isCurrent={i === index}
-            behind={i !== index}
-            style={pageStyle(i - index, drag, dragging, lift?.id === item.id ? lift.dir : null, index >= live.length)}
-            exit={exiting?.id === item.id ? exiting.kind : null}
-            onAct={(kind) => act(item, kind)}
-          />
-        ))}
+        <div
+          className="feed-cards"
+          style={{ transform: `translateY(calc(${endP} * -1 * var(--end-shift)))`, transition: dragging ? 'none' : undefined }}
+          onClickCapture={atEnd ? (e) => { e.stopPropagation(); e.preventDefault(); go(-1); } : undefined}
+        >
+          {live.map((item, i) => (
+            <FeedPage
+              key={item.id}
+              item={item}
+              isCurrent={i === index}
+              behind={i !== index}
+              style={pageStyle(i - view, cardDrag, dragging, lift?.id === item.id ? lift.dir : null, false)}
+              exit={exiting?.id === item.id ? exiting.kind : null}
+              onAct={(kind) => act(item, kind)}
+            />
+          ))}
 
-        {/* where you are in today's stack (Figma 200:378): a long dash for this card, dots for the rest */}
-        {live.length > 1 && index < live.length && (
-          <div className="feed-dots" aria-hidden="true">
-            {live.map((item, i) => (
-              <span key={item.id} className={i === index ? 'is-on' : undefined} />
-            ))}
-          </div>
-        )}
+          {/* where you are in today's stack (Figma 200:378): a long dash for this card, dots for the rest */}
+          {live.length > 1 && (
+            <div className="feed-dots" aria-hidden="true" style={{ opacity: 1 - endP, transition: dragging ? 'none' : 'opacity 400ms' }}>
+              {live.map((item, i) => (
+                <span key={item.id} className={i === view ? 'is-on' : undefined} />
+              ))}
+            </div>
+          )}
+        </div>
 
+        {/* past the last card the whole stack slides up a little, and this rises in underneath it */}
         <section
           className="feed-end"
           aria-labelledby="feed-end-h"
           style={{
-            opacity: index >= last ? 1 : index === last - 1 ? Math.max(0, -drag) : 0,
+            opacity: endP,
+            transform: `translateY(${(1 - endP) * 32}px)`,
             transition: dragging ? 'none' : undefined,
           }}
           {...(index < live.length ? { inert: '' } : {})}
         >
           <div>
-            {/* swipe back up (or tap) to see the pieces again */}
-            {live.length > 0 && (
-              <button className="feed-end-up" onClick={() => go(-1)} aria-label="Back to the last piece">
-                <ArrowUp size={24} strokeWidth={1.6} aria-hidden="true" />
-              </button>
-            )}
             <h2 id="feed-end-h" className="feed-end-h">That’s the end</h2>
             {refreshed ? (
               <p className="feed-end-sub">Come back tomorrow for another personalized stack.</p>
