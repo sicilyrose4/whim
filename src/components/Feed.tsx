@@ -297,15 +297,18 @@ export function Feed() {
             />
           ))}
 
-          {/* where you are in today's stack (Figma 200:378): a long dash for this card, dots for the rest */}
-          {live.length > 1 && (
-            <div className="feed-dots" aria-hidden="true" style={{ opacity: 1 - endP, transition: dragging ? 'none' : 'opacity 400ms' }}>
-              {live.map((item, i) => (
-                <span key={item.id} className={i === view ? 'is-on' : undefined} />
-              ))}
-            </div>
-          )}
         </div>
+
+        {/* where you are in today's stack (Figma 200:378): a long dash for this card, dots for the rest,
+            and one more at the end for "That's the end". It stays put while the stack slides. */}
+        {live.length > 0 && (
+          <div className="feed-dots" aria-hidden="true">
+            {live.map((item, i) => (
+              <span key={item.id} className={i === index ? 'is-on' : undefined} />
+            ))}
+            <span className={atEnd ? 'is-on' : undefined} />
+          </div>
+        )}
 
         {/* past the last card the whole stack slides up a little, and this rises in underneath it */}
         <section
