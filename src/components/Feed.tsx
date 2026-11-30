@@ -33,11 +33,12 @@ const OUT = 'translateY(calc(-1 * (var(--card-h) + var(--card-top))))';
 /**
  * Where a card sits for its distance k from the top one, with p = how far you've dragged
  * (a fraction of the screen; negative = pulling up for the next).
- * A deck you cycle through: the top card goes up and out, then slides down to the back and shows as the last
- * edge at the bottom, so every other card is always there underneath. Going back, the card at the back rises
- * and comes down on top. `lift` holds a card up at the swap point.
+ * A deck you shuffle through: the top card goes up and out, then tucks in behind and shows as an edge
+ * ABOVE the top card; the ones still to come show as edges below. The top card and the dots never move,
+ * only the edges above and below change. Going back, the card just above rises out and comes down on top.
+ * `lift` holds a card up at the swap point.
  */
-function pageStyle(k: number, p: number, dragging: boolean, lift: 'fwd' | 'back' | null, count: number, atEnd: boolean): CSSProperties {
+function pageStyle(k: number, p: number, dragging: boolean, lift: 'fwd' | 'back' | null, atEnd: boolean): CSSProperties {
   const up = Math.min(0, p); // pulling the next one up
   const down = Math.max(0, p); // pulling the last one back
   if (lift) {
@@ -48,22 +49,31 @@ function pageStyle(k: number, p: number, dragging: boolean, lift: 'fwd' | 'back'
     const t = up < 0 ? `translateY(calc(${-up} * -1 * (var(--card-h) + var(--card-top))))` : `translateY(${down * PEEK}px)`;
     return { transform: t, opacity: 1, zIndex: 100, transition: dragging ? 'none' : undefined };
   }
-  // how deep in the deck: the ones still to come first, then the passed ones in the order you passed them
-  const depth = k > 0 ? k : count + k;
-  // pulling down raises the card at the very back up from behind
-  if (k === -1 && down > 0) {
-    return { transform: `translateY(calc(${-down} * (var(--card-h) + var(--card-top))))`, opacity: 1, zIndex: 1, transition: 'none' };
+  if (k < 0) {
+    // passed: an edge above the top card, the most recent one closest (the top bar hides any past the first few)
+    const j = -k;
+    if (j === 1 && down > 0) {
+      // pulling down lifts it out from behind, ready to come down on top
+      return { transform: `translateY(calc(${-down} * (var(--card-h) + var(--card-top))))`, opacity: 1, zIndex: 1, transition: 'none' };
+    }
+    const slot = Math.max(0, j + up - down); // the edges above shift up a slot as one more joins them
+    return {
+      transform: `translateY(${-Math.min(slot, PEEKING + 1) * PEEK}px)`,
+      opacity: atEnd || j > PEEKING ? 0 : 1,
+      zIndex: 100 - j,
+      visibility: j > PEEKING + 1 ? 'hidden' : undefined,
+      transition: dragging ? 'none' : undefined,
+    };
   }
-  const slot = Math.min(depth + up + down, PEEKING + 1);
+  // still to come: each one a little lower, moving up a slot as the top one leaves
   let o = 1;
-  if (depth === PEEKING + 1) o = -up; // the next one in line fades in at the back
-  else if (depth > PEEKING) o = 0;
-  if (atEnd) o = 0; // "That's the end" stands alone
+  if (k === PEEKING + 1) o = -up; // the next one in line fades in at the back
+  else if (k > PEEKING) o = 0;
   return {
-    transform: `translateY(${slot * PEEK}px)`,
+    transform: `translateY(${Math.min(k + up + down, PEEKING + 1) * PEEK}px)`,
     opacity: o,
-    zIndex: 100 - depth,
-    visibility: depth > PEEKING + 1 ? 'hidden' : undefined,
+    zIndex: 100 - k,
+    visibility: k > PEEKING + 1 ? 'hidden' : undefined,
     transition: dragging ? 'none' : undefined,
   };
 }
@@ -264,7 +274,7 @@ export function Feed() {
             item={item}
             isCurrent={i === index}
             behind={i !== index}
-            style={pageStyle(i - index, drag, dragging, lift?.id === item.id ? lift.dir : null, live.length, index >= live.length)}
+            style={pageStyle(i - index, drag, dragging, lift?.id === item.id ? lift.dir : null, index >= live.length)}
             exit={exiting?.id === item.id ? exiting.kind : null}
             onAct={(kind) => act(item, kind)}
           />
