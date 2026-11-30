@@ -238,13 +238,3 @@ button.step-row:hover .step-title {
   margin-top: 16px;
 }
 
-.path-leaves {
-  flex: none;
-  display: inline-flex;
-  gap: 2px;
-  color: var(--sand);
-}
-.path-leaves svg { transition: color 600ms var(--ease-drift), transform 600ms var(--ease-drift); transform: scale(0.8); }
-.path-leaves svg.is-grown { color: var(--leaf); fill: color-mix(in srgb, var(--leaf) 35%, transparent); transform: scale(1); }
-/* a finished path settles into bark */
-.path-leaves.is-done svg.is-grown { color: var(--bark); fill: color-mix(in srgb, var(--bark) 25%, transparent); }

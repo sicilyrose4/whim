@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { askConfirm } from '../lib/confirm';
-import { ArrowRight, Check, Leaf, X } from 'lucide-react';
+import { ArrowRight, Check, X } from 'lucide-react';
 import { useApp } from '../lib/state';
 import { generator } from '../lib/generator';
 import type { PathPlan } from '../lib/generator/ContentGenerator';
@@ -192,12 +192,7 @@ function PathSteps({ path, onOpenItem }: { path: Path; onOpenItem: (id: string) 
     <section className="path" aria-labelledby={`path-h-${path.id}`}>
       <div className="path-head">
         <h2 id={`path-h-${path.id}`} className="path-topic">{path.topic}</h2>
-        {/* the path grows a leaf for each step you finish */}
-        <span className={`path-leaves${done ? ' is-done' : ''}`} role="img" aria-label={done ? 'Done' : `${doneCount} of 5 done`}>
-          {path.finishedOn.map((d, n) => (
-            <Leaf key={n} size={15} strokeWidth={2} className={d !== null ? 'is-grown' : undefined} aria-hidden="true" />
-          ))}
-        </span>
+        <span className="path-count">{done ? 'Done' : `${doneCount}/5`}</span>
         {!done && (
           <button className="path-letgo" onClick={letGo} aria-label={`Let the ${path.topic} path go`}>
             <X size={18} aria-hidden="true" />
