@@ -1,4 +1,3 @@
-import { markSearching } from './searching';
 import type { Dispatch } from 'react';
 import type { AppState, ContentItem } from './types';
 import { generator } from './generator';
@@ -25,7 +24,6 @@ export async function addWhimPieces(state: AppState, day: number, dispatch: Disp
   if (!order.length) return markDone(dispatch, day, []);
 
   running = true;
-  markSearching('stack', true);
   try {
     // anything you've had already: whim results, earlier stacks, saved, finished, passed on
     const used = new Set<string>([
@@ -54,7 +52,6 @@ export async function addWhimPieces(state: AppState, day: number, dispatch: Disp
     markDone(dispatch, day, picks);
   } finally {
     running = false;
-    markSearching('stack', false);
   }
 }
 

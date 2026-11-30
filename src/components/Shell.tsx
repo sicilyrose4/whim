@@ -69,7 +69,7 @@ export function Shell({ route, onNavigate, onLogOut, onDeleteAccount, onAbout, m
 
       <header className="topbar">
         {route === 'today' && <QuickTime />}
-        <Wordmark alive />
+        <Wordmark />
         <button
           ref={menuBtn}
           className="topbar-menu"

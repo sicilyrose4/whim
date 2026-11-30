@@ -334,31 +334,3 @@
 @media (prefers-reduced-motion: reduce) {
   .quick-time-pop { animation: none; }
 }
-
-/* The living turtle: one piece of art, three clipped layers */
-.turtle { position: relative; display: block; }
-.turtle-layer { position: absolute; inset: 0; display: block; pointer-events: none; }
-/* everything above the shell (y < 11 of 42) is the sprout */
-.turtle-sprout {
-  clip-path: polygon(0 0, 100% 0, 100% 26.5%, 0 26.5%);
-  transform-origin: 61% 26.5%;
-  transform: scale(var(--sprout, 1));
-  transition: transform 1.2s var(--ease-drift);
-}
-/* the head and neck, left of the shell (x < 17 of 50.8) */
-.turtle-head {
-  clip-path: polygon(0 26.5%, 34% 26.5%, 34% 100%, 0 100%);
-  transition: transform 420ms var(--ease-drift);
-}
-.turtle-body { clip-path: polygon(34% 26.5%, 100% 26.5%, 100% 100%, 34% 100%); }
-/* looking: the head slides in under the shell and the shell rocks gently */
-.turtle.is-tucked .turtle-head { transform: translateX(26%); }
-.turtle.is-tucked { animation: turtle-rock 1.6s ease-in-out infinite; transform-origin: 60% 90%; }
-@keyframes turtle-rock { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-3deg); } }
-/* found something: a little peek, head out past where it rests, then back */
-.turtle.is-peeking .turtle-head { animation: turtle-peek 900ms var(--ease-drift); }
-@keyframes turtle-peek { 0% { transform: translateX(26%); } 45% { transform: translateX(-6%); } 100% { transform: translateX(0); } }
-@media (prefers-reduced-motion: reduce) {
-  .turtle.is-tucked, .turtle.is-peeking .turtle-head { animation: none; }
-  .turtle-head, .turtle-sprout { transition: none; }
-}
