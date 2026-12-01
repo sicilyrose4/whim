@@ -557,7 +557,7 @@
 
 .feed-dots span.is-on {
   width: 21px;
-  background: #7D7D7D;
+  background: var(--moss);
 }
 
 /* only the top card shows its X and save: the ones waiting underneath are just edges */
