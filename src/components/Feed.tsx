@@ -28,6 +28,8 @@ const PEEK = 20; // keep in step with --peek in feed.css
 const PEEKING = 6;
 /** cards you've passed: only the two most recent show as edges above the top card */
 const PEEKING_ABOVE = 2;
+/** the edges above stick out less than the ones below (keep in step with --peek-above in feed.css) */
+const PEEK_ABOVE = 8;
 
 /** clear of the stack, up or down: the moment the card you're on swaps from the top to behind */
 const OUT_UP = 'translateY(calc(-1 * (var(--card-h) + var(--card-top))))';
@@ -80,7 +82,7 @@ function pageStyle(k: number, p: number, dragging: boolean, lift: 'fwd' | 'back'
     const j = -k;
     const slot = Math.max(0, j + up - down); // the edges above shift up a slot as one more joins them
     return {
-      transform: `translateY(${-Math.min(slot, PEEKING_ABOVE) * PEEK}px)`,
+      transform: `translateY(${-Math.min(slot, PEEKING_ABOVE) * PEEK_ABOVE}px)`,
       opacity: atEnd || j > PEEKING_ABOVE ? 0 : 1,
       zIndex: 100 - j,
       ['--depth' as string]: Math.min(j, PEEKING_ABOVE),

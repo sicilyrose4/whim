@@ -15,7 +15,8 @@
   /* the top card never moves: room for two edges above it (the two cards you passed most recently) and six below (cards to come),
      then the dots, which stay put too */
   --peek: 20px; /* how far each card behind sticks out (PEEK in Feed.tsx) */
-  --card-top: calc(env(safe-area-inset-top) + 86px + 2 * var(--peek));
+  --peek-above: 8px; /* the two passed cards above show only a thin edge (PEEK_ABOVE in Feed.tsx) */
+  --card-top: calc(env(safe-area-inset-top) + 86px + 2 * var(--peek-above));
   --card-h: min(448px, calc(100dvh - var(--card-top) - env(safe-area-inset-bottom) - 136px));
   --end-shift: 150px;
 }
