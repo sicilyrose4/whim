@@ -25,7 +25,7 @@ type Exit = 'save' | 'pass' | 'open';
 
 /** how far down each card behind the top one sits, and how many show */
 const PEEK = 18;
-const PEEKING = 6;
+const PEEKING = 3;
 
 /** clear of the stack, up or down: the moment the card you're on swaps from the top to behind */
 const OUT_UP = 'translateY(calc(-1 * (var(--card-h) + var(--card-top))))';

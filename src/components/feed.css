@@ -12,9 +12,9 @@
   touch-action: none;
   outline: none;
   z-index: 0; /* the cards stay under the top bar, so a card swiped up shows just its bottom edge under the turtle */
-  /* the top card never moves: room for six edges above it (cards you've passed) and six below (cards to come),
+  /* the top card never moves: room for three edges above it (cards you've passed) and three below (cards to come),
      then the dots, which stay put too */
-  --card-top: calc(env(safe-area-inset-top) + 108px + 6 * 18px);
+  --card-top: calc(env(safe-area-inset-top) + 136px + 3 * 18px);
   --card-h: min(384px, calc(100dvh - var(--card-top) - env(safe-area-inset-bottom) - 224px));
   --end-shift: 150px;
 }
@@ -169,15 +169,6 @@
   -webkit-user-drag: none;
 }
 
-/* the card you're on: its picture drifts slowly, like a still from a film */
-.feed-page:not([inert]) .feed-frame img {
-  animation: frame-drift 16s ease-in-out infinite alternate;
-}
-
-@keyframes frame-drift {
-  from { transform: scale(1.02) translate(0, 0); }
-  to { transform: scale(1.1) translate(-2%, -1.5%); }
-}
 
 /* no picture: a calm panel in the format's colour with its icon */
 .feed-frame.is-blank {
@@ -548,7 +539,7 @@
   left: 0;
   right: 0;
   /* fixed in place (Figma: 14px below where the sixth edge sits); only the number of edges above it changes */
-  top: calc(var(--card-top) + var(--card-h) + 6 * 18px + 14px);
+  top: calc(var(--card-top) + var(--card-h) + 3 * 18px + 14px);
   display: flex;
   justify-content: center;
   align-items: center;
