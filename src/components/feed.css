@@ -14,8 +14,9 @@
   z-index: 0; /* the cards stay under the top bar, so a card swiped up shows just its bottom edge under the turtle */
   /* the top card never moves: room for three edges above it (cards you've passed) and three below (cards to come),
      then the dots, which stay put too */
-  --card-top: calc(env(safe-area-inset-top) + 108px + 3 * 18px);
-  --card-h: min(448px, calc(100dvh - var(--card-top) - env(safe-area-inset-bottom) - 166px));
+  --peek: 26px; /* how far each card behind sticks out (PEEK in Feed.tsx) */
+  --card-top: calc(env(safe-area-inset-top) + 118px + 3 * var(--peek));
+  --card-h: min(448px, calc(100dvh - var(--card-top) - env(safe-area-inset-bottom) - 136px));
   --end-shift: 150px;
 }
 
@@ -304,7 +305,7 @@
   font-size: 17px;
   line-height: 26px;
   display: -webkit-box;
-  -webkit-line-clamp: 6;
+  -webkit-line-clamp: 4;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
@@ -573,7 +574,7 @@
   left: 0;
   right: 0;
   /* fixed in place (Figma: 14px below where the sixth edge sits); only the number of edges above it changes */
-  top: calc(var(--card-top) + var(--card-h) + 3 * 18px + 14px);
+  top: calc(var(--card-top) + var(--card-h) + 3 * var(--peek) + 14px);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -601,6 +602,9 @@
 
 /* the cards waiting underneath or already passed: a light sandy tint, a little deeper the further back they sit */
 .feed-page.is-behind .feed-card { background: color-mix(in srgb, var(--sand) calc(var(--depth, 1) * 16%), var(--cream)); }
+/* only their edges show, so their words stay hidden (they fade in as a card comes to the top) */
+.feed-card > * { transition: opacity 260ms; }
+.feed-page.is-behind .feed-card > * { opacity: 0; }
 
 .feed-page.is-behind .feed-actions {
   opacity: 0;
