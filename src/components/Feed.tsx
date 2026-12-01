@@ -115,17 +115,20 @@ export function Feed() {
   const acted = state.handActed[day] ?? [];
   const live = hand.filter((id) => !acted.includes(id)).map(getItem).filter((i): i is ContentItem => !!i && !i.retired);
 
-  // a stack dealt before whole shows, channels and sites were swapped for specific pieces: swap them in place
+  // a stack dealt before whole shows, channels and sites were swapped for specific pieces (or holding a piece
+  // from one that's since been taken out of the library): swap them in place for one of that source's pieces
+  const sourceOf = (id: string) => (getItem(id) ? (getItem(id)!.retired ? id : null) : id.includes('--') ? id.split('--')[0] : null);
   useEffect(() => {
-    if (!hand.some((id) => getItem(id)?.retired)) return;
+    if (!hand.some((id) => sourceOf(id))) return;
     dispatch({
       type: 'update',
       fn: (st: AppState): AppState => {
         const h = st.hands[day] ?? [];
         const used = new Set([...Object.values(st.hands).flat(), ...st.saved.map((x) => x.itemId), ...st.notInterested]);
         const next = h.map((id) => {
-          if (!getItem(id)?.retired || (st.handActed[day] ?? []).includes(id)) return id;
-          const piece = LIBRARY.find((i) => i.id.startsWith(`${id}--`) && !used.has(i.id));
+          const src = sourceOf(id);
+          if (!src || (st.handActed[day] ?? []).includes(id)) return id;
+          const piece = LIBRARY.find((i) => i.id.startsWith(`${src}--`) && !used.has(i.id));
           if (piece) used.add(piece.id);
           return piece?.id ?? id;
         });

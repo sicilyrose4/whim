@@ -12,12 +12,29 @@ const PER_SOURCE = 2;
 const UA = { 'user-agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15', 'accept-language': 'en-US,en;q=0.9' };
 
 const lib = JSON.parse(fs.readFileSync(LIB, 'utf8'));
+
+// sources whose homepage blocks scripts or points at the wrong feed: where their pieces really are
+const FEEDS = {
+  'atlas-obscura': 'https://www.atlasobscura.com/feeds/latest',
+  'emergence-magazine': 'https://emergencemagazine.org/feed/',
+  lithub: 'https://lithub.com/feed/',
+  quanta: 'https://www.quantamagazine.org/feed/',
+  'nasa-earth-observatory': 'https://science.nasa.gov/feed/earth-observatory/image-of-the-day',
+};
+// no working feed: read the newest essays from the site's sitemap
+const SITEMAPS = { 'emergence-magazine': 'https://emergencemagazine.org/essay-sitemap.xml' };
+const CHANNELS = {
+  smarthistory: { page: 'https://www.youtube.com/@smarthistory-art-history' },
+  'tiny-desk': { page: 'https://www.youtube.com/@nprmusic', only: /tiny desk concert/i },
+};
+// node scripts/specific-pieces.mjs smarthistory tiny-desk  → only those
+const ONLY = process.argv.slice(2);
 // a whole show, channel or site: "per episode" pieces, or ones whose link is a homepage or channel page
 const isGeneral = (i) => {
   if (String(i.lengthNote ?? '').startsWith('per ')) return true;
   try { const path = new URL(i.url).pathname.replace(/\/$/, ''); return path === '' || /^\/@[\w.-]+$/.test(path); } catch { return false; }
 };
-const general = lib.filter((i) => isGeneral(i) && i.format !== 'documentary' && i.format !== 'book' && !i.retired && !i.id.includes('--'));
+const general = lib.filter((i) => (ONLY.length ? ONLY.includes(i.id) : isGeneral(i) && i.format !== 'documentary' && i.format !== 'book') && !i.retired && !i.id.includes('--'));
 
 async function get(url, json = false) {
   const r = await fetch(url, { headers: UA, redirect: 'follow', signal: AbortSignal.timeout(20000) });
@@ -56,6 +73,8 @@ function blurbOf(text) {
 const cleanTitle = (t) => strip(t).replace(/^(ep(isode)?\.?\s*#?\d+\s*(\.\.\.|…|[:|–.-])\s*|#\d+\s*[:|–-]?\s*|\d+\s*[:|.–-]\s*)/i, '').replace(/\s*\|\s*[^|]*$/, (m) => (m.length < 40 ? '' : m)).trim();
 const SKIP = /\b(trailer|teaser|bonus|announcement|introducing|coming soon|rebroadcast|revisiting|reheat|icymi|encore|best of|q&a|live show tickets|ad-free|preview|mailbag|update:|shorts?)\b|#shorts/i;
 // Whim is for things that keep: skip pieces tied to this week's politics and news
+// sponsored podcast promos on article sites, and anything for children (Whim isn't a kids' source)
+const OFF = /^podcast:|\b(children[’']?s books?|kids[’']? books?|for kids|picture books?)\b/i;
 const NEWSY = /\b(trump|biden|harris|vance|hegseth|musk|maga|gop|republicans?|democrats?|congress|senate|election|administration|tariffs?|ice raids?|white house)\b/i;
 
 function score(parent, text) {
@@ -65,7 +84,7 @@ function score(parent, text) {
 function pick(parent, cands) {
   const seen = new Set();
   return cands
-    .filter((c) => c.title && c.url && !SKIP.test(c.title) && !NEWSY.test(`${c.title} ${c.blurb}`))
+    .filter((c) => c.title && c.url && !SKIP.test(c.title) && !OFF.test(c.title) && !NEWSY.test(`${c.title} ${c.blurb}`))
     .map((c) => ({ ...c, s: score(parent, `${c.title} ${c.blurb}`) }))
     .sort((a, b) => b.s - a.s || (b.date ?? '').localeCompare(a.date ?? ''))
     .filter((c) => (seen.has(c.title) ? false : seen.add(c.title)))
@@ -93,7 +112,7 @@ async function podcastPieces(p) {
 }
 
 async function channelId(p) {
-  let page = p.url.includes('youtube.com') ? p.url : null;
+  let page = CHANNELS[p.id]?.page ?? (p.url.includes('youtube.com') ? p.url : null);
   if (!page) {
     const html = await get(p.url);
     const m = html.match(/https?:\/\/(?:www\.)?youtube\.com\/(@[\w.-]+|channel\/UC[\w-]{22}|c\/[\w.-]+|user\/[\w.-]+)/i);
@@ -115,7 +134,8 @@ async function videoPieces(p) {
     const vid = tag(e, 'yt:videoId');
     return { vid, title: strip(tag(e, 'title')), url: `https://www.youtube.com/watch?v=${vid}`, blurb: blurbOf(tag(e, 'media:description')), date: tag(e, 'published').slice(0, 10), thumb: `https://i.ytimg.com/vi/${vid}/hqdefault.jpg` };
   });
-  const ranked = entries.filter((c) => !SKIP.test(c.title) && !NEWSY.test(`${c.title} ${c.blurb}`)).map((c) => ({ ...c, s: score(p, `${c.title} ${c.blurb}`) })).sort((a, b) => b.s - a.s || b.date.localeCompare(a.date));
+  const only = CHANNELS[p.id]?.only;
+  const ranked = entries.filter((c) => (!only || only.test(c.title)) && !SKIP.test(c.title) && !NEWSY.test(`${c.title} ${c.blurb}`)).map((c) => ({ ...c, s: score(p, `${c.title} ${c.blurb}`) })).sort((a, b) => b.s - a.s || b.date.localeCompare(a.date));
   const out = [];
   for (const c of ranked) {
     if (out.length >= PER_SOURCE) break;
@@ -148,8 +168,24 @@ async function ogImage(url) {
   return { image: m ? decode(m[1]) : undefined, words };
 }
 
+async function sitemapPieces(p) {
+  const xml = await get(SITEMAPS[p.id]);
+  const locs = [...xml.matchAll(/<url>\s*<loc>([^<]+)<\/loc>(?:\s*<lastmod>([^<]+)<\/lastmod>)?/g)].map((m) => ({ url: m[1], date: m[2]?.slice(0, 10) }));
+  const recent = locs.sort((a, b) => (b.date ?? '').localeCompare(a.date ?? '')).slice(0, 12);
+  const items = [];
+  for (const l of recent) {
+    const html = await get(l.url).catch(() => '');
+    const meta = (prop) => decode(html.match(new RegExp(`<meta[^>]+(?:property|name)="${prop}"[^>]+content="([^"]*)"`, 'i'))?.[1] ?? '');
+    const title = strip(meta('og:title').replace(/\s*[|–-]\s*Emergence Magazine\s*$/i, ''));
+    const words = strip((html.match(/<p[\s>][\s\S]*?<\/p>/gi) ?? []).join(' ')).split(' ').length;
+    if (title) items.push({ title, url: l.url, blurb: blurbOf(meta('og:description')), date: l.date, thumb: meta('og:image') || undefined, minutes: words > 300 ? Math.max(3, Math.round(words / 230)) : p.minutes });
+  }
+  return pick(p, items);
+}
+
 async function writingPieces(p) {
-  const f = await feedUrl(p.url);
+  if (SITEMAPS[p.id]) return sitemapPieces(p);
+  const f = FEEDS[p.id] ?? (await feedUrl(p.url));
   if (!f) return [];
   const xml = await get(f);
   const items = (xml.includes('<item') ? xml.split(/<item[\s>]/).slice(1) : xml.split('<entry').slice(1)).map((e) => {
