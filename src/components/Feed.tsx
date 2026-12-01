@@ -399,26 +399,21 @@ function FeedPage({
               <span className="feed-src"> · {item.source}</span>
             </p>
           </div>
-          <button className="feed-open" onClick={() => onAct('open')} disabled={!hasRealUrl(item)}>
-            {fi.verb} <img src={arrowLight} width={15.5} height={15.5} alt="" />
-            <span className="visually-hidden">(opens in a new tab)</span>
-          </button>
-        </div>
-
-        <div className="feed-media">
-          <div className={`feed-frame${thumb ? '' : ' is-blank'}`}>
-            {thumb ? (
-              <img
-                src={thumb}
-                alt=""
-                draggable={false}
-                referrerPolicy="no-referrer"
-                loading={isCurrent ? 'eager' : 'lazy'}
-                onError={() => setBroken(true)}
-              />
-            ) : (
-              <FormatIcon item={item} className="feed-frame-icon" />
-            )}
+          <div className="feed-media">
+            <div className={`feed-frame${thumb ? '' : ' is-blank'}`}>
+              {thumb ? (
+                <img
+                  src={thumb}
+                  alt=""
+                  draggable={false}
+                  referrerPolicy="no-referrer"
+                  loading={isCurrent ? 'eager' : 'lazy'}
+                  onError={() => setBroken(true)}
+                />
+              ) : (
+                <FormatIcon item={item} className="feed-frame-icon" />
+              )}
+            </div>
           </div>
         </div>
 
@@ -430,10 +425,14 @@ function FeedPage({
           <p className="feed-blurb">{item.blurb}</p>
         </div>
 
-        {/* Not interested + Save for later, along the bottom (Figma 200:232) */}
+        {/* Not interested, the main action, Save for later: one row along the bottom */}
         <div className="feed-actions">
           <button className="feed-pass" onClick={() => onAct('pass')} aria-label="Not interested">
             <img src={xIcon} width={24.5} height={24.5} alt="" />
+          </button>
+          <button className="feed-open" onClick={() => onAct('open')} disabled={!hasRealUrl(item)}>
+            {fi.verb} <img src={arrowLight} width={15.5} height={15.5} alt="" />
+            <span className="visually-hidden">(opens in a new tab)</span>
           </button>
           <button className="feed-save" onClick={() => onAct('save')} aria-label="Save for later">
             <img src={bookmarkIcon} width={54.46} height={54.46} alt="" />
