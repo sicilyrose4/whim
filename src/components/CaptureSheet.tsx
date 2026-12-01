@@ -62,7 +62,7 @@ export function CaptureSheet({ open, onClose }: { open: boolean; onClose: () => 
   }, [open]);
 
   // a little extra time on purpose: it reads as care, and the search gets to finish properly
-  const search = (id: string, t: string) => searchWhim(id, t, state, dispatch, 2600);
+  const search = (id: string, t: string) => searchWhim(id, t, state, dispatch, 3600);
 
   const submit = (e?: FormEvent) => {
     e?.preventDefault();
