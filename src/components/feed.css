@@ -236,6 +236,11 @@
   transform: scale(0.92);
 }
 
+/* swiping sideways: the button it will press grows as you get close */
+.feed-save { transform: scale(calc(1 + var(--swipe-save, 0) * 0.16)); }
+.feed-pass { transform: scale(calc(1 + var(--swipe-pass, 0) * 0.16)); }
+
+
 .feed-pass img,
 .feed-save img {
   display: block;

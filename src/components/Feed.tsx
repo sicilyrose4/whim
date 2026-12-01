@@ -31,6 +31,24 @@ const PEEKING = 6;
 const OUT_UP = 'translateY(calc(-1 * (var(--card-h) + var(--card-top))))';
 const OUT_DOWN = 'translateY(calc(var(--card-h) + 24px))';
 
+/** how far sideways (px) a card has to go before letting go saves or dismisses it */
+const SWIPE_AT = 130;
+
+/** the top card leaning after your finger; the button it'll press grows as you get close */
+function swipeStyle(s?: { x: number; dragging: boolean; fling: -1 | 0 | 1 }): CSSProperties | undefined {
+  if (!s || (!s.x && !s.fling)) return undefined;
+  const near = Math.min(1, Math.abs(s.x) / SWIPE_AT);
+  return {
+    transform: s.fling
+      ? `translateX(${s.fling * 135}%) rotate(${s.fling * 16}deg)`
+      : `translateX(${s.x}px) rotate(${s.x / 22}deg)`,
+    transformOrigin: '50% 110%',
+    transition: s.dragging ? 'none' : s.fling ? 'transform 420ms cubic-bezier(0.4, 0, 0.9, 0.6), opacity 380ms' : 'transform 320ms cubic-bezier(0.2, 0.85, 0.22, 1)',
+    ['--swipe-save' as string]: s.x > 0 ? near : 0,
+    ['--swipe-pass' as string]: s.x < 0 ? near : 0,
+  };
+}
+
 /**
  * Where a card sits for its distance k from the top one, with p = how far you've dragged
  * (a fraction of the screen; negative = pulling up for the next).
@@ -139,7 +157,10 @@ export function Feed() {
   // ── moving between pieces: drag, flick, wheel or keys; each move is one animated step ──
   const [drag, setDrag] = useState(0); // fraction of the screen, negative = pulling up
   const [dragging, setDragging] = useState(false);
-  const gesture = useRef<{ y: number; x: number; t: number; lastY: number; lastT: number; active: boolean } | null>(null);
+  const gesture = useRef<{ y: number; x: number; t: number; lastY: number; lastT: number; active: boolean; axis: 'x' | 'y' | null } | null>(null);
+  // sideways: right to save, left for not interested. Deliberately hard to start, so swiping up and down never trips it
+  const [swipeX, setSwipeX] = useState(0);
+  const [fling, setFling] = useState<{ id: string; dir: 1 | -1 } | null>(null);
   const justDragged = useRef(false);
   const wheelLock = useRef(0);
   const wheelSum = useRef(0);
@@ -174,18 +195,26 @@ export function Feed() {
 
 
   const onPointerDown = (e: PointerEvent) => {
-    gesture.current = { y: e.clientY, x: e.clientX, t: e.timeStamp, lastY: e.clientY, lastT: e.timeStamp, active: false };
+    gesture.current = { y: e.clientY, x: e.clientX, t: e.timeStamp, lastY: e.clientY, lastT: e.timeStamp, active: false, axis: null };
   };
   const onPointerMove = (e: PointerEvent) => {
     const g = gesture.current;
     if (!g) return;
     const dy = e.clientY - g.y;
+    const dx = e.clientX - g.x;
     if (!g.active) {
-      // only a clear vertical drag counts, so taps on buttons still work
-      if (Math.abs(dy) < 8 || Math.abs(dy) < Math.abs(e.clientX - g.x)) return;
+      // the first clear direction wins and sticks for the whole drag. Up/down starts easily;
+      // sideways only once the finger has gone well across and at least twice as far across as up or down
+      if (Math.abs(dy) >= 8 && Math.abs(dy) >= Math.abs(dx)) g.axis = 'y';
+      else if (Math.abs(dx) >= 18 && Math.abs(dx) > 2 * Math.abs(dy) && !atEnd && live[index] && !exiting) g.axis = 'x';
+      else return;
       g.active = true;
       setDragging(true);
       (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    }
+    if (g.axis === 'x') {
+      setSwipeX(dx);
+      return;
     }
     const h = feed.current?.clientHeight || window.innerHeight;
     let p = dy / h;
@@ -199,6 +228,22 @@ export function Feed() {
     const g = gesture.current;
     gesture.current = null;
     if (!g?.active) return;
+    if (g.axis === 'x') {
+      const dx = e.clientX - g.x;
+      const vx = dx / Math.max(1, e.timeStamp - g.t);
+      const item = live[index];
+      // well past the middle of the way across, or a quick, decided flick that still went a fair way
+      if (item && (Math.abs(dx) > SWIPE_AT || (Math.abs(vx) > 0.9 && Math.abs(dx) > 90))) {
+        const dir = dx > 0 ? 1 : -1;
+        setFling({ id: item.id, dir });
+        act(item, dir > 0 ? 'save' : 'pass');
+        window.setTimeout(() => { setFling(null); setSwipeX(0); }, reduced ? 0 : 440);
+      } else setSwipeX(0);
+      setDragging(false);
+      justDragged.current = true;
+      window.setTimeout(() => (justDragged.current = false), 0);
+      return;
+    }
     const v = (e.clientY - g.y) / Math.max(1, e.timeStamp - g.t); // px per ms
     const flick = Math.abs(v) > 0.45;
     if ((drag < -0.18 || (flick && v < 0)) && index < last) go(1);
@@ -276,7 +321,7 @@ export function Feed() {
         aria-roledescription="feed"
         aria-label={
           current
-            ? `Today’s stack, piece ${index + 1} of ${live.length}. Swipe or use the up and down arrow keys.`
+            ? `Today’s stack, piece ${index + 1} of ${live.length}. Swipe up or down, or use the arrow keys. Swipe right to save, left if it’s not for you.`
             : 'Today’s stack'
         }
       >
@@ -293,6 +338,7 @@ export function Feed() {
               behind={i !== index}
               style={pageStyle(i - view, cardDrag, dragging, lift?.id === item.id ? lift.dir : null, false)}
               exit={exiting?.id === item.id ? exiting.kind : null}
+              swipe={i === index ? { x: swipeX, dragging, fling: fling?.id === item.id ? fling.dir : 0 } : undefined}
               onAct={(kind) => act(item, kind)}
             />
           ))}
@@ -356,6 +402,7 @@ function FeedPage({
   behind,
   style,
   exit,
+  swipe,
   onAct,
 }: {
   item: ContentItem;
@@ -364,6 +411,8 @@ function FeedPage({
   behind: boolean;
   style: CSSProperties;
   exit: Exit | null;
+  /** the top card only: how far it's been pulled sideways, and which way it's flying off once let go */
+  swipe?: { x: number; dragging: boolean; fling: -1 | 0 | 1 };
   onAct: (kind: Exit) => void;
 }) {
   const { state } = useApp();
@@ -381,7 +430,7 @@ function FeedPage({
       aria-labelledby={`feed-title-${item.id}`}
       {...(isCurrent ? {} : { inert: '' })}
     >
-      <div className="feed-card">
+      <div className="feed-card" style={swipeStyle(swipe)}>
         <p className="feed-reason">
           {reason.lead} {reason.value && <strong>{reason.value}</strong>}
         </p>
