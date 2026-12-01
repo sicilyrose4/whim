@@ -81,6 +81,7 @@ function pageStyle(k: number, p: number, dragging: boolean, lift: 'fwd' | 'back'
       transform: `translateY(${-Math.min(slot, PEEKING + 1) * PEEK}px)`,
       opacity: atEnd || j > PEEKING ? 0 : 1,
       zIndex: 100 - j,
+      ['--depth' as string]: Math.min(j, PEEKING),
       visibility: j > PEEKING + 1 ? 'hidden' : undefined,
       transition: dragging ? 'none' : undefined,
     };
@@ -93,6 +94,7 @@ function pageStyle(k: number, p: number, dragging: boolean, lift: 'fwd' | 'back'
     transform: `translateY(${Math.min(k + up + down, PEEKING + 1) * PEEK}px)`,
     opacity: o,
     zIndex: 100 - k,
+    ['--depth' as string]: Math.min(k, PEEKING),
     visibility: k > PEEKING + 1 ? 'hidden' : undefined,
     transition: dragging ? 'none' : undefined,
   };

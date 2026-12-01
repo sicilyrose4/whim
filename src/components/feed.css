@@ -606,8 +606,8 @@
   transition: opacity 300ms var(--ease-drift);
 }
 
-/* the cards waiting underneath or already passed: a sandy tint, so the one on top stands out */
-.feed-page.is-behind .feed-card { background: color-mix(in srgb, var(--sand) 75%, var(--cream)); }
+/* the cards waiting underneath or already passed: a light sandy tint, a little deeper the further back they sit */
+.feed-page.is-behind .feed-card { background: color-mix(in srgb, var(--sand) calc(var(--depth, 1) * 16%), var(--cream)); }
 
 .feed-page.is-behind .feed-actions {
   opacity: 0;
