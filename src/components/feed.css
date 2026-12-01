@@ -565,14 +565,6 @@
   padding: 0 24px;
 }
 
-/* in the turtle's darker green */
-.btn.feed-end-refresh {
-  background: var(--moss-ink);
-  color: var(--cream);
-}
-.btn.feed-end-refresh:hover {
-  background: color-mix(in srgb, var(--moss-ink) 82%, var(--moss));
-}
 
 /* where you are in the stack (Figma 200:378): this card a 21px dash, the rest 5px dots */
 .feed-dots {
