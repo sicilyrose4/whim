@@ -108,7 +108,11 @@ export function Whims({ onCapture, onMakePath }: { onCapture: () => void; onMake
                   </p>
                   <div className="whim-plot" aria-hidden="true">
                     <img className="whim-seed" src={seed} alt="" />
-                    <img className="whim-shoot" src={sprout} alt="" />
+                    <span className="whim-shoot">
+                      <img className="whim-shoot-stem" src={sprout} alt="" />
+                      <img className="whim-shoot-leaf is-left" src={sprout} alt="" />
+                      <img className="whim-shoot-leaf is-right" src={sprout} alt="" />
+                    </span>
                     <span className="whim-soil" />
                   </div>
                 </div>
