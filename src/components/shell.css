@@ -294,6 +294,17 @@
   background: var(--sand);
 }
 
+/* says it opens a choice, like the dropdowns on Saved; flips up while open */
+.quick-time-chevron {
+  flex: none;
+  margin-left: 2px;
+  transform: scale(0.85);
+  transition: transform 220ms var(--ease-drift);
+}
+.quick-time-btn[aria-expanded='true'] .quick-time-chevron {
+  transform: scale(0.85) rotate(180deg);
+}
+
 .quick-time-pop {
   position: absolute;
   top: calc(100% + 10px);

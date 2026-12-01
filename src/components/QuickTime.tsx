@@ -3,6 +3,7 @@ import { Clock } from 'lucide-react';
 import { useApp } from '../lib/state';
 import { setTimeBudget } from '../lib/actions';
 import type { TimeBudget } from '../lib/types';
+import chevron from '../assets/brand/chevron-down.svg';
 
 const TIMES: { id: TimeBudget | null; label: string; short: string }[] = [
   { id: '10', label: '10 minutes', short: '10 min' },
@@ -57,6 +58,7 @@ export function QuickTime() {
       >
         <Clock size={17} strokeWidth={1.8} aria-hidden="true" />
         <span>{current.short}</span>
+        <img className="quick-time-chevron" src={chevron} width={12.83} height={7.33} alt="" />
       </button>
       {open && (
         <div id="quick-time-pop" className="quick-time-pop" role="dialog" aria-labelledby="quick-time-h">
