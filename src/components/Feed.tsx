@@ -24,8 +24,8 @@ import './feed.css';
 type Exit = 'save' | 'pass' | 'open';
 
 /** how far down each card behind the top one sits, and how many show */
-const PEEK = 26; // keep in step with --peek in feed.css
-const PEEKING = 3;
+const PEEK = 20; // keep in step with --peek in feed.css
+const PEEKING = 6;
 
 /** clear of the stack, up or down: the moment the card you're on swaps from the top to behind */
 const OUT_UP = 'translateY(calc(-1 * (var(--card-h) + var(--card-top))))';

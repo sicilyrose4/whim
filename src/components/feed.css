@@ -12,10 +12,10 @@
   touch-action: none;
   outline: none;
   z-index: 0; /* the cards stay under the top bar, so a card swiped up shows just its bottom edge under the turtle */
-  /* the top card never moves: room for three edges above it (cards you've passed) and three below (cards to come),
+  /* the top card never moves: room for two edges above it (the rest of the cards you've passed tuck under the top bar) and six below (cards to come),
      then the dots, which stay put too */
-  --peek: 26px; /* how far each card behind sticks out (PEEK in Feed.tsx) */
-  --card-top: calc(env(safe-area-inset-top) + 118px + 3 * var(--peek));
+  --peek: 20px; /* how far each card behind sticks out (PEEK in Feed.tsx) */
+  --card-top: calc(env(safe-area-inset-top) + 86px + 2 * var(--peek));
   --card-h: min(448px, calc(100dvh - var(--card-top) - env(safe-area-inset-bottom) - 136px));
   --end-shift: 150px;
 }
@@ -574,7 +574,7 @@
   left: 0;
   right: 0;
   /* fixed in place (Figma: 14px below where the sixth edge sits); only the number of edges above it changes */
-  top: calc(var(--card-top) + var(--card-h) + 3 * var(--peek) + 14px);
+  top: calc(var(--card-top) + var(--card-h) + 6 * var(--peek) + 14px);
   display: flex;
   justify-content: center;
   align-items: center;
