@@ -44,7 +44,7 @@
   border-radius: 17.05px;
   background: var(--cream);
   overflow: clip;
-  transition: transform 420ms var(--ease-drift), opacity 380ms;
+  transition: transform 420ms var(--ease-drift), opacity 380ms, background-color 300ms;
 }
 
 .exit-save .feed-card { transform: translateY(-64px) scale(0.97); opacity: 0; }
@@ -605,6 +605,9 @@
 .feed-actions {
   transition: opacity 300ms var(--ease-drift);
 }
+
+/* the cards waiting underneath or already passed: a sandy tint, so the one on top stands out */
+.feed-page.is-behind .feed-card { background: color-mix(in srgb, var(--sand) 75%, var(--cream)); }
 
 .feed-page.is-behind .feed-actions {
   opacity: 0;
