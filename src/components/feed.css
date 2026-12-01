@@ -52,13 +52,15 @@
 .exit-open .feed-card { transform: scale(1.03); opacity: 0; }
 
 /* green for save, red for not interested: washes over the card as you swipe towards it,
-   and shows for a beat when you tap the button, before the card leaves */
-.feed-card { position: relative; }
+   and shows for a beat when you tap the button, before the card leaves. It sits behind the words
+   and buttons (isolation keeps it above the card's own background), so only the card itself is tinted */
+.feed-card { position: relative; isolation: isolate; }
 .feed-card::before,
 .feed-card::after {
   content: '';
   position: absolute;
   inset: 0;
+  z-index: -1;
   border-radius: inherit;
   pointer-events: none;
   opacity: 0;
