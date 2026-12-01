@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type CSSProperties } from 'react';
 import { Check, Plus } from 'lucide-react';
 import { useApp } from '../lib/state';
 import { getItem, hasRealUrl } from '../lib/library';
@@ -6,6 +6,8 @@ import { markOpened } from '../lib/actions';
 import { ItemSheet } from '../components/ItemSheet';
 import { Dropdown } from '../components/Dropdown';
 import { FormatIcon, kindOf, toneOf, type Kind } from '../components/FormatIcon';
+import { thumbFor } from '../lib/thumbs';
+import { useTint } from '../lib/tint';
 import arrowSmall from '../assets/brand/arrow-small.svg';
 import type { ContentItem } from '../lib/types';
 import './shelf.css';
@@ -152,8 +154,12 @@ export function Shelf({ onGoToday, onSaveLink }: { onGoToday: () => void; onSave
 
 /** A Saved tile: tap it for the piece's page; the little ↗ opens the link straight away. */
 export function Tile({ item, onOpen, onLink }: { item: ContentItem; onOpen: () => void; onLink?: () => void }) {
+  const tint = useTint(thumbFor(item.id));
   return (
-    <div className={`tile ${toneOf(item)}`}>
+    <div
+      className={`tile ${toneOf(item)}${tint ? ' is-tinted' : ''}`}
+      style={tint ? ({ '--tint-bg': tint.bg, '--tint-line': tint.line } as CSSProperties) : undefined}
+    >
       <button className="tile-main" onClick={onOpen} aria-label={`${item.title}, ${item.creator}`} />
       <div className="tile-top" aria-hidden="true">
         <FormatIcon item={item} />
