@@ -330,6 +330,8 @@ a {
   --pebble: #B0A59A;
   --moss: #55614F; /* the green in the sprout art's leaves */
   --moss-ink: #2D3529;
+  --yes: #5E8A4A; /* save: a leafy green */
+  --no: #B8553F; /* not interested: a clay red */
   --charcoal: #1E2328;
 }
 

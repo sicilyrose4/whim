@@ -259,7 +259,7 @@ export function Feed() {
         const dir = dx > 0 ? 1 : -1;
         setFling({ id: item.id, dir });
         act(item, dir > 0 ? 'save' : 'pass');
-        window.setTimeout(() => { setFling(null); setSwipeX(0); }, reduced ? 0 : 440);
+        window.setTimeout(() => { setFling(null); setSwipeX(0); }, reduced ? 0 : 550);
       } else setSwipeX(0);
       setDragging(false);
       justDragged.current = true;
@@ -317,7 +317,7 @@ export function Feed() {
     if (reduced) commit();
     else {
       setExiting({ id: item.id, kind });
-      window.setTimeout(commit, 420);
+      window.setTimeout(commit, kind === 'open' ? 420 : 530); // a beat of green or red first
     }
   };
 
