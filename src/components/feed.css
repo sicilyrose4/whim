@@ -42,10 +42,17 @@
   padding: 19px 21px;
   border: 1px solid #DDD5CE;
   border-radius: 17.05px;
-  background: var(--cream);
+  /* a light wash of the picture's colour (Figma 223:604); plain cream when it can't be read */
+  background: var(--tint-bg, var(--cream));
   overflow: clip;
-  transition: transform 420ms var(--ease-drift), opacity 380ms;
+  transition:
+    transform 420ms var(--ease-drift),
+    opacity 380ms,
+    background-color 400ms,
+    border-color 400ms;
 }
+/* the card on top gets the darker line in the same colour */
+.feed-page:not(.is-behind) .feed-card { border-color: var(--tint-line, #DDD5CE); }
 
 .exit-save .feed-card { transform: translateY(-64px) scale(0.97); opacity: 0; }
 .exit-pass .feed-card { transform: translateX(-70%) rotate(-7deg); opacity: 0; }
