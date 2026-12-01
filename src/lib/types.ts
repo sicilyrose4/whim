@@ -24,6 +24,8 @@ export interface ContentItem {
   thumb?: string;
   why?: string;
   foundFor?: string;
+  /** a whole show, channel or site, swapped for specific pieces from it: still opens if saved, never dealt */
+  retired?: boolean;
 }
 
 /** "I have…" picker on Today, also the length filter on the Shelf. */

@@ -3,9 +3,11 @@ import type { ContentItem } from './types';
 import { isPaywalled } from './paywalls';
 
 /** The hand-picked seed library. The daily stack only ever deals from this. */
-export const LIBRARY = raw as ContentItem[];
+export const ALL_LIBRARY = raw as ContentItem[];
+/** what gets dealt: specific episodes, videos and articles, never a whole show, channel or site */
+export const LIBRARY = ALL_LIBRARY.filter((i) => !i.retired);
 
-const byId = new Map(LIBRARY.map((i) => [i.id, i]));
+const byId = new Map(ALL_LIBRARY.map((i) => [i.id, i]));
 
 /* ───────── Pieces found on the web for whims and paths ─────────
  * Kept in their own localStorage key so the main state stays small, and loaded

@@ -9,7 +9,7 @@ import {
 } from 'react';
 import { RotateCw } from 'lucide-react';
 import { useApp } from '../lib/state';
-import { getItem, hasRealUrl } from '../lib/library';
+import { getItem, hasRealUrl, LIBRARY } from '../lib/library';
 import { reasonParts } from '../lib/generator/LocalTagGenerator';
 import { notInterested, openItem, refreshHand, saveForLater, undoAct } from '../lib/actions';
 import { formatInfo } from '../lib/format';
@@ -18,7 +18,7 @@ import { FormatIcon } from './FormatIcon';
 import arrowLight from '../assets/brand/arrow-light.svg';
 import xIcon from '../assets/brand/x.svg';
 import bookmarkIcon from '../assets/brand/bookmark.svg';
-import type { ContentItem } from '../lib/types';
+import type { AppState, ContentItem } from '../lib/types';
 import './feed.css';
 
 type Exit = 'save' | 'pass' | 'open';
@@ -113,7 +113,26 @@ export function Feed() {
   const { state, day, dispatch } = useApp();
   const hand = state.hands[day] ?? [];
   const acted = state.handActed[day] ?? [];
-  const live = hand.filter((id) => !acted.includes(id)).map(getItem).filter(Boolean) as ContentItem[];
+  const live = hand.filter((id) => !acted.includes(id)).map(getItem).filter((i): i is ContentItem => !!i && !i.retired);
+
+  // a stack dealt before whole shows, channels and sites were swapped for specific pieces: swap them in place
+  useEffect(() => {
+    if (!hand.some((id) => getItem(id)?.retired)) return;
+    dispatch({
+      type: 'update',
+      fn: (st: AppState): AppState => {
+        const h = st.hands[day] ?? [];
+        const used = new Set([...Object.values(st.hands).flat(), ...st.saved.map((x) => x.itemId), ...st.notInterested]);
+        const next = h.map((id) => {
+          if (!getItem(id)?.retired || (st.handActed[day] ?? []).includes(id)) return id;
+          const piece = LIBRARY.find((i) => i.id.startsWith(`${id}--`) && !used.has(i.id));
+          if (piece) used.add(piece.id);
+          return piece?.id ?? id;
+        });
+        return { ...st, hands: { ...st.hands, [day]: next } };
+      },
+    });
+  }, [day, hand.join()]);
 
   const [index, setIndex] = useState(0);
   const [exiting, setExiting] = useState<{ id: string; kind: Exit } | null>(null);
