@@ -14,7 +14,6 @@ import { reasonParts } from '../lib/generator/LocalTagGenerator';
 import { notInterested, openItem, refreshHand, saveForLater, undoAct } from '../lib/actions';
 import { formatInfo } from '../lib/format';
 import { thumbFor } from '../lib/thumbs';
-import { useTint } from '../lib/tint';
 import { FormatIcon } from './FormatIcon';
 import arrowLight from '../assets/brand/arrow-light.svg';
 import xIcon from '../assets/brand/x.svg';
@@ -372,7 +371,6 @@ function FeedPage({
   const fi = formatInfo(item);
   const thumb = broken ? undefined : thumbFor(item.id);
   const reason = reasonParts(item, state);
-  const tint = useTint(thumb);
   // long titles step down so they still sit beside the Watch button
   const titleSize = item.title.length > 34 ? 'is-long' : item.title.length > 14 ? 'is-mid' : '';
 
@@ -383,10 +381,7 @@ function FeedPage({
       aria-labelledby={`feed-title-${item.id}`}
       {...(isCurrent ? {} : { inert: '' })}
     >
-      <div
-        className="feed-card"
-        style={tint ? ({ '--tint-bg': tint.bg, '--tint-line': tint.line } as CSSProperties) : undefined}
-      >
+      <div className="feed-card">
         <p className="feed-reason">
           {reason.lead} {reason.value && <strong>{reason.value}</strong>}
         </p>
