@@ -26,6 +26,8 @@ type Exit = 'save' | 'pass' | 'open';
 /** how far down each card behind the top one sits, and how many show */
 const PEEK = 20; // keep in step with --peek in feed.css
 const PEEKING = 6;
+/** cards you've passed: only the two most recent show as edges above the top card */
+const PEEKING_ABOVE = 2;
 
 /** clear of the stack, up or down: the moment the card you're on swaps from the top to behind */
 const OUT_UP = 'translateY(calc(-1 * (var(--card-h) + var(--card-top))))';
@@ -74,15 +76,15 @@ function pageStyle(k: number, p: number, dragging: boolean, lift: 'fwd' | 'back'
     return { transform: t, opacity: 1, zIndex: 100, transition: dragging ? 'none' : undefined };
   }
   if (k < 0) {
-    // passed: an edge above the top card, the most recent one closest (the top bar hides any past the first few)
+    // passed: an edge above the top card, the most recent one closest; just two show, older ones fade out behind them
     const j = -k;
     const slot = Math.max(0, j + up - down); // the edges above shift up a slot as one more joins them
     return {
-      transform: `translateY(${-Math.min(slot, PEEKING + 1) * PEEK}px)`,
-      opacity: atEnd || j > PEEKING ? 0 : 1,
+      transform: `translateY(${-Math.min(slot, PEEKING_ABOVE) * PEEK}px)`,
+      opacity: atEnd || j > PEEKING_ABOVE ? 0 : 1,
       zIndex: 100 - j,
-      ['--depth' as string]: Math.min(j, PEEKING),
-      visibility: j > PEEKING + 1 ? 'hidden' : undefined,
+      ['--depth' as string]: Math.min(j, PEEKING_ABOVE),
+      visibility: j > PEEKING_ABOVE + 1 ? 'hidden' : undefined,
       transition: dragging ? 'none' : undefined,
     };
   }

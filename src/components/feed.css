@@ -12,7 +12,7 @@
   touch-action: none;
   outline: none;
   z-index: 0; /* the cards stay under the top bar, so a card swiped up shows just its bottom edge under the turtle */
-  /* the top card never moves: room for two edges above it (the rest of the cards you've passed tuck under the top bar) and six below (cards to come),
+  /* the top card never moves: room for two edges above it (the two cards you passed most recently) and six below (cards to come),
      then the dots, which stay put too */
   --peek: 20px; /* how far each card behind sticks out (PEEK in Feed.tsx) */
   --card-top: calc(env(safe-area-inset-top) + 86px + 2 * var(--peek));
