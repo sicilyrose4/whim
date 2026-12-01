@@ -83,11 +83,6 @@
 
 .tile.is-sage { background: var(--sage); }
 .tile.is-sand { background: var(--sand); }
-/* with a picture: a light wash of its colour and a darker line in the same colour, like the stack cards */
-.tile.is-tinted {
-  background: var(--tint-bg);
-  box-shadow: inset 0 0 0 1px var(--tint-line);
-}
 
 .tile:has(.tile-main:active) {
   transform: scale(0.97);
