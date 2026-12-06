@@ -357,8 +357,7 @@ export function Feed() {
   const flingOut = (item: ContentItem, dir: 1 | -1) => {
     if (exiting) return;
     setFling({ id: item.id, dir });
-    act(item, dir > 0 ? 'save' : 'pass');
-    window.setTimeout(() => { setFling(null); setSwipeX(0); }, reduced ? 0 : 550);
+    act(item, dir > 0 ? 'save' : 'pass'); // act clears the fling as it removes the card
   };
 
   const act = (item: ContentItem, kind: Exit) => {
@@ -369,6 +368,10 @@ export function Feed() {
       if (kind === 'pass') dispatch({ type: 'update', fn: notInterested(day, item.id) });
       if (kind === 'open') dispatch({ type: 'update', fn: openItem(day, item.id) });
       setExiting(null);
+      // in the same moment the card goes, so the cards behind step up exactly one place
+      // (clearing it later left them a step too far for a frame or two, then they sprang back)
+      setFling(null);
+      setSwipeX(0);
       if (kind !== 'open') {
         setToast({ id: item.id, kind, title: item.title });
         window.clearTimeout(toastTimer.current);
@@ -477,7 +480,7 @@ export function Feed() {
             <span key={burst.n} className={`feed-burst is-${burst.kind}`}>
               {BURST_ANGLES.map((a) => (
                 <span key={a} className="feed-ray" style={{ transform: `rotate(${a}deg)` }}>
-                  <img src={burst.kind === 'pass' ? rayPass : raySave} width={12.6} height={11.9} alt="" />
+                  <img src={burst.kind === 'pass' ? rayPass : raySave} width={9} height={8.5} alt="" />
                 </span>
               ))}
             </span>

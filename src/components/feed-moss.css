@@ -212,14 +212,14 @@ body:has(.feed) .quick-time { display: none; } /* not in the design */
 .feed .feed-ray { position: absolute; left: 0; top: 0; width: 0; height: 0; }
 .feed .feed-ray img {
   position: absolute;
-  left: -6.3px;
-  top: -5.95px;
+  left: -4.5px;
+  top: -4.25px;
   max-width: none;
   clip-path: inset(100% 100% 0 0);
   animation: feed-ray 380ms cubic-bezier(0.25, 0.7, 0.35, 1) both;
 }
 /* a quick shot outwards: each line draws out from its inner end, then pulls away into its outer end and is gone.
-   Lines are 70% of Figma's size (~16px long), centred 39–42px out, so they never come within ~4px of the button (radius 29) */
+   Lines are half Figma's size (~12px long), centred 39–42px out, so they never come within ~4px of the button (radius 29) */
 @keyframes feed-ray {
   0% { clip-path: inset(100% 100% 0 0); transform: translateX(39px) rotate(45deg); }
   45% { clip-path: inset(0 0 0 0); transform: translateX(41px) rotate(45deg); }
