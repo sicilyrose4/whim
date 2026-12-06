@@ -72,7 +72,7 @@ body:has(.feed) .quick-time { display: none; } /* not in the design */
 .feed .feed-reason { display: none; } /* gone in the latest Figma 250:1114 */
 /* the picture: a 156×68 rounded thumbnail, centred, 11px down from the card's top (Figma 250:1114) */
 .feed .feed-media { position: absolute; top: 11px; left: 50%; width: 156px; height: 68px; margin: 0; transform: translateX(-50%); }
-.feed .feed-frame { height: 100%; border-radius: 18px; }
+.feed .feed-frame { height: 100%; border-radius: 1000px 1000px 60px 60px; } /* Figma's arch: the browser scales these down the same way, to a dome with small bottom corners */
 .feed .feed-frame { background: #61aab2; }
 .feed .feed-frame img { opacity: 1; }
 .feed .feed-frame.is-blank { background: #61aab2; }
