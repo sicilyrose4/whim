@@ -26,6 +26,8 @@ import './feed-moss.css'; // preview of the Figma 250:748 style; delete this lin
 import { ShaderFill } from '@figma/expressive-components';
 import * as botanicalClouds from '../lib/custom-effects/botanicalClouds';
 import swipeUp from '../assets/clouds/swipe-up.svg';
+import rayPass from '../assets/burst/ray-pass.svg';
+import raySave from '../assets/burst/ray-save.svg';
 
 type Exit = 'save' | 'pass' | 'open';
 
@@ -37,6 +39,9 @@ const PEEKING_ABOVE = 2;
 /** the Figma 250:923 deck: cards behind shrink as well as peek (feed-moss.css). One transform per card, worked out
  *  continuously from where it is, so dragging and settling never jump between steps */
 const FIGMA_DECK = true;
+/** where the burst's lines point, in degrees from straight right (negative is up), as placed in Figma 250:1380;
+ *  the save button's are mirrored */
+const BURST_ANGLES = [-64, -45, -26, -8, 7, 24, 44, 63];
 const DECK_BELOW = { y: [0, 7, 13, 20, 20], s: [1, 0.9401, 0.9042, 0.8443, 0.8443] }; // Figma: 627/633/640 edges, 314/302/282 wide
 const DECK_ABOVE = { y: [0, 8, 16, 16], s: [1, 0.9401, 0.9042, 0.9042] };
 const lerpAt = (arr: number[], x: number) => {
@@ -185,6 +190,13 @@ export function Feed() {
   const [index, setIndex] = useState(0);
   // the swipe-up hint bobs above the first card until you first swipe up, then fades away for good
   const [swipedUp, setSwipedUp] = useState(false);
+  // the burst of little lines from the X or save button when it's pressed (Figma 250:1380)
+  const [burst, setBurst] = useState<{ kind: 'pass' | 'save'; n: number } | null>(null);
+  useEffect(() => {
+    if (!burst) return;
+    const t = setTimeout(() => setBurst(null), 700);
+    return () => clearTimeout(t);
+  }, [burst]);
   useEffect(() => {
     if (index > 0) setSwipedUp(true);
   }, [index]);
@@ -445,12 +457,26 @@ export function Feed() {
               ['--swipe-pass' as string]: swipeX < 0 ? Math.min(1, -swipeX / SWIPE_AT) : 0,
             }}
           >
-            <button className="feed-pass" onClick={() => act(current, 'pass')} aria-label="Not interested">
+            <button className="feed-pass" onClick={() => { setBurst({ kind: 'pass', n: Date.now() }); act(current, 'pass'); }} aria-label="Not interested">
               <img src={xIcon} width={24.5} height={24.5} alt="" />
             </button>
-            <button className="feed-save" onClick={() => act(current, 'save')} aria-label="Save for later">
+            <button className="feed-save" onClick={() => { setBurst({ kind: 'save', n: Date.now() }); act(current, 'save'); }} aria-label="Save for later">
               <img src={bookmarkIcon} width={54.46} height={54.46} alt="" />
             </button>
+          </div>
+        )}
+
+        {/* the burst: eight lines in the button's colour pop out from its inner side and fade. Kept apart from the
+            buttons so it plays out even when the last card goes and the buttons leave */}
+        {burst && (
+          <div className="feed-bursts" aria-hidden="true">
+            <span key={burst.n} className={`feed-burst is-${burst.kind}`}>
+              {BURST_ANGLES.map((a) => (
+                <span key={a} className="feed-ray" style={{ transform: `rotate(${burst.kind === 'pass' ? a : 180 - a}deg)` }}>
+                  <img src={burst.kind === 'pass' ? rayPass : raySave} width={18} height={17} alt="" />
+                </span>
+              ))}
+            </span>
           </div>
         )}
 

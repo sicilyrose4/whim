@@ -626,3 +626,5 @@
 .feed-today { display: none; }
 
 .feed-cards-clip { position: absolute; inset: 0; } /* holds the stack still while it slides, so the stack style can fade it under the header */
+
+.feed-bursts { display: none; }
