@@ -732,11 +732,18 @@ function useFitText(ref: React.RefObject<HTMLDivElement | null>, key: string) {
           title.scrollWidth > title.clientWidth + 1 || title.offsetHeight > lines * parseFloat(title.style.lineHeight) + 1;
         if (tooBig(3)) while (size > 18 && tooBig(4)) { size -= 1; set(); }
       }
-      if (body && blurb && actions) {
-        blurb.style.webkitLineClamp = 'unset';
+      const head = card.querySelector<HTMLElement>('.feed-head');
+      if (body && blurb && actions && head) {
+        // measure with the content packed to the top and the description hidden, so the button sits at the bottom
+        // and the room left for the description is exact; then show the lines that fit, and the content centres
+        head.style.marginTop = '0px';
+        blurb.style.display = 'none';
         const lh = parseFloat(getComputedStyle(blurb).lineHeight) || 24;
+        const gap = parseFloat(getComputedStyle(blurb).marginTop) || 0;
         // offsets, not on-screen boxes: cards behind are scaled down, which would shrink the room
-        const room = actions.offsetTop - 12 - blurb.offsetTop; // both measured from the card
+        const room = actions.offsetTop - 12 - (body.offsetTop + body.offsetHeight + gap); // all measured from the card
+        head.style.marginTop = '';
+        blurb.style.display = '';
         const lines = Math.max(0, Math.floor(room / lh));
         blurb.style.webkitLineClamp = String(lines);
         blurb.style.display = lines ? '' : 'none';

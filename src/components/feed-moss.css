@@ -43,7 +43,7 @@ body:has(.feed) .quick-time { display: none; } /* not in the design */
 .feed .feed-card {
   border: none;
   border-radius: 17.1px;
-  padding: 96px 33px 18px; /* the title starts 17px under the picture */
+  padding: 11px 33px 18px;
   background: linear-gradient(#191817, #272524);
   box-shadow: 0 4px 20.1px rgba(45, 53, 41, 0.4), inset 0 0 0 999px rgba(70, 74, 75, 0);
   color: #f4ede9;
@@ -52,7 +52,9 @@ body:has(.feed) .quick-time { display: none; } /* not in the design */
 .feed .feed-reason { font-family: 'Onest', var(--font-body); font-size: 12px; line-height: 19px; color: #969696; text-align: center; }
 .feed .feed-reason strong { font-weight: 400; }
 
-.feed .feed-head { margin-top: 0; gap: 0; }
+.feed .feed-head { margin-top: auto; flex-direction: column-reverse; align-items: stretch; gap: 17px; }
+/* picture, title and text sit as one block, centred in the room above the button when there isn't much to show
+   (auto margins above it and below it); a full card fills that room and the margins shrink to nothing */
 .feed .feed-head-text { gap: 8px; }
 .feed .feed-title {
   font-family: 'Onest', var(--font-body); /* Figma 250:1114: Onest SemiBold 22/26 */
@@ -71,13 +73,13 @@ body:has(.feed) .quick-time { display: none; } /* not in the design */
 
 .feed .feed-reason { display: none; } /* gone in the latest Figma 250:1114 */
 /* the picture: a 156×68 rounded thumbnail, centred, 11px down from the card's top (Figma 250:1114) */
-.feed .feed-media { position: absolute; top: 11px; left: 50%; width: 156px; height: 68px; margin: 0; transform: translateX(-50%); }
+.feed .feed-media { flex: none; align-self: center; width: 156px; height: 68px; margin: 0; }
 .feed .feed-frame { height: 100%; border-radius: 1000px 1000px 60px 60px; } /* Figma's arch: the browser scales these down the same way, to a dome with small bottom corners */
 .feed .feed-frame { background: #61aab2; }
 .feed .feed-frame img { opacity: 1; }
 .feed .feed-frame.is-blank { background: #61aab2; }
 
-.feed .feed-body { margin-top: 21px; flex: 1 1 auto; overflow: visible; } /* the description fills down to the button (useFitText) */
+.feed .feed-body { margin-top: 21px; flex: none; overflow: visible; } /* useFitText trims the description to whole lines that fit */
 .feed .feed-len { gap: 8px; font-size: 14px; line-height: 24px; color: #969696; }
 .feed .feed-len-icon { opacity: 1; }
 .feed .feed-len-icon[src*='video'] { content: url('../assets/clouds/video.svg'); }
