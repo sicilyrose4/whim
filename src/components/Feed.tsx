@@ -398,7 +398,7 @@ export function Feed() {
       <div
         ref={feed}
         className="feed"
-        style={{ ['--reveal' as string]: reveal }}
+        style={{ ['--reveal' as string]: reveal, ['--pull-up' as string]: Math.min(1, Math.max(0, -drag * 4)), ['--pull-down' as string]: Math.min(1, Math.max(0, drag * 4)) }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
@@ -432,7 +432,7 @@ export function Feed() {
               item={item}
               isCurrent={i === index}
               k={i - index}
-              behind={i !== index}
+              behind={i !== index && lift?.id !== item.id /* the card you just left keeps its words while it tucks in */}
               style={pageStyle(i - view, cardDrag, dragging, lift?.id === item.id ? lift.dir : null, false, reveal)}
               exit={exiting?.id === item.id ? exiting.kind : null}
               swipe={i === index ? { x: swipeX, dragging, fling: fling?.id === item.id ? fling.dir : 0 } : undefined}
