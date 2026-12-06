@@ -403,7 +403,7 @@ export function Feed() {
       >
         <div className="feed-cards-clip">
         <div
-          className="feed-cards"
+          className={`feed-cards${atEnd ? ' is-end' : ''}`}
           style={{ transform: `translateY(calc(${endP} * -1 * var(--end-shift)))`, transition: dragging ? 'none' : undefined }}
           onClickCapture={atEnd ? (e) => { e.stopPropagation(); e.preventDefault(); go(-1); } : undefined}
         >

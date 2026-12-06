@@ -187,3 +187,9 @@ body:has(.feed) .quick-time { display: none; } /* not in the design */
 .feed .feed-end > div { transform: translateY(-50%); }
 .feed .feed-end-h { font-family: 'Hepta Slab', var(--font-display); font-weight: 600; font-size: 32px; line-height: 37px; letter-spacing: 0; color: #22201f; }
 .feed .feed-end-sub { font-family: 'Onest', var(--font-body); font-size: 14px; color: #3e4440; }
+
+/* at the end, the last card slides up still looking like the top card: dark, words showing, no grey shade */
+.feed .feed-cards.is-end .feed-page[data-k='-1'] .feed-card {
+  box-shadow: 0 4px 20.1px rgba(45, 53, 41, 0.4), inset 0 0 0 999px rgba(70, 74, 75, 0);
+}
+.feed .feed-cards.is-end .feed-page[data-k='-1'] .feed-card > * { opacity: 1; }
