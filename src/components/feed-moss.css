@@ -179,3 +179,21 @@ body:has(.feed) .tab-icon[src*='tab-whims'] { content: url('../assets/moss/tab-w
 @media (prefers-reduced-motion: reduce) {
   .feed .feed-swipe-up { animation: none; }
 }
+
+/* "Today's stack" under the turtle: Onest SemiBold 18/28, centred, 81px down */
+.feed .feed-today {
+  display: block;
+  position: absolute;
+  z-index: 1;
+  top: calc(env(safe-area-inset-top) + 81px);
+  left: 0;
+  right: 0;
+  margin: 0;
+  font-family: 'Onest', var(--font-body);
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 28px;
+  color: #22201f;
+  text-align: center;
+  pointer-events: none;
+}

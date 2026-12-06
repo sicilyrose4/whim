@@ -451,6 +451,9 @@ export function Feed() {
           </div>
         )}
 
+        {/* Figma 250:1114 (only the preview style shows it) */}
+        <h1 className="feed-today">Today’s stack</h1>
+
         {/* a hint to swipe up, above the first card (Figma 250:923; only the preview style shows it) */}
         {!atEnd && (
           <img
