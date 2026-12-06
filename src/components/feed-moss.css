@@ -229,3 +229,22 @@ body:has(.feed) .quick-time { display: none; } /* not in the design */
 @media (prefers-reduced-motion: reduce) {
   .feed .feed-bursts { display: none; }
 }
+
+/* two-tone card (Figma 250:1738): dark on top, cream from 15px above the length line down to the bottom, behind the
+   description and the button. It hangs off the body, so it follows wherever the title and picture end */
+.feed .feed-body { position: relative; }
+.feed .feed-body::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: -15px;
+  left: -32px;
+  right: -32px;
+  height: 1000px; /* cut off by the card's own rounded edge */
+  background: #f4ede9;
+  pointer-events: none;
+}
+.feed .feed-blurb { color: #1e1c1b; }
+.feed .feed-open { background: #1d1c1b; color: #f4ede9; }
+.feed .feed-open:hover { background: #2b2927; }
+.feed .feed-open img { content: url('../assets/clouds/arrow-cream.svg'); }
