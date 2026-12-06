@@ -1,5 +1,5 @@
-/* ── Tab bar, every page (Figma 250:1738): four sage pills joined into one shape, 301×44, 23px up from the bottom.
-   The current tab's icon is cream (filled); the rest are pale sage outlines (#CADAC2) ── */
+/* ── Tab bar, every page (Figma 250:1738): four cream pills joined into one shape, 301×44, 23px up from the bottom.
+   The current tab's icon is near-black (#1D1C1B, filled); the rest are sage outlines (#72836A) ── */
 .tabbar {
   bottom: calc(23px + env(safe-area-inset-bottom));
   width: 301px;
@@ -18,7 +18,7 @@
   height: 44px;
   margin: 0 -2.7px; /* the pills overlap 5.4px, as in the Figma union */
   border-radius: 22px;
-  background: #7d9680;
+  background: #f4ede9;
 }
 .tab:first-child { margin-left: 0; }
 .tab:last-child { margin-right: 0; }
