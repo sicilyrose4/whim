@@ -1,8 +1,8 @@
-/* ── Tab bar, every page (Figma 250:1114): four moss pills joined into one shape, 293×42, 32px up from the bottom.
-   The current tab's icon is cream (the stack one filled); the rest are grey-green outlines ── */
+/* ── Tab bar, every page (Figma 250:1114): four moss pills joined into one shape, 334×42 (Figma 250:1738), 32px up from the bottom.
+   The current tab's icon is cream (filled); the rest are pale lime outlines ── */
 .tabbar {
   bottom: calc(32px + env(safe-area-inset-bottom));
-  width: 293px;
+  width: 334px;
   height: 42px;
   gap: 0;
   padding: 0;
@@ -13,10 +13,10 @@
   filter: drop-shadow(0 7px 8.75px rgba(0, 0, 0, 0.1));
 }
 .tab {
-  flex: 0 0 77.2px;
-  width: 77.2px;
+  flex: 0 0 88px;
+  width: 88px;
   height: 42px;
-  margin: 0 -2.63px; /* the pills overlap 5.26px, as in the Figma union */
+  margin: 0 -3px; /* the pills overlap 6px, as in the Figma union */
   border-radius: 21px;
   background: #61695d;
 }

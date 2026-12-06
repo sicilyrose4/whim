@@ -10,12 +10,12 @@ body:has(.feed) .quick-time { display: none; } /* not in the design */
 .feed-moss-layer.is-new { animation: feed-moss-in 900ms ease both; } /* the next card's colour fades in over the last */
 @keyframes feed-moss-in { from { opacity: 0; } to { opacity: 1; } }
 
-/* layout, as on the 390×844 frame: card 440 tall, three edges 20px deep below it, dots 70px under those (710), nav at 770 */
+/* layout, as on the 390×844 frame (Figma 250:1738): card 440 tall from 189, dots at 681, nav at 770 */
 .feed {
   --card-top-min: calc(env(safe-area-inset-top) + 86px + 2 * var(--peek-above)); /* room for the two passed edges */
-  --dots-top: calc(100dvh - env(safe-area-inset-bottom) - 134px);
-  --card-h: min(440px, calc(var(--dots-top) - var(--card-top-min) - 90px));
-  --card-top: max(var(--card-top-min), calc(var(--dots-top) - var(--card-h) - 90px));
+  --dots-top: calc(100dvh - env(safe-area-inset-bottom) - 163px);
+  --card-h: min(440px, calc(var(--dots-top) - var(--card-top-min) - 52px));
+  --card-top: max(var(--card-top-min), calc(var(--dots-top) - var(--card-h) - 52px));
 }
 
 /* cards behind: their place, size and fade come from Feed.tsx (FIGMA_DECK), scaled about the middle so nothing flips mid-move.
@@ -140,7 +140,7 @@ body:has(.feed) .quick-time { display: none; } /* not in the design */
   position: absolute;
   z-index: 1;
   left: calc(50% - 7.36px);
-  top: calc(var(--card-top) - 35px);
+  top: calc(var(--card-top) - 32px + 5px); /* Figma 250:1738: arrow at 158, card at 189 */
   pointer-events: none;
   transition: opacity 300ms ease;
   animation: feed-bob 1.8s ease-in-out infinite;
@@ -154,12 +154,12 @@ body:has(.feed) .quick-time { display: none; } /* not in the design */
   .feed .feed-swipe-up { animation: none; }
 }
 
-/* "Today's stack" under the turtle: Hepta Slab SemiBold 18/28, centred, 111px down */
+/* "Today's stack" under the turtle: Hepta Slab SemiBold 18/28, centred, 84px down (Figma 250:1738) */
 .feed .feed-today {
   display: block;
   position: absolute;
   z-index: 1;
-  top: calc(env(safe-area-inset-top) + 111px);
+  top: calc(env(safe-area-inset-top) + 84px);
   left: 0;
   right: 0;
   margin: 0;
