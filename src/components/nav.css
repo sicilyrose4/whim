@@ -1,5 +1,5 @@
 /* ── Tab bar, every page (Figma 250:1114): four moss pills joined into one shape, 334×42 (Figma 250:1738), 32px up from the bottom.
-   The current tab's icon is cream (filled); the rest are pale lime outlines ── */
+   The current tab's icon is cream (filled); the rest are pale sage outlines (#CADAC2) ── */
 .tabbar {
   bottom: calc(32px + env(safe-area-inset-bottom));
   width: 334px;
