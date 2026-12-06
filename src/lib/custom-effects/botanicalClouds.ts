@@ -100,11 +100,11 @@ fn cloudRegion(p: vec2f, center: vec2f, radii: vec2f, angle: f32, softness: f32)
   let grainAmount = u.grainAmount.x;
   let shortSide = max(min(dims.x, dims.y), 1.0);
   let p = (uv - vec2f(0.5)) * dims / shortSide / cloudScale;
-  // a slow loop (time is in seconds, one turn every 40s): the warp circles and the clouds sway a little, then return
-  let turn = time * 6.2831853 / 40.0;
+  // a slow loop (time is in seconds, one turn every 30s): the warp circles and the clouds sway a little, then return
+  let turn = time * 6.2831853 / 30.0;
   let drift = vec2f(cos(turn), sin(turn));
-  let warp = vec2f(cloudField(p * 2.0 + vec2f(31.2, 7.1) + drift * 0.35), cloudField(p * 2.0 + vec2f(8.7, 51.3) + drift.yx * 0.35)) - vec2f(0.5);
-  let q = p + warp * cloudDistortion * 0.65 + vec2f(sin(turn), cos(turn * 2.0)) * 0.035;
+  let warp = vec2f(cloudField(p * 2.0 + vec2f(31.2, 7.1) + drift * 0.8), cloudField(p * 2.0 + vec2f(8.7, 51.3) + drift.yx * 0.8)) - vec2f(0.5);
+  let q = p + warp * cloudDistortion * 0.65 + vec2f(sin(turn), cos(turn * 2.0)) * 0.09;
   let a = cloudRegion(q, vec2f(-0.36, -0.84), vec2f(0.22, 0.40), -0.65, blendSoftness);
   let b = cloudRegion(q, vec2f(0.36, -0.59), vec2f(0.34, 0.50), -0.48, blendSoftness);
   let c = cloudRegion(q, vec2f(0.31, -0.10), vec2f(0.23, 0.38), 0.63, blendSoftness);
@@ -187,7 +187,7 @@ export function render(device, frame) {
     var height = Math.max(1, finiteNumber(output.physicalHeight, finiteNumber(output.height, 1)) / renderScale);
     // wall-clock seconds, so the two layers that cross-fade between cards stay in step; still for reduced motion
     var still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var time = still ? 0 : (performance.now() / 1000) % 40;
+    var time = still ? 0 : (performance.now() / 1000) % 30;
     var inputWidth = width;
     var inputHeight = height;
     device.queue.writeBuffer(frame.state.uniformBuf, 0, new Float32Array([
