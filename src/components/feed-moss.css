@@ -43,7 +43,7 @@ body:has(.feed) .quick-time { display: none; } /* not in the design */
 .feed .feed-card {
   border: none;
   border-radius: 17.1px;
-  padding: 18px 32px;
+  padding: 105px 33px 18px; /* the title starts 20px under the 85px banner */
   background: linear-gradient(#191817, #272524);
   box-shadow: 0 4px 20.1px rgba(45, 53, 41, 0.4), inset 0 0 0 999px rgba(70, 74, 75, 0);
   color: #f4ede9;
@@ -52,8 +52,8 @@ body:has(.feed) .quick-time { display: none; } /* not in the design */
 .feed .feed-reason { font-family: 'Onest', var(--font-body); font-size: 12px; line-height: 19px; color: #969696; text-align: center; }
 .feed .feed-reason strong { font-weight: 400; }
 
-.feed .feed-head { margin-top: 28px; gap: 0; } /* Figma has 40; 12px less leaves room for another line of description */
-.feed .feed-head-text { gap: 14px; }
+.feed .feed-head { margin-top: 0; gap: 0; }
+.feed .feed-head-text { gap: 8px; }
 .feed .feed-title {
   font-family: 'Onest', var(--font-body); /* Figma 250:1114: Onest SemiBold 22/26 */
   font-weight: 600;
@@ -69,19 +69,22 @@ body:has(.feed) .quick-time { display: none; } /* not in the design */
 .feed .feed-by { font-family: 'Onest', var(--font-body); font-size: 12px; line-height: 20px; color: #f4ede9; }
 .feed .feed-src { color: #c6c6c6; }
 
-.feed .feed-media { display: none; } /* no pictures, as on Figma 250:1114: the title gets the card's full width */
-.feed .feed-frame { border-radius: 18px; background: #61aab2; }
+.feed .feed-reason { display: none; } /* gone in the latest Figma 250:1114 */
+/* the picture is a banner across the top of the card, 85px tall, flush with its top and sides (Figma 250:1114) */
+.feed .feed-media { position: absolute; top: 0; left: 0; right: 0; width: auto; height: 85px; margin: 0; }
+.feed .feed-frame { height: 100%; border-radius: 17.1px 17.1px 0 0; }
+.feed .feed-frame { background: #61aab2; }
 .feed .feed-frame img { opacity: 1; }
 .feed .feed-frame.is-blank { background: #61aab2; }
 
-.feed .feed-body { margin-top: 24px; flex: 1 1 auto; overflow: visible; } /* Figma has 36; the description fills down to the button (useFitText) */
+.feed .feed-body { margin-top: 20px; flex: 1 1 auto; overflow: visible; } /* the description fills down to the button (useFitText) */
 .feed .feed-len { gap: 8px; font-size: 14px; line-height: 24px; color: #969696; }
 .feed .feed-len-icon { opacity: 1; }
 .feed .feed-len-icon[src*='video'] { content: url('../assets/clouds/video.svg'); }
 .feed .feed-len-icon[src*='audio'] { content: url('../assets/clouds/audio.svg'); }
 .feed .feed-len-icon[src*='article'] { content: url('../assets/clouds/article.svg'); }
 .feed .feed-len-icon[src*='book'] { content: url('../assets/clouds/book.svg'); }
-.feed .feed-blurb { -webkit-line-clamp: 99; margin-top: 12px; font-family: 'Onest', var(--font-body); font-size: 14px; line-height: 24px; letter-spacing: -0.14px; color: #ddd7d4; }
+.feed .feed-blurb { -webkit-line-clamp: 99; margin-top: 8px; font-family: 'Onest', var(--font-body); font-size: 14px; line-height: 24px; letter-spacing: -0.14px; color: #ddd7d4; }
 
 /* the main button: cream, 173×51, centred, 29px up from the card's bottom */
 .feed .feed-actions { margin-top: auto; padding: 0 0 11px; justify-content: center; gap: 0; }
@@ -155,12 +158,12 @@ body:has(.feed) .quick-time { display: none; } /* not in the design */
   .feed .feed-swipe-up { animation: none; }
 }
 
-/* "Today's stack" under the turtle: Hepta Slab SemiBold 18/28, centred, 81px down */
+/* "Today's stack" under the turtle: Hepta Slab SemiBold 18/28, centred, 111px down */
 .feed .feed-today {
   display: block;
   position: absolute;
   z-index: 1;
-  top: calc(env(safe-area-inset-top) + 81px);
+  top: calc(env(safe-area-inset-top) + 111px);
   left: 0;
   right: 0;
   margin: 0;
