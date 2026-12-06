@@ -1,9 +1,9 @@
-/* ── Tab bar, every page (Figma 250:1114): four moss pills joined into one shape, 334×42 (Figma 250:1738), 32px up from the bottom.
+/* ── Tab bar, every page (Figma 250:1738): four sage pills joined into one shape, 301×44, 23px up from the bottom.
    The current tab's icon is cream (filled); the rest are pale sage outlines (#CADAC2) ── */
 .tabbar {
-  bottom: calc(32px + env(safe-area-inset-bottom));
-  width: 334px;
-  height: 42px;
+  bottom: calc(23px + env(safe-area-inset-bottom));
+  width: 301px;
+  height: 44px;
   gap: 0;
   padding: 0;
   border-radius: 0;
@@ -13,12 +13,12 @@
   filter: drop-shadow(0 7px 8.75px rgba(0, 0, 0, 0.1));
 }
 .tab {
-  flex: 0 0 88px;
-  width: 88px;
-  height: 42px;
-  margin: 0 -3px; /* the pills overlap 6px, as in the Figma union */
-  border-radius: 21px;
-  background: #61695d;
+  flex: 0 0 79.3px;
+  width: 79.3px;
+  height: 44px;
+  margin: 0 -2.7px; /* the pills overlap 5.4px, as in the Figma union */
+  border-radius: 22px;
+  background: #7d9680;
 }
 .tab:first-child { margin-left: 0; }
 .tab:last-child { margin-right: 0; }
