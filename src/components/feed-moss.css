@@ -86,7 +86,8 @@ body:has(.feed) .quick-time { display: none; } /* not in the design */
 .feed .feed-actions { margin-top: auto; padding: 0 0 11px; justify-content: center; gap: 0; }
 .feed .feed-open {
   flex: 0 0 173px;
-  min-height: 51px;
+  min-height: 56px; /* the same height as the X and save buttons, so all three line up top and bottom */
+  height: 56px;
   gap: 6.9px;
   background: #fefdf6;
   color: #1e2328;
@@ -99,15 +100,15 @@ body:has(.feed) .quick-time { display: none; } /* not in the design */
 .feed .feed-open:hover { background: #fff; }
 
 /* Not interested + Save for later: outside the card (.feed-side) so they stay put while it moves,
-   level with the main button and hanging 17px off each side */
+   level with the main button (all three 56px tall, same top and bottom) and hanging 8px off each side */
 .feed .feed-card .feed-pass,
 .feed .feed-card .feed-save { display: none; }
 .feed .feed-side {
   position: absolute;
   z-index: 200;
-  top: calc(var(--card-top) + var(--card-h) - 84px);
+  top: calc(var(--card-top) + var(--card-h) - 85px);
   left: 50%;
-  width: calc(min(334px, 100% - 56px) + 33px);
+  width: calc(min(334px, 100% - 56px) + 16px);
   transform: translateX(-50%);
   display: flex;
   justify-content: space-between;
@@ -119,10 +120,10 @@ body:has(.feed) .quick-time { display: none; } /* not in the design */
   border: none;
   filter: drop-shadow(0 4px 2px rgba(0, 0, 0, 0.25));
 }
-.feed .feed-pass { width: 58px; height: 58px; }
-.feed .feed-save { width: 60px; height: 60px; }
-.feed .feed-pass img { content: url('../assets/moss/x.svg'); width: 26.07px; height: 26.07px; }
-.feed .feed-save img { content: url('../assets/moss/bookmark.svg'); width: 60px; height: 60px; }
+.feed .feed-pass,
+.feed .feed-save { width: 56px; height: 56px; }
+.feed .feed-pass img { content: url('../assets/moss/x.svg'); width: 25.2px; height: 25.2px; }
+.feed .feed-save img { content: url('../assets/moss/bookmark.svg'); width: 56px; height: 56px; }
 .feed .feed-pass { background: linear-gradient(color-mix(in srgb, var(--no) calc(var(--swipe-pass, 0) * 60%), #ffa5a9), #f36f74); }
 .feed .feed-save { background: linear-gradient(color-mix(in srgb, var(--yes) calc(var(--swipe-save, 0) * 60%), #dae6a6), #78a767); }
 .feed .feed-pass:hover { background: linear-gradient(#ff9ba0, #ee6066); }
@@ -199,15 +200,15 @@ body:has(.feed) .quick-time { display: none; } /* not in the design */
   display: block;
   position: absolute;
   z-index: 201; /* above the buttons and the card flying off */
-  top: calc(var(--card-top) + var(--card-h) - 84px);
+  top: calc(var(--card-top) + var(--card-h) - 85px);
   left: 50%;
-  width: calc(min(334px, 100% - 56px) + 33px);
-  height: 60px;
+  width: calc(min(334px, 100% - 56px) + 16px);
+  height: 56px;
   transform: translateX(-50%);
   pointer-events: none;
 }
-.feed .feed-burst { position: absolute; top: 29px; left: 29px; }
-.feed .feed-burst.is-save { top: 30px; left: auto; right: 30px; }
+.feed .feed-burst { position: absolute; top: 28px; left: 28px; }
+.feed .feed-burst.is-save { top: 28px; left: auto; right: 28px; }
 .feed .feed-ray { position: absolute; left: 0; top: 0; width: 0; height: 0; }
 .feed .feed-ray img {
   position: absolute;
