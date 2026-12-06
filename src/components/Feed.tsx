@@ -398,7 +398,7 @@ export function Feed() {
       <div
         ref={feed}
         className="feed"
-        style={{ ['--reveal' as string]: reveal, ['--pull-up' as string]: Math.min(1, Math.max(0, -drag * 4)), ['--pull-down' as string]: Math.min(1, Math.max(0, drag * 4)) }}
+        style={{ ['--reveal' as string]: reveal }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}

@@ -29,18 +29,11 @@ body:has(.feed) .quick-time { display: none; } /* not in the design */
   background: linear-gradient(#191817, #272524);
   box-shadow: 0 4px 20.1px rgba(45, 53, 41, 0), inset 0 0 0 999px #c5c0b3; /* third card down and beyond (Figma 250:1738) */
 }
-.feed .feed-page[data-k='-1'] .feed-card {
-  box-shadow: 0 4px 20.1px rgba(45, 53, 41, calc(var(--pull-down, 0) * 0.4)),
-    inset 0 0 0 999px color-mix(in srgb, #464a4b calc((1 - var(--pull-down, 0)) * 100%), transparent);
-}
-/* pulling down brings the last card back: its words show as you pull, so it never arrives blank */
-.feed .feed-page[data-k='-1'] .feed-card > * { opacity: var(--pull-down, 0); }
-/* the next card: as the top one is swiped aside, its shade lifts and its words show, so you can see what's coming */
-.feed .feed-page[data-k='1'] .feed-card {
-  box-shadow: 0 4px 20.1px rgba(45, 53, 41, calc(max(var(--reveal, 0), var(--pull-up, 0)) * 0.4)),
-    inset 0 0 0 999px color-mix(in srgb, #f4ede9 calc((1 - max(var(--reveal, 0), var(--pull-up, 0))) * 100%), transparent); /* cream, as in 250:1738 */
-}
-.feed .feed-page[data-k='1'] .feed-card > * { opacity: max(var(--reveal, 0), var(--pull-up, 0)); } /* and as you pull it up */
+/* the cards just above and below the top one keep their words and colours, so a swipe up or down never flashes blank */
+.feed .feed-page[data-k='-1'] .feed-card,
+.feed .feed-page[data-k='1'] .feed-card { box-shadow: 0 4px 20.1px rgba(45, 53, 41, 0.4), inset 0 0 0 999px transparent; }
+.feed .feed-page[data-k='-1'] .feed-card > *,
+.feed .feed-page[data-k='1'] .feed-card > * { opacity: 1; }
 .feed .feed-page[data-k='2'] .feed-card { box-shadow: 0 4px 20.1px rgba(45, 53, 41, 0), inset 0 0 0 999px #d3cdc4; }
 .feed .feed-page[data-k='-2'] .feed-card { box-shadow: 0 4px 20.1px rgba(45, 53, 41, 0), inset 0 0 0 999px #515d60; }
 
