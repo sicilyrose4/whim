@@ -23,7 +23,12 @@ body:has(.feed) .quick-time { display: none; } /* not in the design */
 .feed .feed-page { transform-origin: 50% 50%; }
 .feed .feed-card { transition: transform 420ms var(--ease-drift), opacity 380ms, box-shadow 300ms ease; }
 .feed .feed-card > * { transition: opacity 300ms ease; } /* words and shade cross-fade together, so nothing flashes */
-.feed .feed-page.is-behind .feed-card { border: none; box-shadow: 0 4px 20.1px rgba(45, 53, 41, 0), inset 0 0 0 999px #5a6a64; }
+.feed .feed-page.is-behind .feed-card {
+  border: none;
+  /* the usual style paints cards behind cream; keep them dark underneath so the shade never fades through to white */
+  background: linear-gradient(#191817, #272524);
+  box-shadow: 0 4px 20.1px rgba(45, 53, 41, 0), inset 0 0 0 999px #5a6a64;
+}
 .feed .feed-page[data-k='1'] .feed-card,
 .feed .feed-page[data-k='-1'] .feed-card { box-shadow: 0 4px 20.1px rgba(45, 53, 41, 0), inset 0 0 0 999px #464a4b; }
 .feed .feed-page[data-k='2'] .feed-card,
