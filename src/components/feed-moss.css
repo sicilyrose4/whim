@@ -47,7 +47,7 @@ body:has(.feed) .quick-time { display: none; } /* not in the design */
   color: #f4ede9;
 }
 
-.feed .feed-reason { font-family: 'Onest', var(--font-body); font-size: 12px; line-height: 19px; color: #969696; text-align: center; }
+.feed .feed-reason { font-family: 'Onest', var(--font-body); font-size: 14px; line-height: 22px; color: #969696; text-align: center; }
 .feed .feed-reason strong { font-weight: 400; }
 
 .feed .feed-head { margin-top: 40px; gap: 17px; }
