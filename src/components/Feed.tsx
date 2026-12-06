@@ -721,7 +721,8 @@ function useFitText(ref: React.RefObject<HTMLDivElement | null>, key: string) {
       const blurb = card.querySelector<HTMLElement>('.feed-blurb');
       const actions = card.querySelector<HTMLElement>('.feed-actions');
       if (title) {
-        // Figma's 22/26 to start; a title longer than three lines steps down (to 18px at most) until it fits in four
+        // Onest 22/26 to start; a longer title steps down in size, whole words only, until all of it fits
+        // in three lines beside the picture (very long ones go on down to 18px and up to five lines)
         let size = FIGMA_DECK ? 22 : parseFloat(getComputedStyle(title).fontSize);
         const set = () => {
           title.style.fontSize = `${size}px`;
@@ -730,19 +731,19 @@ function useFitText(ref: React.RefObject<HTMLDivElement | null>, key: string) {
         set();
         const tooBig = (lines: number) =>
           title.scrollWidth > title.clientWidth + 1 || title.offsetHeight > lines * parseFloat(title.style.lineHeight) + 1;
-        if (tooBig(3)) while (size > 18 && tooBig(4)) { size -= 1; set(); }
+        while (size > 16 && tooBig(3)) { size -= 1; set(); }
+        while (size > 14 && tooBig(5)) { size -= 1; set(); }
       }
-      const head = card.querySelector<HTMLElement>('.feed-head');
-      if (body && blurb && actions && head) {
-        // measure with the content packed to the top and the description hidden, so the button sits at the bottom
-        // and the room left for the description is exact; then show the lines that fit, and the content centres
-        head.style.marginTop = '0px';
+      if (body && blurb && actions) {
+        // measure with the description hidden, so the room left for it above the button is exact
         blurb.style.display = 'none';
         const lh = parseFloat(getComputedStyle(blurb).lineHeight) || 24;
         const gap = parseFloat(getComputedStyle(blurb).marginTop) || 0;
         // offsets, not on-screen boxes: cards behind are scaled down, which would shrink the room
-        const room = actions.offsetTop - 12 - (body.offsetTop + body.offsetHeight + gap); // all measured from the card
-        head.style.marginTop = '';
+        // from under the length line (the body itself stretches to fill, so its own height says nothing)
+        const len = body.querySelector<HTMLElement>('.feed-len');
+        const above = len ? len.offsetTop + len.offsetHeight : body.offsetTop + body.offsetHeight;
+        const room = actions.offsetTop - 12 - (above + gap); // all measured from the card
         blurb.style.display = '';
         const lines = Math.max(0, Math.floor(room / lh));
         blurb.style.webkitLineClamp = String(lines);
