@@ -53,7 +53,7 @@ body:has(.feed) .quick-time { display: none; } /* not in the design */
 .feed .feed-reason strong { font-weight: 400; }
 
 .feed .feed-head { margin-top: 28px; gap: 0; } /* Figma has 40; 12px less leaves room for another line of description */
-.feed .feed-head-text { gap: 12px; }
+.feed .feed-head-text { gap: 14px; }
 .feed .feed-title {
   font-family: 'Hepta Slab', var(--font-display);
   font-weight: 600;

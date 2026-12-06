@@ -691,7 +691,7 @@ function useFitText(ref: React.RefObject<HTMLDivElement | null>, key: string) {
         let size = FIGMA_DECK ? 32 : parseFloat(getComputedStyle(title).fontSize);
         const set = () => {
           title.style.fontSize = `${size}px`;
-          title.style.lineHeight = `${Math.round(size * (size > 26 ? 1 : 1.15))}px`;
+          title.style.lineHeight = `${Math.round(size * 1.15)}px`; // Figma's 32/32 lets descenders touch the next line
         };
         set();
         const tooBig = (lines: number) =>
