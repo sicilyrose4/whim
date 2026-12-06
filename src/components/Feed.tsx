@@ -318,10 +318,7 @@ export function Feed() {
       const item = live[index];
       // well past the middle of the way across, or a quick, decided flick that still went a fair way
       if (item && (Math.abs(dx) > SWIPE_AT || (Math.abs(vx) > 0.9 && Math.abs(dx) > 90))) {
-        const dir = dx > 0 ? 1 : -1;
-        setFling({ id: item.id, dir });
-        act(item, dir > 0 ? 'save' : 'pass');
-        window.setTimeout(() => { setFling(null); setSwipeX(0); }, reduced ? 0 : 550);
+        flingOut(item, dx > 0 ? 1 : -1);
       } else setSwipeX(0);
       setDragging(false);
       justDragged.current = true;
@@ -356,6 +353,14 @@ export function Feed() {
   const current = live[index];
   // swiping the top card sideways (or tapping save / not interested) uncovers the next one: 0 → 1
   const reveal = fling || (exiting && exiting.kind !== 'open') ? 1 : Math.min(1, Math.abs(swipeX) / SWIPE_AT);
+
+  // the card flies off to the right when saved and to the left when passed, whether swiped or tapped
+  const flingOut = (item: ContentItem, dir: 1 | -1) => {
+    if (exiting) return;
+    setFling({ id: item.id, dir });
+    act(item, dir > 0 ? 'save' : 'pass');
+    window.setTimeout(() => { setFling(null); setSwipeX(0); }, reduced ? 0 : 550);
+  };
 
   const act = (item: ContentItem, kind: Exit) => {
     if (exiting) return;
@@ -457,10 +462,10 @@ export function Feed() {
               ['--swipe-pass' as string]: swipeX < 0 ? Math.min(1, -swipeX / SWIPE_AT) : 0,
             }}
           >
-            <button className="feed-pass" onClick={() => { setBurst({ kind: 'pass', n: Date.now() }); act(current, 'pass'); }} aria-label="Not interested">
+            <button className="feed-pass" onClick={() => { setBurst({ kind: 'pass', n: Date.now() }); flingOut(current, -1); }} aria-label="Not interested">
               <img src={xIcon} width={24.5} height={24.5} alt="" />
             </button>
-            <button className="feed-save" onClick={() => { setBurst({ kind: 'save', n: Date.now() }); act(current, 'save'); }} aria-label="Save for later">
+            <button className="feed-save" onClick={() => { setBurst({ kind: 'save', n: Date.now() }); flingOut(current, 1); }} aria-label="Save for later">
               <img src={bookmarkIcon} width={54.46} height={54.46} alt="" />
             </button>
           </div>
