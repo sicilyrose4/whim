@@ -39,9 +39,8 @@ const PEEKING_ABOVE = 2;
 /** the Figma 250:923 deck: cards behind shrink as well as peek (feed-moss.css). One transform per card, worked out
  *  continuously from where it is, so dragging and settling never jump between steps */
 const FIGMA_DECK = true;
-/** where the burst's lines point, in degrees from straight right (negative is up), as placed in Figma 250:1380;
- *  the save button's are mirrored */
-const BURST_ANGLES = [-64, -45, -26, -8, 7, 24, 44, 63];
+/** where the burst's lines point: twelve, evenly all the way around the button */
+const BURST_ANGLES = Array.from({ length: 12 }, (_, i) => i * 30 - 75);
 const DECK_BELOW = { y: [0, 7, 13, 20, 20], s: [1, 0.9401, 0.9042, 0.8443, 0.8443] }; // Figma: 627/633/640 edges, 314/302/282 wide
 const DECK_ABOVE = { y: [0, 8, 16, 16], s: [1, 0.9401, 0.9042, 0.9042] };
 const lerpAt = (arr: number[], x: number) => {
@@ -471,14 +470,14 @@ export function Feed() {
           </div>
         )}
 
-        {/* the burst: eight lines in the button's colour pop out from its inner side and fade. Kept apart from the
+        {/* the burst: twelve short lines in the button's colour shoot out all around it and fade. Kept apart from the
             buttons so it plays out even when the last card goes and the buttons leave */}
         {burst && (
           <div className="feed-bursts" aria-hidden="true">
             <span key={burst.n} className={`feed-burst is-${burst.kind}`}>
               {BURST_ANGLES.map((a) => (
-                <span key={a} className="feed-ray" style={{ transform: `rotate(${burst.kind === 'pass' ? a : 180 - a}deg)` }}>
-                  <img src={burst.kind === 'pass' ? rayPass : raySave} width={18} height={17} alt="" />
+                <span key={a} className="feed-ray" style={{ transform: `rotate(${a}deg)` }}>
+                  <img src={burst.kind === 'pass' ? rayPass : raySave} width={12.6} height={11.9} alt="" />
                 </span>
               ))}
             </span>
