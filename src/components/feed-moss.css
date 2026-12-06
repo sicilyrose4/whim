@@ -27,16 +27,16 @@ body:has(.feed) .quick-time { display: none; } /* not in the design */
   border: none;
   /* the usual style paints cards behind cream; keep them dark underneath so the shade never fades through to white */
   background: linear-gradient(#191817, #272524);
-  box-shadow: 0 4px 20.1px rgba(45, 53, 41, 0), inset 0 0 0 999px #5a6a64;
+  box-shadow: 0 4px 20.1px rgba(45, 53, 41, 0), inset 0 0 0 999px #c5c0b3; /* third card down and beyond (Figma 250:1738) */
 }
 .feed .feed-page[data-k='-1'] .feed-card { box-shadow: 0 4px 20.1px rgba(45, 53, 41, 0), inset 0 0 0 999px #464a4b; }
 /* the next card: as the top one is swiped aside, its shade lifts and its words show, so you can see what's coming */
 .feed .feed-page[data-k='1'] .feed-card {
   box-shadow: 0 4px 20.1px rgba(45, 53, 41, calc(var(--reveal, 0) * 0.4)),
-    inset 0 0 0 999px color-mix(in srgb, #464a4b calc((1 - var(--reveal, 0)) * 100%), transparent);
+    inset 0 0 0 999px color-mix(in srgb, #f4ede9 calc((1 - var(--reveal, 0)) * 100%), transparent); /* cream, as in 250:1738 */
 }
 .feed .feed-page[data-k='1'] .feed-card > * { opacity: var(--reveal, 0); }
-.feed .feed-page[data-k='2'] .feed-card,
+.feed .feed-page[data-k='2'] .feed-card { box-shadow: 0 4px 20.1px rgba(45, 53, 41, 0), inset 0 0 0 999px #d3cdc4; }
 .feed .feed-page[data-k='-2'] .feed-card { box-shadow: 0 4px 20.1px rgba(45, 53, 41, 0), inset 0 0 0 999px #515d60; }
 
 /* the top card */
