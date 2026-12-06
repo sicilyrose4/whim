@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type ComponentProps,
@@ -535,6 +536,8 @@ function FeedPage({
   const reason = reasonParts(item, state);
   // long titles step down so they still sit beside the Watch button
   const titleSize = item.title.length > 34 ? 'is-long' : item.title.length > 14 ? 'is-mid' : '';
+  const cardRef = useRef<HTMLDivElement>(null);
+  useFitText(cardRef, item.id);
 
   return (
     <section
@@ -544,7 +547,7 @@ function FeedPage({
       aria-labelledby={`feed-title-${item.id}`}
       {...(isCurrent ? {} : { inert: '' })}
     >
-      <div className="feed-card" style={swipeStyle(swipe)}>
+      <div className="feed-card" ref={cardRef} style={swipeStyle(swipe)}>
         <p className="feed-reason">
           {reason.lead} {reason.value && <strong>{reason.value}</strong>}
         </p>
@@ -668,4 +671,48 @@ function MossBackground({ accent }: { accent?: string }) {
       ))}
     </div>
   );
+}
+
+/** Keeps every card's words inside it: a title with a long word or many lines steps down in size until it
+ *  fits beside the picture, and the description shows as many whole lines as the room above the button allows,
+ *  ending in "…", instead of running under the button or being cut through the middle of a line. */
+function useFitText(ref: React.RefObject<HTMLDivElement | null>, key: string) {
+  useLayoutEffect(() => {
+    const card = ref.current;
+    if (!card) return;
+    const fit = () => {
+      const title = card.querySelector<HTMLElement>('.feed-title');
+      const body = card.querySelector<HTMLElement>('.feed-body');
+      const blurb = card.querySelector<HTMLElement>('.feed-blurb');
+      const actions = card.querySelector<HTMLElement>('.feed-actions');
+      if (title) {
+        // start big (32px, as in Figma) and step down until the whole title, whole words only,
+        // fits in three lines; very long ones go on down to 18px and up to five lines
+        let size = FIGMA_DECK ? 32 : parseFloat(getComputedStyle(title).fontSize);
+        const set = () => {
+          title.style.fontSize = `${size}px`;
+          title.style.lineHeight = `${Math.round(size * (size > 26 ? 1 : 1.15))}px`;
+        };
+        set();
+        const tooBig = (lines: number) =>
+          title.scrollWidth > title.clientWidth + 1 || title.offsetHeight > lines * parseFloat(title.style.lineHeight) + 1;
+        while (size > 20 && tooBig(3)) { size -= 1; set(); }
+        while (size > 18 && tooBig(5)) { size -= 1; set(); }
+      }
+      if (body && blurb && actions) {
+        blurb.style.webkitLineClamp = 'unset';
+        const lh = parseFloat(getComputedStyle(blurb).lineHeight) || 24;
+        // offsets, not on-screen boxes: cards behind are scaled down, which would shrink the room
+        const room = actions.offsetTop - 12 - blurb.offsetTop; // both measured from the card
+        const lines = Math.max(0, Math.floor(room / lh));
+        blurb.style.webkitLineClamp = String(lines);
+        blurb.style.display = lines ? '' : 'none';
+      }
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(card);
+    document.fonts?.ready.then(fit);
+    return () => ro.disconnect();
+  }, [ref, key]);
 }

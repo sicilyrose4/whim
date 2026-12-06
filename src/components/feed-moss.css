@@ -52,7 +52,7 @@ body:has(.feed) .quick-time { display: none; } /* not in the design */
 .feed .feed-reason { font-family: 'Onest', var(--font-body); font-size: 12px; line-height: 19px; color: #969696; text-align: center; }
 .feed .feed-reason strong { font-weight: 400; }
 
-.feed .feed-head { margin-top: 40px; gap: 17px; }
+.feed .feed-head { margin-top: 28px; gap: 0; } /* Figma has 40; 12px less leaves room for another line of description */
 .feed .feed-head-text { gap: 12px; }
 .feed .feed-title {
   font-family: 'Hepta Slab', var(--font-display);
@@ -60,7 +60,8 @@ body:has(.feed) .quick-time { display: none; } /* not in the design */
   font-size: 32px;
   line-height: 32px;
   letter-spacing: 0;
-  overflow-wrap: normal;
+  display: block; /* no clamp: useFitText sizes the title so all of it shows */
+  overflow-wrap: normal; /* words stay whole; useFitText shrinks the title instead */
   color: #f4ede9;
 }
 .feed .feed-title.is-mid { font-size: 25px; line-height: 28px; }
@@ -68,19 +69,19 @@ body:has(.feed) .quick-time { display: none; } /* not in the design */
 .feed .feed-by { font-family: 'Onest', var(--font-body); font-size: 12px; line-height: 20px; color: #f4ede9; }
 .feed .feed-src { color: #c6c6c6; }
 
-.feed .feed-media { width: 83px; height: 87px; margin-right: 2px; }
+.feed .feed-media { display: none; } /* no pictures, as on Figma 250:1114: the title gets the card's full width */
 .feed .feed-frame { border-radius: 18px; background: #61aab2; }
 .feed .feed-frame img { opacity: 1; }
 .feed .feed-frame.is-blank { background: #61aab2; }
 
-.feed .feed-body { margin-top: 36px; }
+.feed .feed-body { margin-top: 24px; flex: 1 1 auto; overflow: visible; } /* Figma has 36; the description fills down to the button (useFitText) */
 .feed .feed-len { gap: 8px; font-size: 14px; line-height: 24px; color: #969696; }
 .feed .feed-len-icon { opacity: 1; }
 .feed .feed-len-icon[src*='video'] { content: url('../assets/clouds/video.svg'); }
 .feed .feed-len-icon[src*='audio'] { content: url('../assets/clouds/audio.svg'); }
 .feed .feed-len-icon[src*='article'] { content: url('../assets/clouds/article.svg'); }
 .feed .feed-len-icon[src*='book'] { content: url('../assets/clouds/book.svg'); }
-.feed .feed-blurb { margin-top: 12px; font-family: 'Onest', var(--font-body); font-size: 14px; line-height: 24px; letter-spacing: -0.14px; color: #ddd7d4; }
+.feed .feed-blurb { -webkit-line-clamp: 99; margin-top: 12px; font-family: 'Onest', var(--font-body); font-size: 14px; line-height: 24px; letter-spacing: -0.14px; color: #ddd7d4; }
 
 /* the main button: cream, 173×51, centred, 29px up from the card's bottom */
 .feed .feed-actions { margin-top: auto; padding: 0 0 11px; justify-content: center; gap: 0; }
