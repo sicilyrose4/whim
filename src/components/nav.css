@@ -1,0 +1,26 @@
+/* ── Tab bar, every page (Figma 250:1114): four moss pills joined into one shape, 293×42, 32px up from the bottom.
+   The current tab's icon is cream (the stack one filled); the rest are grey-green outlines ── */
+.tabbar {
+  bottom: calc(32px + env(safe-area-inset-bottom));
+  width: 293px;
+  height: 42px;
+  gap: 0;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  filter: drop-shadow(0 7px 8.75px rgba(0, 0, 0, 0.1));
+}
+.tab {
+  flex: 0 0 77.2px;
+  width: 77.2px;
+  height: 42px;
+  margin: 0 -2.63px; /* the pills overlap 5.26px, as in the Figma union */
+  border-radius: 21px;
+  background: #61695d;
+}
+.tab:first-child { margin-left: 0; }
+.tab:last-child { margin-right: 0; }
+.tab::before { display: none; }
+.tab-icon { width: auto; height: auto; }

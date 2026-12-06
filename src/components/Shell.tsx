@@ -5,22 +5,27 @@ import { Wordmark } from './Wordmark';
 import { QuickTime } from './QuickTime';
 import { EditProfile, Profile } from './Profile';
 import { Notifications } from './Notifications';
-import tabStack from '../assets/brand/tab-stack.svg';
-import tabSaved from '../assets/brand/tab-saved.svg';
-import tabPaths from '../assets/brand/tab-paths.svg';
-import tabWhims from '../assets/brand/tab-whims.svg';
+import stackOn from '../assets/nav/stack-on.svg';
+import stackOff from '../assets/nav/stack-off.svg';
+import savedOn from '../assets/nav/saved-on.svg';
+import savedOff from '../assets/nav/saved-off.svg';
+import pathsOn from '../assets/nav/paths-on.svg';
+import pathsOff from '../assets/nav/paths-off.svg';
+import whimsOn from '../assets/nav/whims-on.svg';
+import whimsOff from '../assets/nav/whims-off.svg';
 import './shell.css';
+import './nav.css';
 
 export type Route = 'today' | 'shelf' | 'paths' | 'history' | 'whims' | 'settings';
 
 type TabId = 'today' | 'shelf' | 'paths' | 'whims';
 
 // The tab bar (Figma 139:2415): Stack, Saved, Paths, Whims.
-const TABS: { id: TabId; label: string; icon: string }[] = [
-  { id: 'today', label: 'My stack', icon: tabStack },
-  { id: 'shelf', label: 'Saved', icon: tabSaved },
-  { id: 'paths', label: 'Paths', icon: tabPaths },
-  { id: 'whims', label: 'Whims', icon: tabWhims },
+const TABS: { id: TabId; label: string; icon: string; on: string }[] = [
+  { id: 'today', label: 'My stack', icon: stackOff, on: stackOn },
+  { id: 'shelf', label: 'Saved', icon: savedOff, on: savedOn },
+  { id: 'paths', label: 'Paths', icon: pathsOff, on: pathsOn },
+  { id: 'whims', label: 'Whims', icon: whimsOff, on: whimsOn },
 ];
 
 const tabFor = (r: Route): TabId | null => (r === 'history' ? 'shelf' : r === 'settings' ? null : r);
@@ -146,7 +151,7 @@ export function Shell({ route, onNavigate, onLogOut, onDeleteAccount, onAbout, m
       </main>
 
       <nav className={`tabbar${hideTabs ? ' tabbar-hidden' : ''}`} aria-label="Main">
-        {TABS.map(({ id, label, icon }) => (
+        {TABS.map(({ id, label, icon, on }) => (
           <button
             key={id}
             className="tab"
@@ -154,7 +159,7 @@ export function Shell({ route, onNavigate, onLogOut, onDeleteAccount, onAbout, m
             aria-label={label}
             onClick={() => onNavigate(id)}
           >
-            <img className="tab-icon" src={icon} width={22} height={22} alt="" />
+            <img className="tab-icon" src={current === id ? on : icon} alt="" />
           </button>
         ))}
       </nav>
