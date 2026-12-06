@@ -605,6 +605,11 @@ function FeedPage({
                   referrerPolicy="no-referrer"
                   loading={isCurrent ? 'eager' : 'lazy'}
                   onError={() => setBroken(true)}
+                  onLoad={(e) => {
+                    // YouTube's 4:3 thumbnails carry black bands above and below the picture: zoom past them
+                    const im = e.currentTarget;
+                    im.classList.toggle('is-letterboxed', Math.abs(im.naturalWidth / im.naturalHeight - 4 / 3) < 0.02);
+                  }}
                 />
               ) : (
                 <FormatIcon item={item} className="feed-frame-icon" />

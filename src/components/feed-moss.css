@@ -246,3 +246,6 @@ body:has(.feed) .quick-time { display: none; } /* not in the design */
 .feed .feed-open { background: #1d1c1b; color: #f4ede9; }
 .feed .feed-open:hover { background: #2b2927; }
 .feed .feed-open img { content: url('../assets/clouds/arrow-cream.svg'); }
+
+/* a YouTube thumbnail's built-in black bands (12.5% top and bottom) are zoomed out of the frame, so no blank edges show */
+.feed .feed-frame img.is-letterboxed { transform: scale(1.34); }
