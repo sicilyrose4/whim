@@ -80,7 +80,7 @@ function swipeStyle(s?: { x: number; dragging: boolean; fling: -1 | 0 | 1 }): CS
  * and tucks in above; swiping down it goes down and tucks in below, and the one above slides into place.
  * `lift` holds it out at the swap point.
  */
-function pageStyle(k: number, p: number, dragging: boolean, lift: 'fwd' | 'back' | null, atEnd: boolean): CSSProperties {
+function pageStyle(k: number, p: number, dragging: boolean, lift: 'fwd' | 'back' | null, atEnd: boolean, reveal = 0): CSSProperties {
   const up = Math.min(0, p); // pulling the next one up
   const down = Math.max(0, p); // pulling the last one back
   if (lift) {
@@ -120,7 +120,7 @@ function pageStyle(k: number, p: number, dragging: boolean, lift: 'fwd' | 'back'
   }
   // still to come: each one a little lower, moving up a slot as the top one leaves
   if (FIGMA_DECK) {
-    const b = Math.min(Math.max(0, k + up + down), 4);
+    const b = Math.min(Math.max(0, k + up + down - reveal), 4); // the stack moves up a step as the top card is swiped away
     return {
       transform: deckTransform(lerpAt(DECK_BELOW.y, b), lerpAt(DECK_BELOW.s, b), 'bottom'),
       opacity: Math.max(0, Math.min(1, 4 - b)),
@@ -341,6 +341,8 @@ export function Feed() {
   };
 
   const current = live[index];
+  // swiping the top card sideways (or tapping save / not interested) uncovers the next one: 0 → 1
+  const reveal = fling || (exiting && exiting.kind !== 'open') ? 1 : Math.min(1, Math.abs(swipeX) / SWIPE_AT);
 
   const act = (item: ContentItem, kind: Exit) => {
     if (exiting) return;
@@ -376,6 +378,7 @@ export function Feed() {
       <div
         ref={feed}
         className="feed"
+        style={{ ['--reveal' as string]: reveal }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
@@ -409,7 +412,7 @@ export function Feed() {
               isCurrent={i === index}
               k={i - index}
               behind={i !== index}
-              style={pageStyle(i - view, cardDrag, dragging, lift?.id === item.id ? lift.dir : null, false)}
+              style={pageStyle(i - view, cardDrag, dragging, lift?.id === item.id ? lift.dir : null, false, reveal)}
               exit={exiting?.id === item.id ? exiting.kind : null}
               swipe={i === index ? { x: swipeX, dragging, fling: fling?.id === item.id ? fling.dir : 0 } : undefined}
               onAct={(kind) => act(item, kind)}
