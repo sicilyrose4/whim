@@ -614,3 +614,11 @@
 .feed-page.is-behind .feed-actions {
   opacity: 0;
 }
+
+/* pinned side buttons: only the feed-moss preview style shows them */
+.feed-side { display: none; }
+
+/* the moss shader background: only the feed-moss preview style shows it */
+.feed-moss-bg { display: none; }
+
+.feed-swipe-up { display: none; }

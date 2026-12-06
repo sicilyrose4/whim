@@ -2,6 +2,7 @@ import {
   useEffect,
   useRef,
   useState,
+  type ComponentProps,
   type CSSProperties,
   type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent,
@@ -20,6 +21,10 @@ import xIcon from '../assets/brand/x.svg';
 import bookmarkIcon from '../assets/brand/bookmark.svg';
 import type { AppState, ContentItem } from '../lib/types';
 import './feed.css';
+import './feed-moss.css'; // preview of the Figma 250:748 style; delete this line (and MossBackground) and set FIGMA_DECK to false to undo
+import { ShaderFill } from '@figma/expressive-components';
+import * as botanicalClouds from '../lib/custom-effects/botanicalClouds';
+import swipeUp from '../assets/clouds/swipe-up.svg';
 
 type Exit = 'save' | 'pass' | 'open';
 
@@ -28,6 +33,19 @@ const PEEK = 20; // keep in step with --peek in feed.css
 const PEEKING = 6;
 /** cards you've passed: only the two most recent show as edges above the top card */
 const PEEKING_ABOVE = 2;
+/** the Figma 250:923 deck: cards behind shrink as well as peek (feed-moss.css). One transform per card, worked out
+ *  continuously from where it is, so dragging and settling never jump between steps */
+const FIGMA_DECK = true;
+const DECK_BELOW = { y: [0, 7, 13, 20, 20], s: [1, 0.9401, 0.9042, 0.8443, 0.8443] }; // Figma: 627/633/640 edges, 314/302/282 wide
+const DECK_ABOVE = { y: [0, 8, 16, 16], s: [1, 0.9401, 0.9042, 0.9042] };
+const lerpAt = (arr: number[], x: number) => {
+  const i = Math.max(0, Math.min(arr.length - 1, x));
+  const lo = Math.floor(i), hi = Math.min(arr.length - 1, lo + 1);
+  return arr[lo] + (arr[hi] - arr[lo]) * (i - lo);
+};
+/** scale about the card's middle, then shift so its top (above) or bottom (below) edge lands where Figma has it */
+const deckTransform = (y: number, sc: number, edge: 'top' | 'bottom') =>
+  `translateY(calc(${edge === 'bottom' ? y : -y}px ${edge === 'bottom' ? '+' : '-'} ${((1 - sc) / 2).toFixed(4)} * var(--card-h))) scale(${sc.toFixed(4)})`;
 /** the edges above stick out less than the ones below (keep in step with --peek-above in feed.css) */
 const PEEK_ABOVE = 8;
 
@@ -81,6 +99,16 @@ function pageStyle(k: number, p: number, dragging: boolean, lift: 'fwd' | 'back'
     // passed: an edge above the top card, the most recent one closest; just two show, older ones fade out behind them
     const j = -k;
     const slot = Math.max(0, j + up - down); // the edges above shift up a slot as one more joins them
+    if (FIGMA_DECK) {
+      const a = Math.min(slot, 3);
+      return {
+        transform: deckTransform(lerpAt(DECK_ABOVE.y, a), lerpAt(DECK_ABOVE.s, a), 'top'),
+        opacity: atEnd ? 0 : Math.max(0, Math.min(1, 3 - a)),
+        zIndex: 100 - j,
+        visibility: j > PEEKING_ABOVE + 1 ? 'hidden' : undefined,
+        transition: dragging ? 'none' : undefined,
+      };
+    }
     return {
       transform: `translateY(${-Math.min(slot, PEEKING_ABOVE) * PEEK_ABOVE}px)`,
       opacity: atEnd || j > PEEKING_ABOVE ? 0 : 1,
@@ -91,6 +119,16 @@ function pageStyle(k: number, p: number, dragging: boolean, lift: 'fwd' | 'back'
     };
   }
   // still to come: each one a little lower, moving up a slot as the top one leaves
+  if (FIGMA_DECK) {
+    const b = Math.min(Math.max(0, k + up + down), 4);
+    return {
+      transform: deckTransform(lerpAt(DECK_BELOW.y, b), lerpAt(DECK_BELOW.s, b), 'bottom'),
+      opacity: Math.max(0, Math.min(1, 4 - b)),
+      zIndex: 100 - k,
+      visibility: k > 5 ? 'hidden' : undefined,
+      transition: dragging ? 'none' : undefined,
+    };
+  }
   let o = 1;
   if (k === PEEKING + 1) o = -up; // the next one in line fades in at the back
   else if (k > PEEKING) o = 0;
@@ -108,7 +146,7 @@ function pageStyle(k: number, p: number, dragging: boolean, lift: 'fwd' | 'back'
 function minutesLabel(item: ContentItem): string {
   const m = item.minutes;
   if (item.format === 'book') return `about ${Math.round(m / 60)} hours`;
-  if (m < 60) return `${m} minutes`;
+  if (m < 60) return `${m} mins`;
   const h = Math.floor(m / 60);
   const r = m % 60;
   return r ? `${h} hr ${r} min` : h === 1 ? '1 hour' : `${h} hours`;
@@ -144,6 +182,11 @@ export function Feed() {
   }, [day, hand.join()]);
 
   const [index, setIndex] = useState(0);
+  // the swipe-up hint bobs above the first card until you first swipe up, then fades away for good
+  const [swipedUp, setSwipedUp] = useState(false);
+  useEffect(() => {
+    if (index > 0) setSwipedUp(true);
+  }, [index]);
   const [exiting, setExiting] = useState<{ id: string; kind: Exit } | null>(null);
   const [toast, setToast] = useState<{ id: string; kind: 'save' | 'pass'; title: string } | null>(null);
   const toastTimer = useRef<number>();
@@ -329,6 +372,7 @@ export function Feed() {
 
   return (
     <div className="feed-wrap">
+      <MossBackground accent={current?.pictureAccent} />
       <div
         ref={feed}
         className="feed"
@@ -363,6 +407,7 @@ export function Feed() {
               key={item.id}
               item={item}
               isCurrent={i === index}
+              k={i - index}
               behind={i !== index}
               style={pageStyle(i - view, cardDrag, dragging, lift?.id === item.id ? lift.dir : null, false)}
               exit={exiting?.id === item.id ? exiting.kind : null}
@@ -382,6 +427,37 @@ export function Feed() {
             ))}
             <span className={atEnd ? 'is-on' : undefined} />
           </div>
+        )}
+
+        {/* Not interested + Save for later, pinned beside the card so they stay put while it moves
+            (only shown by the feed-moss preview style; the usual style keeps them inside the card) */}
+        {current && !atEnd && (
+          <div
+            className={`feed-side${exiting?.id === current.id ? ` exit-${exiting.kind}` : ''}`}
+            style={{
+              ['--swipe-save' as string]: swipeX > 0 ? Math.min(1, swipeX / SWIPE_AT) : 0,
+              ['--swipe-pass' as string]: swipeX < 0 ? Math.min(1, -swipeX / SWIPE_AT) : 0,
+            }}
+          >
+            <button className="feed-pass" onClick={() => act(current, 'pass')} aria-label="Not interested">
+              <img src={xIcon} width={24.5} height={24.5} alt="" />
+            </button>
+            <button className="feed-save" onClick={() => act(current, 'save')} aria-label="Save for later">
+              <img src={bookmarkIcon} width={54.46} height={54.46} alt="" />
+            </button>
+          </div>
+        )}
+
+        {/* a hint to swipe up, above the first card (Figma 250:923; only the preview style shows it) */}
+        {!atEnd && (
+          <img
+            className={`feed-swipe-up${swipedUp || index > 0 || dragging ? ' is-gone' : ''}`}
+            src={swipeUp}
+            width={14.73}
+            height={20}
+            alt=""
+            aria-hidden="true"
+          />
         )}
 
         {/* past the last card the whole stack slides up a little, and this rises in underneath it */}
@@ -427,6 +503,7 @@ export function Feed() {
 function FeedPage({
   item,
   isCurrent,
+  k,
   behind,
   style,
   exit,
@@ -435,6 +512,8 @@ function FeedPage({
 }: {
   item: ContentItem;
   isCurrent: boolean;
+  /** where it sits: 0 on top, 1, 2, 3… for cards to come, negative for ones you've passed */
+  k: number;
   /** not the top card (waiting underneath, or already passed above): only its edge shows, never its buttons */
   behind: boolean;
   style: CSSProperties;
@@ -455,6 +534,7 @@ function FeedPage({
     <section
       style={style}
       className={`feed-page${behind ? ' is-behind' : ''}${exit ? ` exit-${exit}` : ''}`}
+      data-k={k}
       aria-labelledby={`feed-title-${item.id}`}
       {...(isCurrent ? {} : { inert: '' })}
     >
@@ -512,5 +592,74 @@ function FeedPage({
         </div>
       </div>
     </section>
+  );
+}
+
+/** the background behind the stack (Figma 250:923): Figma's "Botanical color clouds" shader, with its exact settings,
+ *  except that the "soft aqua" clouds take a pale hint of the current picture's colour */
+type CloudShader = ComponentProps<typeof ShaderFill>['shader'];
+const FIGMA_AQUA = { r: 0.6297814846038818, g: 0.8196364045143127, b: 0.8133079409599304, a: 1 };
+
+/** a pale, gentle version of the picture's colour, blended with Figma's aqua so it stays a hint */
+function cloudTint(hex?: string) {
+  if (!hex) return FIGMA_AQUA;
+  const n = parseInt(hex.slice(1), 16);
+  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => v / 255);
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2, d = max - min;
+  const sat = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
+  let h = 0;
+  if (d) h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  // back to rgb at a soft lightness and capped saturation
+  const S = Math.min(0.62, Math.max(0.3, sat)), L = 0.76;
+  const c = (1 - Math.abs(2 * L - 1)) * S, x = c * (1 - Math.abs(((h % 6) + 6) % 2 - 1)), m = L - c / 2;
+  const [pr, pg, pb] = h < 1 ? [c, x, 0] : h < 2 ? [x, c, 0] : h < 3 ? [0, c, x] : h < 4 ? [0, x, c] : h < 5 ? [x, 0, c] : [c, 0, x];
+  const mix = (t: number, f: number) => f * 0.25 + (t + m) * 0.75;
+  return { r: mix(pr, FIGMA_AQUA.r), g: mix(pg, FIGMA_AQUA.g), b: mix(pb, FIGMA_AQUA.b), a: 1 };
+}
+
+// one shader object per colour, kept, so the background never restarts while you drag
+const cloudShaders = new Map<string, CloudShader>();
+function cloudShader(hex?: string): CloudShader {
+  const key = hex ?? '';
+  let sh = cloudShaders.get(key);
+  if (!sh) {
+    sh = {
+      setup: botanicalClouds.setup,
+      render: botanicalClouds.render,
+      params: {
+        sage: { r: 0.6745098233222961, g: 0.7372549176216125, b: 0.6078431606292725, a: 1 },
+        paleLime: { r: 0.9014399647712708, g: 0.968017578125, b: 0.7017073035240173, a: 1 },
+        grainAmount: 0.38999998569488525,
+        leafGreen: { r: 0.511206328868866, g: 0.6744478940963745, b: 0.5139270424842834, a: 1 },
+        cloudScale: 0.8899999856948853,
+        softAqua: cloudTint(hex),
+        blendSoftness: 0.7699999809265137,
+        cloudDistortion: 0.6399999856948853,
+      },
+      manifest: botanicalClouds.manifest,
+    };
+    cloudShaders.set(key, sh);
+  }
+  return sh;
+}
+
+/** the new colour fades in over the old one (two layers), so changing cards never flashes */
+function MossBackground({ accent }: { accent?: string }) {
+  const key = accent ?? '';
+  const [layers, setLayers] = useState<{ key: string; n: number }[]>([{ key, n: 0 }]);
+  useEffect(() => {
+    setLayers((prev) => (prev[prev.length - 1].key === key ? prev : [...prev.slice(-1), { key, n: prev[prev.length - 1].n + 1 }]));
+  }, [key]);
+  useEffect(() => {
+    if (layers.length < 2) return;
+    const t = window.setTimeout(() => setLayers((prev) => prev.slice(-1)), 1200);
+    return () => window.clearTimeout(t);
+  }, [layers]);
+  return (
+    <div className="feed-moss-bg" aria-hidden="true">
+      {layers.map((l, i) => (
+        <ShaderFill key={l.n} className={`feed-moss-layer${i > 0 ? ' is-new' : ''}`} shader={cloudShader(l.key || undefined)} />
+      ))}
+    </div>
   );
 }

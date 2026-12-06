@@ -1,0 +1,171 @@
+/* ───────── Preview: My stack in the Figma 250:748 / 250:923 style (cloud shader, dark card, Hepta Slab titles) ─────────
+   Scoped to the stack screen. To undo: delete this file, its import and <MossBackground /> in Feed.tsx. */
+
+/* the moss background is Figma's shader (MossBackground in Feed.tsx); this flat colour shows only where WebGPU isn't available */
+html:has(.feed), html:has(.feed) body { background: #a7b293; }
+body:has(.feed) .topbar { background: transparent; }
+body:has(.feed) .quick-time { display: none; } /* not in the design */
+.feed-moss-bg { display: block; position: fixed; inset: 0; z-index: 0; pointer-events: none; } /* the stack (also z-index 0) comes later, so it sits on top */
+.feed-moss-layer { position: absolute; inset: 0; width: 100%; height: 100%; }
+.feed-moss-layer.is-new { animation: feed-moss-in 900ms ease both; } /* the next card's colour fades in over the last */
+@keyframes feed-moss-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* layout, as on the 390×844 frame: card 440 tall, three edges 20px deep below it, dots 70px under those (710), nav at 770 */
+.feed {
+  --card-top-min: calc(env(safe-area-inset-top) + 86px + 2 * var(--peek-above)); /* room for the two passed edges */
+  --dots-top: calc(100dvh - env(safe-area-inset-bottom) - 134px);
+  --card-h: min(440px, calc(var(--dots-top) - var(--card-top-min) - 90px));
+  --card-top: max(var(--card-top-min), calc(var(--dots-top) - var(--card-h) - 90px));
+}
+
+/* cards behind: their place, size and fade come from Feed.tsx (FIGMA_DECK), scaled about the middle so nothing flips mid-move.
+   Shade is an inset shadow over the card (it animates smoothly, unlike swapping gradient for flat colour) */
+.feed .feed-page { transform-origin: 50% 50%; }
+.feed .feed-card { transition: transform 420ms var(--ease-drift), opacity 380ms, box-shadow 300ms ease; }
+.feed .feed-card > * { transition: opacity 300ms ease; } /* words and shade cross-fade together, so nothing flashes */
+.feed .feed-page.is-behind .feed-card { border: none; box-shadow: 0 4px 20.1px rgba(45, 53, 41, 0), inset 0 0 0 999px #5a6a64; }
+.feed .feed-page[data-k='1'] .feed-card,
+.feed .feed-page[data-k='-1'] .feed-card { box-shadow: 0 4px 20.1px rgba(45, 53, 41, 0), inset 0 0 0 999px #464a4b; }
+.feed .feed-page[data-k='2'] .feed-card,
+.feed .feed-page[data-k='-2'] .feed-card { box-shadow: 0 4px 20.1px rgba(45, 53, 41, 0), inset 0 0 0 999px #515d60; }
+
+/* the top card */
+.feed .feed-card {
+  border: none;
+  border-radius: 17.1px;
+  padding: 18px 32px;
+  background: linear-gradient(#191817, #272524);
+  box-shadow: 0 4px 20.1px rgba(45, 53, 41, 0.4), inset 0 0 0 999px rgba(70, 74, 75, 0);
+  color: #f4ede9;
+}
+
+.feed .feed-reason { font-family: 'Onest', var(--font-body); font-size: 12px; line-height: 19px; color: #969696; text-align: center; }
+.feed .feed-reason strong { font-weight: 400; }
+
+.feed .feed-head { margin-top: 40px; gap: 17px; }
+.feed .feed-head-text { gap: 12px; }
+.feed .feed-title {
+  font-family: 'Hepta Slab', var(--font-display);
+  font-weight: 600;
+  font-size: 32px;
+  line-height: 32px;
+  letter-spacing: 0;
+  overflow-wrap: normal;
+  color: #f4ede9;
+}
+.feed .feed-title.is-mid { font-size: 25px; line-height: 28px; }
+.feed .feed-title.is-long { font-size: 20px; line-height: 24px; }
+.feed .feed-by { font-family: 'Onest', var(--font-body); font-size: 12px; line-height: 20px; color: #f4ede9; }
+.feed .feed-src { color: #c6c6c6; }
+
+.feed .feed-media { width: 83px; height: 87px; margin-right: 2px; }
+.feed .feed-frame { border-radius: 18px; background: #61aab2; }
+.feed .feed-frame img { opacity: 1; }
+.feed .feed-frame.is-blank { background: #61aab2; }
+
+.feed .feed-body { margin-top: 36px; }
+.feed .feed-len { gap: 8px; font-size: 14px; line-height: 24px; color: #969696; }
+.feed .feed-len-icon { opacity: 1; }
+.feed .feed-len-icon[src*='video'] { content: url('../assets/clouds/video.svg'); }
+.feed .feed-len-icon[src*='audio'] { content: url('../assets/clouds/audio.svg'); }
+.feed .feed-len-icon[src*='article'] { content: url('../assets/clouds/article.svg'); }
+.feed .feed-len-icon[src*='book'] { content: url('../assets/clouds/book.svg'); }
+.feed .feed-blurb { margin-top: 12px; font-family: 'Onest', var(--font-body); font-size: 14px; line-height: 24px; letter-spacing: -0.14px; color: #ddd7d4; }
+
+/* the main button: cream, 173×51, centred, 29px up from the card's bottom */
+.feed .feed-actions { margin-top: auto; padding: 0 0 11px; justify-content: center; gap: 0; }
+.feed .feed-open {
+  flex: 0 0 173px;
+  min-height: 51px;
+  gap: 6.9px;
+  background: #fefdf6;
+  color: #1e2328;
+  font-size: 14.64px;
+  line-height: 22.7px;
+  font-family: 'Onest', var(--font-body);
+  font-weight: 600;
+}
+.feed .feed-open img { content: url('../assets/clouds/arrow.svg'); }
+.feed .feed-open:hover { background: #fff; }
+
+/* Not interested + Save for later: outside the card (.feed-side) so they stay put while it moves,
+   level with the main button and hanging 17px off each side */
+.feed .feed-card .feed-pass,
+.feed .feed-card .feed-save { display: none; }
+.feed .feed-side {
+  position: absolute;
+  z-index: 200;
+  top: calc(var(--card-top) + var(--card-h) - 84px);
+  left: 50%;
+  width: calc(min(334px, 100% - 56px) + 33px);
+  transform: translateX(-50%);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  pointer-events: none;
+}
+.feed .feed-pass,
+.feed .feed-save {
+  border: none;
+  filter: drop-shadow(0 4px 2px rgba(0, 0, 0, 0.25));
+}
+.feed .feed-pass { width: 58px; height: 58px; }
+.feed .feed-save { width: 60px; height: 60px; }
+.feed .feed-pass img { content: url('../assets/moss/x.svg'); width: 26.07px; height: 26.07px; }
+.feed .feed-save img { content: url('../assets/moss/bookmark.svg'); width: 60px; height: 60px; }
+.feed .feed-pass { background: linear-gradient(color-mix(in srgb, var(--no) calc(var(--swipe-pass, 0) * 60%), #ffa5a9), #f36f74); }
+.feed .feed-save { background: linear-gradient(color-mix(in srgb, var(--yes) calc(var(--swipe-save, 0) * 60%), #dae6a6), #78a767); }
+.feed .feed-pass:hover { background: linear-gradient(#ff9ba0, #ee6066); }
+.feed .feed-save:hover { background: linear-gradient(#d2e09a, #6e9c5d); }
+.feed .exit-save .feed-save { background: linear-gradient(#cfe39a, var(--yes)); }
+.feed .exit-pass .feed-pass { background: linear-gradient(#ff9ba0, var(--no)); }
+
+/* dots */
+.feed .feed-dots span { background: rgba(30, 35, 40, 0.4); }
+.feed .feed-dots span.is-on { background: #1e2328; }
+
+/* nav: four solid moss pills joined into one shape (Figma "Union"), 334×42, 32px up from the bottom */
+body:has(.feed) .tabbar {
+  bottom: calc(32px + env(safe-area-inset-bottom));
+  width: min(334px, calc(100% - 56px));
+  height: 42px;
+  gap: 0;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  filter: drop-shadow(0 7px 8.75px rgba(0, 0, 0, 0.1));
+}
+body:has(.feed) .tab {
+  flex: 1;
+  height: 42px;
+  margin: 0 -2.8px;
+  border-radius: 21px;
+  background: #61695d;
+}
+body:has(.feed) .tab::before { display: none; }
+body:has(.feed) .tab-icon[src*='tab-stack'] { content: url('../assets/moss/tab-stack.svg'); padding: 1.15px; }
+body:has(.feed) .tab-icon[src*='tab-saved'] { content: url('../assets/moss/tab-saved.svg'); }
+body:has(.feed) .tab-icon[src*='tab-paths'] { content: url('../assets/moss/tab-paths.svg'); }
+body:has(.feed) .tab-icon[src*='tab-whims'] { content: url('../assets/moss/tab-whims.svg'); }
+
+/* swipe-up hint above the first card: 18px arrow, 16px above the card */
+.feed .feed-swipe-up {
+  display: block;
+  position: absolute;
+  z-index: 1;
+  left: calc(50% - 7.36px);
+  top: calc(var(--card-top) - 35px);
+  pointer-events: none;
+  transition: opacity 300ms ease;
+  animation: feed-bob 1.8s ease-in-out infinite;
+}
+.feed .feed-swipe-up.is-gone { opacity: 0; }
+@keyframes feed-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .feed .feed-swipe-up { animation: none; }
+}

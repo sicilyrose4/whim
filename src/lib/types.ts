@@ -26,6 +26,8 @@ export interface ContentItem {
   foundFor?: string;
   /** a whole show, channel or site, swapped for specific pieces from it: still opens if saved, never dealt */
   retired?: boolean;
+  /** the picture's most characterful colour ("#rrggbb"), worked out ahead of time; tints the stack's background */
+  pictureAccent?: string;
 }
 
 /** "I have…" picker on Today, also the length filter on the Shelf. */
