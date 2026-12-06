@@ -401,6 +401,7 @@ export function Feed() {
             : 'Today’s stack'
         }
       >
+        <div className="feed-cards-clip">
         <div
           className="feed-cards"
           style={{ transform: `translateY(calc(${endP} * -1 * var(--end-shift)))`, transition: dragging ? 'none' : undefined }}
@@ -420,6 +421,7 @@ export function Feed() {
             />
           ))}
 
+        </div>
         </div>
 
         {/* where you are in today's stack (Figma 200:378): a long dash for this card, dots for the rest,
@@ -453,7 +455,7 @@ export function Feed() {
         )}
 
         {/* Figma 250:1114 (only the preview style shows it) */}
-        <h1 className="feed-today">Today’s stack</h1>
+        <h1 className="feed-today" style={{ opacity: 1 - endP, transition: dragging ? 'none' : undefined }}>Today’s stack</h1>
 
         {/* a hint to swipe up, above the first card (Figma 250:923; only the preview style shows it) */}
         {!atEnd && (
