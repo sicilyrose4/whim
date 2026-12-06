@@ -55,10 +55,10 @@ body:has(.feed) .quick-time { display: none; } /* not in the design */
 .feed .feed-head { margin-top: 28px; gap: 0; } /* Figma has 40; 12px less leaves room for another line of description */
 .feed .feed-head-text { gap: 14px; }
 .feed .feed-title {
-  font-family: 'Hepta Slab', var(--font-display);
+  font-family: 'Onest', var(--font-body); /* Figma 250:1114: Onest SemiBold 22/26 */
   font-weight: 600;
-  font-size: 32px;
-  line-height: 32px;
+  font-size: 22px;
+  line-height: 26px;
   letter-spacing: 0;
   display: block; /* no clamp: useFitText sizes the title so all of it shows */
   overflow-wrap: normal; /* words stay whole; useFitText shrinks the title instead */
@@ -155,7 +155,7 @@ body:has(.feed) .quick-time { display: none; } /* not in the design */
   .feed .feed-swipe-up { animation: none; }
 }
 
-/* "Today's stack" under the turtle: Onest SemiBold 18/28, centred, 81px down */
+/* "Today's stack" under the turtle: Hepta Slab SemiBold 18/28, centred, 81px down */
 .feed .feed-today {
   display: block;
   position: absolute;
@@ -164,7 +164,7 @@ body:has(.feed) .quick-time { display: none; } /* not in the design */
   left: 0;
   right: 0;
   margin: 0;
-  font-family: 'Onest', var(--font-body);
+  font-family: 'Hepta Slab', var(--font-display);
   font-weight: 600;
   font-size: 18px;
   line-height: 28px;

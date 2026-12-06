@@ -718,18 +718,16 @@ function useFitText(ref: React.RefObject<HTMLDivElement | null>, key: string) {
       const blurb = card.querySelector<HTMLElement>('.feed-blurb');
       const actions = card.querySelector<HTMLElement>('.feed-actions');
       if (title) {
-        // start big (32px, as in Figma) and step down until the whole title, whole words only,
-        // fits in three lines; very long ones go on down to 18px and up to five lines
-        let size = FIGMA_DECK ? 32 : parseFloat(getComputedStyle(title).fontSize);
+        // Figma's 22/26 to start; a title longer than three lines steps down (to 18px at most) until it fits in four
+        let size = FIGMA_DECK ? 22 : parseFloat(getComputedStyle(title).fontSize);
         const set = () => {
           title.style.fontSize = `${size}px`;
-          title.style.lineHeight = `${Math.round(size * 1.15)}px`; // Figma's 32/32 lets descenders touch the next line
+          title.style.lineHeight = `${Math.round((size * 26) / 22)}px`;
         };
         set();
         const tooBig = (lines: number) =>
           title.scrollWidth > title.clientWidth + 1 || title.offsetHeight > lines * parseFloat(title.style.lineHeight) + 1;
-        while (size > 20 && tooBig(3)) { size -= 1; set(); }
-        while (size > 18 && tooBig(5)) { size -= 1; set(); }
+        if (tooBig(3)) while (size > 18 && tooBig(4)) { size -= 1; set(); }
       }
       if (body && blurb && actions) {
         blurb.style.webkitLineClamp = 'unset';
