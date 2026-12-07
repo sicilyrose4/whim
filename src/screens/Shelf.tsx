@@ -1,7 +1,7 @@
 import TINTS from '../data/tints.json';
 import { useMemo, useState } from 'react';
 import { Check } from 'lucide-react';
-import plusIcon from '../assets/light/plus.svg';
+import plusIcon from '../assets/light/plus-cream.svg';
 import openIcon from '../assets/saved/open.svg';
 import { useApp } from '../lib/state';
 import { getItem, hasRealUrl } from '../lib/library';
