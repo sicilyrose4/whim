@@ -260,3 +260,8 @@ body:has(.feed) .quick-time { display: none; } /* not in the design */
 .feed .feed-media { grid-column: 2; grid-row: 1 / span 2; }
 .feed .feed-head.by-below .feed-by { grid-column: 1 / -1; }
 .feed .feed-head.by-below .feed-media { grid-row: 1; }
+
+/* swiping right turns the cream half green, as swiping left turns it red (the green wash sits under the cream, so the
+   cream itself takes the tint) */
+.feed .feed-body::before { background: color-mix(in srgb, var(--yes) calc(var(--swipe-save, 0) * 28%), #f4ede9); }
+.feed .exit-save .feed-body::before { background: color-mix(in srgb, var(--yes) 32%, #f4ede9); }
