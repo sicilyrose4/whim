@@ -4,7 +4,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin-top: 12px;
+  margin-top: -4px; /* Catch a whim 24px under the top bar, at y 94 like Figma */
   text-align: center;
 }
 
@@ -28,7 +28,10 @@
 }
 
 /* the first whim starts well below (y 307 in Figma) */
-.whims .whims-top + * { margin-top: 84px; }
+.whims .whims-top + * { margin-top: 88px; }
+
+/* every find is the same light grey, whatever kind it is */
+.whims .tile.is-sage, .whims .tile.is-sand { background: var(--sand); }
 
 .whims-empty {
   margin-top: 40px;
