@@ -50,7 +50,7 @@ body:has(.feed) .quick-time { display: none; } /* not in the design */
 .feed .feed-reason { font-family: 'Onest', var(--font-body); font-size: 14px; line-height: 22px; color: #969696; text-align: center; }
 .feed .feed-reason strong { font-weight: 400; }
 
-.feed .feed-head { margin-top: 40px; gap: 17px; }
+.feed .feed-head { margin-top: 26px; gap: 17px; }
 .feed .feed-head-text { gap: 12px; }
 .feed .feed-title {
   font-family: 'Onest', var(--font-body); /* Onest SemiBold 22/26 (Figma 250:1114), in the 250:923 layout */
@@ -73,7 +73,7 @@ body:has(.feed) .quick-time { display: none; } /* not in the design */
 .feed .feed-frame img { opacity: 1; }
 .feed .feed-frame.is-blank { background: #61aab2; }
 
-.feed .feed-body { margin-top: 36px; flex: 1 1 auto; overflow: visible; } /* useFitText trims the description to whole lines that fit */
+.feed .feed-body { margin-top: 32px; flex: 1 1 auto; overflow: visible; } /* useFitText trims the description to whole lines that fit */
 .feed .feed-len { gap: 8px; font-size: 14px; line-height: 24px; color: #969696; }
 .feed .feed-len-icon { opacity: 1; }
 .feed .feed-len-icon[src*='video'] { content: url('../assets/clouds/video.svg'); }

@@ -691,7 +691,7 @@ function useFitText(ref: React.RefObject<HTMLDivElement | null>, key: string) {
         const len = body.querySelector<HTMLElement>('.feed-len');
         // (the body is positioned for its cream half, so the length line's offset is from the body: add the body's own)
         const above = len ? body.offsetTop + len.offsetTop + len.offsetHeight : body.offsetTop + body.offsetHeight;
-        const room = actions.offsetTop - 14 - (above + gap); // all measured from the card, with a little air above the button row
+        const room = actions.offsetTop - 8 - (above + gap); // all measured from the card, with a little air above the button row
         blurb.style.display = '';
         const lines = Math.max(0, Math.floor(room / lh));
         blurb.style.webkitLineClamp = String(lines);
