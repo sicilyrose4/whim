@@ -683,8 +683,9 @@ function useFitText(ref: React.RefObject<HTMLDivElement | null>, key: string) {
         // offsets, not on-screen boxes: cards behind are scaled down, which would shrink the room
         // from under the length line (the body itself stretches to fill, so its own height says nothing)
         const len = body.querySelector<HTMLElement>('.feed-len');
-        const above = len ? len.offsetTop + len.offsetHeight : body.offsetTop + body.offsetHeight;
-        const room = actions.offsetTop - 12 - (above + gap); // all measured from the card
+        // (the body is positioned for its cream half, so the length line's offset is from the body: add the body's own)
+        const above = len ? body.offsetTop + len.offsetTop + len.offsetHeight : body.offsetTop + body.offsetHeight;
+        const room = actions.offsetTop - 26 - (above + gap); // all measured from the card; the 75px X and save reach ~12px above the Watch button, so keep clear of them too
         blurb.style.display = '';
         const lines = Math.max(0, Math.floor(room / lh));
         blurb.style.webkitLineClamp = String(lines);
