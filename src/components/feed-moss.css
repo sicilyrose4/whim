@@ -135,8 +135,8 @@ body:has(.feed) .quick-time { display: none; } /* not in the design */
   display: block;
   position: absolute;
   z-index: 1;
-  left: calc(50% - 7.36px);
-  top: calc(var(--card-top) - 32px + 5px); /* Figma 250:1738: arrow at 158, card at 189 */
+  left: calc(50% - 5.89px);
+  top: calc(var(--card-top) - 40px); /* near-black, 16px tall, with 24px of air above the card */
   pointer-events: none;
   transition: opacity 300ms ease;
   animation: feed-bob 1.8s ease-in-out infinite;

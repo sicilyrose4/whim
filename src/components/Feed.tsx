@@ -491,8 +491,8 @@ export function Feed() {
           <img
             className={`feed-swipe-up${swipedUp || index > 0 || dragging ? ' is-gone' : ''}`}
             src={swipeUp}
-            width={14.73}
-            height={20}
+            width={11.78}
+            height={16}
             alt=""
             aria-hidden="true"
           />
