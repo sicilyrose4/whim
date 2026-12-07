@@ -21,10 +21,10 @@
   --nav-muted: #621E4B;
   --well: #FAE4F4;
 
-  /* One family throughout, per the Figma redesign. Outfit has no italic, so italics stay upright. */
-  --font-display: 'Outfit', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-body: 'Outfit', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-mono: 'Outfit', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* Two families only: Onest for everything, Hepta Slab for page titles (set where they're used). */
+  --font-display: 'Onest', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-body: 'Onest', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'Onest', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   --radius-s: 10px;
   --radius-m: 18px;
