@@ -40,7 +40,7 @@ interface Sticker {
 
 /** Catch a whim: type a topic or question and save it. What you typed peels off like a sticker and floats away,
  *  and the Whims screen shows "Finding results…" while the search runs. */
-export function CaptureSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function CaptureSheet({ open, onClose, onPlant }: { open: boolean; onClose: () => void; onPlant?: (id: string, text: string) => void }) {
   const { state, day, dispatch } = useApp();
   const ref = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -73,6 +73,13 @@ export function CaptureSheet({ open, onClose }: { open: boolean; onClose: () => 
     search(id, t);
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // the whim is planted on its own screen and grows while Whim looks (Figma 276:4011)
+    if (onPlant && !reduced) {
+      setText('');
+      ref.current?.close();
+      onPlant(id, t);
+      return;
+    }
     const r = input.current?.getBoundingClientRect();
     if (reduced || !r || r.width < 40) {
       ref.current?.close();

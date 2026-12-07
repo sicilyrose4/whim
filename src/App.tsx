@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useApp } from './lib/state';
 import { SEARCH_VERSION, searchWhim } from './lib/searching';
 import { askConfirm } from './lib/confirm';
@@ -11,6 +11,7 @@ import { FinishDialog } from './components/FinishDialog';
 import { Shelf } from './screens/Shelf';
 import { Whims } from './screens/Whims';
 import { CaptureSheet } from './components/CaptureSheet';
+import { GrowScreen } from './components/GrowScreen';
 import { SaveLinkSheet } from './components/SaveLinkSheet';
 import { findUrl } from './lib/saveLink';
 import { getItem } from './lib/library';
@@ -46,6 +47,9 @@ export default function App() {
   const [saveLinkOpen, setSaveLinkOpen] = useState(() => shared !== null);
   const [route, setRoute] = useState<Route>(() => (shared ? 'shelf' : readHash()));
   const [captureOpen, setCaptureOpen] = useState(false);
+  // a whim just caught: its planting screen, over Whims, until the results are revealed
+  const [growing, setGrowing] = useState<{ id: string; text: string } | null>(null);
+  const endGrow = useCallback(() => setGrowing(null), []);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -132,7 +136,15 @@ export default function App() {
       <FinishDialog />
       <About open={aboutOpen} onClose={() => setAboutOpen(false)} />
       <ConfirmHost />
-      <CaptureSheet open={captureOpen} onClose={() => setCaptureOpen(false)} />
+      <CaptureSheet
+        open={captureOpen}
+        onClose={() => setCaptureOpen(false)}
+        onPlant={(id, text) => {
+          navigate('whims');
+          setGrowing({ id, text });
+        }}
+      />
+      {growing && <GrowScreen key={growing.id} whimId={growing.id} text={growing.text} onDone={endGrow} />}
       <SaveLinkSheet open={saveLinkOpen} initialUrl={shared ?? undefined} onClose={() => {
           setSaveLinkOpen(false);
           setShared(null);
