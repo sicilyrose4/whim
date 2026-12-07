@@ -1,5 +1,5 @@
 import TINTS from '../data/tints.json';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type CSSProperties } from 'react';
 import { Check } from 'lucide-react';
 import plusIcon from '../assets/light/plus-cream.svg';
 import openIcon from '../assets/saved/open.svg';
@@ -159,21 +159,23 @@ export function Shelf({ onSaveLink }: { onSaveLink: () => void }) {
 
 /** the tile's colour: its picture's main hue at the pale tone of Figma's tiles (250:2430: sage #D8DAC1,
  *  lilac #DDCBDE); a piece with no colourful picture keeps Figma's grey #D6D6D6 */
-function tintOf(item: ContentItem) {
+function tintOf(item: ContentItem): { bg: string; ink: string } {
+  const grey = { bg: '#d6d6d6', ink: '#7c7c7c' };
   const hex = (TINTS as Record<string, string>)[item.id] ?? item.pictureAccent;
   const m = hex && /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex);
-  if (!m) return '#d6d6d6';
+  if (!m) return grey;
   const [r, g, b] = [m[1], m[2], m[3]].map((x) => parseInt(x, 16) / 255);
   const max = Math.max(r, g, b), d = max - Math.min(r, g, b);
-  if (d < 0.04) return '#d6d6d6';
-  const h = max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
-  return `hsl(${Math.round(h * 60)} 26% 81%)`;
+  if (d < 0.04) return grey;
+  const h = Math.round((max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4) * 60);
+  // the ↗ is the same hue as the tile, much darker
+  return { bg: `hsl(${h} 26% 81%)`, ink: `hsl(${h} 24% 47%)` };
 }
 
 /** A Saved tile: tap it for the piece's page; the little ↗ opens the link straight away. */
 export function Tile({ item, onOpen, onLink, flat = false, stopAt }: { item: ContentItem; onOpen: () => void; onLink?: () => void; flat?: boolean; stopAt?: string }) {
   return (
-    <div className={`tile ${flat ? 'is-flat' : toneOf(item)}`} style={flat ? { background: tintOf(item) } : undefined}>
+    <div className={`tile ${flat ? 'is-flat' : toneOf(item)}`} style={flat ? (() => { const t = tintOf(item); return { background: t.bg, '--tile-ink': t.ink } as CSSProperties; })() : undefined}>
       <button className="tile-main" onClick={onOpen} aria-label={`${item.title}, ${item.creator}`} />
       <div className="tile-top" aria-hidden="true">
         <FormatIcon item={item} />
@@ -187,7 +189,11 @@ export function Tile({ item, onOpen, onLink, flat = false, stopAt }: { item: Con
           onClick={onLink}
           aria-label={`Open ${item.title} (new tab)`}
         >
-          <img src={flat ? openIcon : arrowSmall} width={flat ? 8.15 : 16.36} height={flat ? 8.15 : 16.36} alt="" />
+          {flat ? (
+            <span className="tile-arrow" style={{ WebkitMaskImage: `url(${openIcon})`, maskImage: `url(${openIcon})` }} />
+          ) : (
+            <img src={arrowSmall} width={16.36} height={16.36} alt="" />
+          )}
         </a>
       )}
       <div className="tile-text" aria-hidden="true">
