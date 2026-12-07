@@ -82,12 +82,12 @@
   /* the shell-plate outline (Figma 274:3276): four bevelled corners that keep their size however tall the tile is,
      joined by two overlapping bands */
   --tile-mask:
-    url('../assets/tile/tl.svg') top left / 24px 27px no-repeat,
-    url('../assets/tile/tr.svg') top right / 24px 27px no-repeat,
-    url('../assets/tile/bl.svg') bottom left / 24px 27px no-repeat,
-    url('../assets/tile/br.svg') bottom right / 24px 27px no-repeat,
-    linear-gradient(#000, #000) center / calc(100% - 46px) 100% no-repeat,
-    linear-gradient(#000, #000) center / 100% calc(100% - 52px) no-repeat;
+    url('../assets/tile/tl.svg') top left / 28px 30px no-repeat,
+    url('../assets/tile/tr.svg') top right / 28px 30px no-repeat,
+    url('../assets/tile/bl.svg') bottom left / 28px 30px no-repeat,
+    url('../assets/tile/br.svg') bottom right / 28px 30px no-repeat,
+    linear-gradient(#000, #000) center / calc(100% - 54px) 100% no-repeat,
+    linear-gradient(#000, #000) center / 100% calc(100% - 58px) no-repeat;
   -webkit-mask: var(--tile-mask);
   mask: var(--tile-mask);
 }
