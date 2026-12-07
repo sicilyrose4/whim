@@ -30,6 +30,13 @@ const PEEL = 520;
 const SHEET_OUT = 420;
 const FLIGHT = 1900;
 
+/** where the typed words sat in the input, so the plant screen can lift them from that exact spot */
+export interface PlantFrom {
+  left: number;
+  cy: number;
+  font: number;
+}
+
 interface Sticker {
   text: string;
   left: number;
@@ -40,7 +47,7 @@ interface Sticker {
 
 /** Catch a whim: type a topic or question and save it. What you typed peels off like a sticker and floats away,
  *  and the Whims screen shows "Finding results…" while the search runs. */
-export function CaptureSheet({ open, onClose, onPlant }: { open: boolean; onClose: () => void; onPlant?: (id: string, text: string) => void }) {
+export function CaptureSheet({ open, onClose, onPlant }: { open: boolean; onClose: () => void; onPlant?: (id: string, text: string, from?: PlantFrom) => void }) {
   const { state, day, dispatch } = useApp();
   const ref = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -75,9 +82,15 @@ export function CaptureSheet({ open, onClose, onPlant }: { open: boolean; onClos
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     // the whim is planted on its own screen and grows while Whim looks (Figma 276:4011)
     if (onPlant && !reduced) {
+      const el = input.current;
+      let from: PlantFrom | undefined;
+      if (el) {
+        const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
+        from = { left: r.left + parseFloat(cs.paddingLeft) + parseFloat(cs.borderLeftWidth), cy: r.top + r.height / 2, font: parseFloat(cs.fontSize) };
+      }
       setText('');
       ref.current?.close();
-      onPlant(id, t);
+      onPlant(id, t, from);
       return;
     }
     const r = input.current?.getBoundingClientRect();

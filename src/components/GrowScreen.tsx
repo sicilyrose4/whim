@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type { PlantFrom } from './CaptureSheet';
 import { useSearching } from '../lib/searching';
 import turtle from '../assets/clouds/turtle-dark.svg';
 import chevronLeft from '../assets/grow/chevron-left.svg';
@@ -51,27 +52,57 @@ const DOTS = [
 ];
 
 const STEP = 1100; // ms between growth stages
+// the words lift out of the input and rise while the screen changes, wait a beat, then drop into the soil with the seed
+const LIFT = 850;
+const DROP_AT = 1250;
+const DROP = 600;
+const LAND = DROP_AT + DROP;
+const GROW_AT = LAND + 200; // the first stem starts once the seed has settled
+const HOVER = -413; // how far above its place in the soil the whim hangs before it drops (Figma's label sits at y 743)
 const LEAF = { x: 270, y: 231 }; // the top leaf the screen zooms into
 
 type Phase = 'fall' | 'grow' | 'zoom' | 'flood';
 
 /** A whim you just caught, planted (Figma 276:4011): the seed falls into the soil, a plant grows while Whim searches,
  *  then the screen zooms into its top leaf until it's all green, and the green opens out onto the Whims screen. */
-export function GrowScreen({ whimId, text, onDone }: { whimId: string; text: string; onDone: () => void }) {
+export function GrowScreen({ whimId, text, from, onDone }: { whimId: string; text: string; from?: PlantFrom; onDone: () => void }) {
   const searching = useSearching();
   const busy = searching.has(whimId);
   const [phase, setPhase] = useState<Phase>('fall');
   const [stage, setStage] = useState(0);
   const started = useRef(Date.now());
+  const words = useRef<HTMLSpanElement>(null);
+
+  // the same words you typed, carried from the input up the screen and down into the ground
+  useLayoutEffect(() => {
+    const el = words.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const s = from ? from.font / 24 : 0.8;
+    const x0 = from ? from.left + (r.width * s) / 2 - (r.left + r.width / 2) : 0;
+    const y0 = from ? from.cy - (r.top + r.height / 2) : HOVER + 120;
+    const dark = '#1d1b19', soil = '#f8f4f0';
+    const total = LAND;
+    el.animate(
+      [
+        { offset: 0, transform: `translate(${x0}px, ${y0}px) scale(${s})`, color: dark, opacity: from ? 1 : 0, easing: 'cubic-bezier(0.3, 0, 0.2, 1)' },
+        { offset: LIFT / total, transform: `translate(0, ${HOVER}px) scale(1)`, color: dark, opacity: 1 },
+        { offset: DROP_AT / total, transform: `translate(0, ${HOVER}px) scale(1)`, color: dark, opacity: 1, easing: 'cubic-bezier(0.5, 0, 0.75, 0.3)' },
+        { offset: (LAND - 90) / total, color: dark, opacity: 1 },
+        { offset: 1, transform: 'none', color: soil, opacity: 1 },
+      ],
+      { duration: total, fill: 'backwards' },
+    );
+  }, [from]);
 
   // the seed lands, then a stage every STEP; the last stage waits for the search to finish
   useEffect(() => {
-    const timers = [1, 2, 3].map((s) => window.setTimeout(() => { setPhase('grow'); setStage((x) => Math.max(x, s)); }, 900 + (s - 1) * STEP));
+    const timers = [1, 2, 3].map((s) => window.setTimeout(() => { setPhase('grow'); setStage((x) => Math.max(x, s)); }, GROW_AT + (s - 1) * STEP));
     return () => timers.forEach(window.clearTimeout);
   }, []);
   useEffect(() => {
     if (stage < 3 || busy) return;
-    const wait = Math.max(0, started.current + 900 + 3 * STEP - Date.now());
+    const wait = Math.max(0, started.current + GROW_AT + 3 * STEP - Date.now());
     const t1 = window.setTimeout(() => setStage(4), wait);
     const t2 = window.setTimeout(() => setPhase('zoom'), wait + 1300);
     const t3 = window.setTimeout(() => setPhase('flood'), wait + 1300 + 1150);
@@ -84,9 +115,9 @@ export function GrowScreen({ whimId, text, onDone }: { whimId: string; text: str
     <div className={`grow is-${phase}`} role="status" aria-live="polite">
       <div className="grow-stage" style={{ transformOrigin: `${LEAF.x}px ${LEAF.y}px` }}>
         <img className="grow-dirt" src={dirt} alt="" style={{ left: -9, top: 628 }} />
-        <p className="grow-whim">{text}</p>
+        <p className="grow-whim"><span ref={words} className="grow-words">{text}</span></p>
         {DOTS.map((d, i) => (
-          <span key={i} className="grow-dot" style={{ left: d.x, top: d.y, width: d.w, height: d.h, animationDelay: `${560 + (i % 4) * 40}ms` }} />
+          <span key={i} className="grow-dot" style={{ left: d.x, top: d.y, width: d.w, height: d.h, animationDelay: `${LAND - 140 + (i % 4) * 40}ms` }} />
         ))}
         <img className="grow-splash" src={splash} alt="" style={{ left: 173.5, top: 633.9 }} />
         <img className="grow-seed" src={seed} alt="" style={{ left: 183, top: 667 }} />
