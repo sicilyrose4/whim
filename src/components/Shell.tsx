@@ -6,6 +6,9 @@ import { QuickTime } from './QuickTime';
 import { EditProfile, Profile } from './Profile';
 import { Notifications } from './Notifications';
 import stackOff from '../assets/nav/stack-off.svg';
+import stackOn from '../assets/nav/stack-on.svg';
+import savedOn from '../assets/nav/saved-on.svg';
+import whimsOn from '../assets/nav/whims-on.svg';
 import savedOff from '../assets/nav/saved-off.svg';
 import whimsOff from '../assets/nav/whims-off.svg';
 import './shell.css';
@@ -16,11 +19,15 @@ export type Route = 'today' | 'shelf' | 'paths' | 'history' | 'whims' | 'setting
 type TabId = 'today' | 'shelf' | 'whims';
 
 // The tab bar (Figma 139:2415): Stack, Saved, Whims (Paths was dropped).
-const TABS: { id: TabId; label: string; icon: string }[] = [
-  { id: 'today', label: 'My stack', icon: stackOff },
-  { id: 'shelf', label: 'Saved', icon: savedOff },
-  { id: 'whims', label: 'Whims', icon: whimsOff },
+const TABS: { id: TabId; label: string; icon: string; on: string }[] = [
+  { id: 'today', label: 'My stack', icon: stackOff, on: stackOn },
+  { id: 'shelf', label: 'Saved', icon: savedOff, on: savedOn },
+  { id: 'whims', label: 'Whims', icon: whimsOff, on: whimsOn },
 ];
+
+// the bar's outline (Figma 270:2882): three bulbs joined by narrow necks, 268×48
+export const TABBAR_PATH =
+  'M66.72 0C75.21 0 82.67 4.41 86.93 11.05C88.01 12.73 91.46 12.73 92.53 11.05C96.8 4.41 104.26 0 112.74 0H155.47C163.95 0 171.41 4.4 175.68 11.05C176.74 12.7 180.01 12.7 181.07 11.05C185.34 4.4 192.79 0 201.28 0H244C257.25 0 268 10.75 268 24C268 37.25 257.25 48 244 48H201.28C192.79 48 185.34 43.6 181.07 36.95C180.01 35.3 176.74 35.3 175.68 36.95C171.41 43.6 163.95 48 155.47 48H112.74C104.26 48 96.8 43.59 92.53 36.95C91.46 35.27 88.01 35.27 86.93 36.95C82.67 43.59 75.21 48 66.72 48H24C10.75 48 0 37.25 0 24C0 10.75 10.75 0 24 0H66.72Z';
 
 const tabFor = (r: Route): TabId | null => (r === 'history' ? 'shelf' : r === 'settings' || r === 'paths' ? null : r);
 
@@ -155,19 +162,24 @@ export function Shell({ route, onNavigate, onLogOut, onDeleteAccount, onAbout, m
       </main>
 
       <nav className={`tabbar${hideTabs ? ' tabbar-hidden' : ''}`} aria-label="Main">
-        {/* the dark fill behind the current tab; it flows to a new tab through the narrow necks between the pills */}
+        <svg className="tab-shape" viewBox="0 0 268 48" width="268" height="48" aria-hidden="true">
+          <path d={TABBAR_PATH} />
+        </svg>
+        {/* the sage fill behind the current tab; it flows to a new tab, squeezing through the narrow necks */}
         <span className="tab-track" aria-hidden="true">
           {tabIndex >= 0 && <span className="tab-blob" data-dir={tabDir} style={{ ['--i' as string]: tabIndex }} />}
         </span>
-        {TABS.map(({ id, label, icon }) => (
+        {TABS.map(({ id, label, icon, on }, i) => (
           <button
             key={id}
             className="tab"
+            style={{ ['--i' as string]: i }}
             aria-current={current === id ? 'page' : undefined}
             aria-label={label}
             onClick={() => onNavigate(id)}
           >
             <img className="tab-icon" src={icon} alt="" />
+            <img className="tab-icon tab-icon-on" src={on} alt="" />
           </button>
         ))}
       </nav>

@@ -1,57 +1,58 @@
-/* ── Tab bar, every page (Figma 250:1738, less the Paths pill): three cream pills joined into one shape, 227×44, 23px up from the bottom.
-   The current tab's icon is near-black (#1D1C1B, filled); the rest are sage outlines (#72836A) ── */
+/* ── Tab bar, every page (Figma 270:2882): one cream shape, three bulbs joined by narrow necks, 268×48, 26px up from
+   the bottom. The current tab has a sage pill (73×35) behind a cream outline icon; the rest are sage outlines ── */
 .tabbar {
-  bottom: calc(23px + env(safe-area-inset-bottom));
-  width: 227.1px;
-  height: 44px;
+  display: block;
+  bottom: calc(26px + env(safe-area-inset-bottom));
+  width: 268px;
+  height: 48px;
   gap: 0;
   padding: 0;
   border-radius: 0;
   background: none;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
-  filter: drop-shadow(0 7px 8.75px rgba(0, 0, 0, 0.1));
+  filter: drop-shadow(0 3px 8.75px rgba(0, 0, 0, 0.1));
 }
+.tab-shape { position: absolute; inset: 0; display: block; fill: #f4ede9; }
 .tab {
-  flex: 0 0 79.3px;
-  width: 79.3px;
-  height: 44px;
-  margin: 0 -2.7px; /* the pills overlap 5.4px, as in the Figma union */
-  border-radius: 22px;
-  background: #f4ede9;
+  position: absolute;
+  top: 0;
+  left: calc(var(--i) * 90px);
+  width: 88px;
+  height: 48px;
+  background: none;
 }
-.tab:first-child { margin-left: 0; }
-.tab:last-child { margin-right: 0; }
 .tab::before { display: none; }
 .tab-icon { width: auto; height: auto; }
 
-/* ── The current tab: a dark fill behind it, its icon a white outline (no longer filled). Changing tabs, the fill
-   flows across: it is clipped to the outline of the three joined pills, so it squeezes through the narrow neck
-   where two pills meet, its front edge leading and its back edge catching up ── */
-.tab { z-index: auto; }
+/* Changing tabs, the pill flows across: it is clipped to the bar's outline, so where it passes a neck (about 23px
+   tall, the pill is 35) it is squeezed thin, its front edge leading and its back edge catching up */
 .tab-track {
   position: absolute;
   inset: 0;
-  z-index: 1; /* over the pills' cream, under the icons */
+  z-index: 1; /* over the cream, under the icons */
   pointer-events: none;
-  /* three 79.3×44 pills, 73.9px apart, drawn as one shape */
-  clip-path: path('M22,0 H57.3 A22,22 0 0 1 57.3,44 H22 A22,22 0 0 1 22,0 Z M95.9,0 H131.2 A22,22 0 0 1 131.2,44 H95.9 A22,22 0 0 1 95.9,0 Z M169.8,0 H205.1 A22,22 0 0 1 205.1,44 H169.8 A22,22 0 0 1 169.8,0 Z');
+  clip-path: path('M66.72 0C75.21 0 82.67 4.41 86.93 11.05C88.01 12.73 91.46 12.73 92.53 11.05C96.8 4.41 104.26 0 112.74 0H155.47C163.95 0 171.41 4.4 175.68 11.05C176.74 12.7 180.01 12.7 181.07 11.05C185.34 4.4 192.79 0 201.28 0H244C257.25 0 268 10.75 268 24C268 37.25 257.25 48 244 48H201.28C192.79 48 185.34 43.6 181.07 36.95C180.01 35.3 176.74 35.3 175.68 36.95C171.41 43.6 163.95 48 155.47 48H112.74C104.26 48 96.8 43.59 92.53 36.95C91.46 35.27 88.01 35.27 86.93 36.95C82.67 43.59 75.21 48 66.72 48H24C10.75 48 0 37.25 0 24C0 10.75 10.75 0 24 0H66.72Z');
 }
 .tab-blob {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  left: calc(var(--i) * 73.9px);
-  right: calc(227.1px - var(--i) * 73.9px - 79.3px);
-  border-radius: 22px;
-  background: #1d1c1b;
-  transition: left 420ms cubic-bezier(0.6, 0, 0.25, 1), right 420ms cubic-bezier(0.6, 0, 0.25, 1);
+  top: 6.5px;
+  height: 35px;
+  left: calc(var(--i) * 90px + 7.5px);
+  right: calc(268px - var(--i) * 90px - 80.5px);
+  border-radius: 55px;
+  background: #72836a;
+  transition: left 460ms cubic-bezier(0.6, 0, 0.25, 1), right 460ms cubic-bezier(0.6, 0, 0.25, 1);
 }
 /* moving right the right edge sets off first and the left edge follows; moving left, the other way round */
-.tab-blob[data-dir='right'] { transition-delay: 140ms, 0ms; }
-.tab-blob[data-dir='left'] { transition-delay: 0ms, 140ms; }
-.tab-icon { z-index: 2; transition: filter 200ms ease 160ms, transform 200ms var(--ease-drift); }
-.tab[aria-current='page'] .tab-icon { filter: brightness(0) invert(1); }
+.tab-blob[data-dir='right'] { transition-delay: 150ms, 0ms; }
+.tab-blob[data-dir='left'] { transition-delay: 0ms, 150ms; }
+.tab-icon { z-index: 2; grid-area: 1 / 1; transition: opacity 160ms ease 260ms; }
+/* the cream icon fades in as the pill arrives (and the sage one out), so it never shows cream on cream */
+.tab-icon-on { opacity: 0; }
+.tab[aria-current='page'] .tab-icon-on { opacity: 1; }
+.tab[aria-current='page'] .tab-icon:not(.tab-icon-on) { opacity: 0; }
+.tab:not([aria-current='page']) .tab-icon { transition-delay: 0ms; }
 @media (prefers-reduced-motion: reduce) {
   .tab-blob { transition: none; }
   .tab-icon { transition: none; }
