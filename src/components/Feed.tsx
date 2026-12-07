@@ -488,6 +488,7 @@ export function Feed() {
 
         {/* a hint to swipe up, above the first card (Figma 250:923; only the preview style shows it) */}
         {!atEnd && (
+          <>
           <img
             className={`feed-swipe-up${swipedUp || index > 0 || dragging ? ' is-gone' : ''}`}
             src={swipeUp}
@@ -496,6 +497,10 @@ export function Feed() {
             alt=""
             aria-hidden="true"
           />
+          <p className={`feed-swipe-more${swipedUp || index > 0 || dragging ? ' is-gone' : ''}`} aria-hidden="true">
+            Swipe for more
+          </p>
+          </>
         )}
 
         {/* past the last card the whole stack slides up a little, and this rises in underneath it */}

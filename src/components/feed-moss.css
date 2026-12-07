@@ -136,12 +136,29 @@ body:has(.feed) .quick-time { display: none; } /* not in the design */
   position: absolute;
   z-index: 1;
   left: calc(50% - 5.89px);
-  top: calc(var(--card-top) - 40px); /* near-black, 16px tall, with 24px of air above the card */
+  top: calc(var(--card-top) - 59px); /* near-black, 16px tall, 10px above "Swipe for more" */
   pointer-events: none;
   transition: opacity 300ms ease;
   animation: feed-bob 1.8s ease-in-out infinite;
 }
 .feed .feed-swipe-up.is-gone { opacity: 0; }
+/* "Swipe for more" under the arrow, 14px above the card (Figma 250:2644): Onest 14/19, grey */
+.feed .feed-swipe-more {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  top: calc(var(--card-top) - 33px);
+  margin: 0;
+  font-family: 'Onest', var(--font-body);
+  font-size: 14px;
+  line-height: 19px;
+  color: #747474;
+  text-align: center;
+  pointer-events: none;
+  transition: opacity 300ms ease;
+}
+.feed .feed-swipe-more.is-gone { opacity: 0; }
 @keyframes feed-bob {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-5px); }
