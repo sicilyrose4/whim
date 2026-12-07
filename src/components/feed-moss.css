@@ -59,6 +59,7 @@ body:has(.feed) .quick-time { display: none; } /* not in the design */
   line-height: 26px;
   letter-spacing: 0;
   display: block; /* no clamp: useFitText sizes the title so all of it shows */
+  overflow: visible; /* tight 1:1 lines: let the last line's descenders (the y in Day) hang out instead of being clipped */
   overflow-wrap: normal; /* words stay whole; useFitText shrinks the title instead */
   color: #f4ede9;
 }
