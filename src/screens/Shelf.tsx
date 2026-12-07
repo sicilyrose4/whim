@@ -82,6 +82,19 @@ export function Shelf({ onGoToday, onSaveLink }: { onGoToday: () => void; onSave
         <Dropdown label="Show me" value={kind} options={KINDS} onChange={setKind} />
       </div>
 
+      {inProgress.length > 0 && (
+        <section className="shelf-progress" aria-labelledby="progress-h">
+          <h2 id="progress-h" className="done-h">In progress</h2>
+          <ul className="tiles" aria-label="In progress">
+            {inProgress.map((item) => (
+              <li key={item.id} className="tiles-li">
+                <Tile item={item} flat stopAt={state.saved.find((s) => s.itemId === item.id)?.stopAt} onOpen={() => setOpenId(item.id)} onLink={() => openLink(item)} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {saved.length === 0 && inProgress.length > 0 ? null : saved.length === 0 ? (
         <section className="shelf-empty">
           <p className="shelf-empty-h">Nothing saved yet.</p>
@@ -102,22 +115,12 @@ export function Shelf({ onGoToday, onSaveLink }: { onGoToday: () => void; onSave
           </button>
         </section>
       ) : (
-        <ul className="tiles" aria-label="Saved pieces">
-          {shown.map((item, i) => (
-            <li key={item.id} className="tiles-li" style={{ animationDelay: `${Math.min(i, 8) * 40}ms` }}>
-              <Tile item={item} flat onOpen={() => setOpenId(item.id)} onLink={() => openLink(item)} />
-            </li>
-          ))}
-        </ul>
-      )}
-
-      {inProgress.length > 0 && (
-        <section className="shelf-progress" aria-labelledby="progress-h">
-          <h2 id="progress-h" className="done-h">In progress</h2>
-          <ul className="tiles" aria-label="In progress">
-            {inProgress.map((item) => (
-              <li key={item.id} className="tiles-li">
-                <Tile item={item} flat stopAt={state.saved.find((s) => s.itemId === item.id)?.stopAt} onOpen={() => setOpenId(item.id)} onLink={() => openLink(item)} />
+        <section className="shelf-progress" aria-labelledby={inProgress.length > 0 ? 'unstarted-h' : undefined}>
+          {inProgress.length > 0 && <h2 id="unstarted-h" className="done-h">Not started</h2>}
+          <ul className="tiles" aria-label="Saved pieces">
+            {shown.map((item, i) => (
+              <li key={item.id} className="tiles-li" style={{ animationDelay: `${Math.min(i, 8) * 40}ms` }}>
+                <Tile item={item} flat onOpen={() => setOpenId(item.id)} onLink={() => openLink(item)} />
               </li>
             ))}
           </ul>

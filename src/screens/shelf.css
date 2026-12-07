@@ -324,7 +324,7 @@ body:has(.shelf) { background: #f4ede9; }
   letter-spacing: 0.56px;
   color: #1d1c1b;
 }
-.shelf .shelf-progress { margin-top: 68px; }
+.shelf .shelf-progress { margin-top: 56px; }
 .shelf .shelf-progress .done-h { margin-bottom: 16.4px; }
 
 .shelf .tiles { display: block; columns: 2; column-gap: 22px; margin-top: 68px; }
