@@ -283,7 +283,7 @@ body:has(.feed) .quick-time { display: none; } /* not in the design */
 .feed .feed-frame, .feed .feed-frame.is-blank { background: #a2c0c3; }
 
 /* title and byline on the left, picture on the right; a byline that won't fit beside the picture goes under it */
-.feed .feed-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto 1fr; column-gap: 17px; row-gap: 12px; }
+.feed .feed-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; align-content: start; column-gap: 17px; row-gap: 12px; }
 .feed .feed-head-text { display: contents; }
 .feed .feed-title { grid-column: 1; grid-row: 1; }
 .feed .feed-by { grid-column: 1; grid-row: 2; }
