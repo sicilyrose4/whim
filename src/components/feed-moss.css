@@ -118,7 +118,7 @@ body:has(.feed) .quick-time { display: none; } /* not in the design */
 .feed .feed-pass,
 .feed .feed-save { border: none; filter: none; width: 75px; height: 75px; border-radius: 37.43px; }
 .feed .feed-pass img { content: url('../assets/light/x.svg'); width: 19.73px; height: 19.73px; }
-.feed .feed-save img { content: url('../assets/light/bookmark.svg'); width: 26.35px; height: 33.13px; filter: drop-shadow(0 5px 2.5px rgba(0, 0, 0, 0.25)); }
+.feed .feed-save img { content: url('../assets/light/bookmark.svg'); width: 26.35px; height: 33.13px; }
 .feed .feed-pass { background: color-mix(in srgb, var(--no) calc(var(--swipe-pass, 0) * 60%), #ffa5a9); }
 .feed .feed-save { background: color-mix(in srgb, var(--yes) calc(var(--swipe-save, 0) * 60%), #bbd29b); }
 .feed .feed-pass:hover { background: #ff9ba0; }
