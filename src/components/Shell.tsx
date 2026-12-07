@@ -9,8 +9,6 @@ import stackOn from '../assets/nav/stack-on.svg';
 import stackOff from '../assets/nav/stack-off.svg';
 import savedOn from '../assets/nav/saved-on.svg';
 import savedOff from '../assets/nav/saved-off.svg';
-import pathsOn from '../assets/nav/paths-on.svg';
-import pathsOff from '../assets/nav/paths-off.svg';
 import whimsOn from '../assets/nav/whims-on.svg';
 import whimsOff from '../assets/nav/whims-off.svg';
 import './shell.css';
@@ -18,17 +16,16 @@ import './nav.css';
 
 export type Route = 'today' | 'shelf' | 'paths' | 'history' | 'whims' | 'settings';
 
-type TabId = 'today' | 'shelf' | 'paths' | 'whims';
+type TabId = 'today' | 'shelf' | 'whims';
 
-// The tab bar (Figma 139:2415): Stack, Saved, Paths, Whims.
+// The tab bar (Figma 139:2415): Stack, Saved, Whims (Paths was dropped).
 const TABS: { id: TabId; label: string; icon: string; on: string }[] = [
   { id: 'today', label: 'My stack', icon: stackOff, on: stackOn },
   { id: 'shelf', label: 'Saved', icon: savedOff, on: savedOn },
-  { id: 'paths', label: 'Paths', icon: pathsOff, on: pathsOn },
   { id: 'whims', label: 'Whims', icon: whimsOff, on: whimsOn },
 ];
 
-const tabFor = (r: Route): TabId | null => (r === 'history' ? 'shelf' : r === 'settings' ? null : r);
+const tabFor = (r: Route): TabId | null => (r === 'history' ? 'shelf' : r === 'settings' || r === 'paths' ? null : r);
 
 interface Props {
   route: Route;
@@ -113,7 +110,7 @@ export function Shell({ route, onNavigate, onLogOut, onDeleteAccount, onAbout, m
               <button className="menu-row" onClick={() => setSub('notifications')}>
                 <span>
                   <span className="menu-row-label">Notifications</span>
-                  <span className="menu-row-sub">Your stack, whims and paths</span>
+                  <span className="menu-row-sub">Your stack and whims</span>
                 </span>
                 <img src={chevron} width={7.33} height={12.83} alt="" />
               </button>

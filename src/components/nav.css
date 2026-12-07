@@ -1,8 +1,8 @@
-/* ── Tab bar, every page (Figma 250:1738): four cream pills joined into one shape, 301×44, 23px up from the bottom.
+/* ── Tab bar, every page (Figma 250:1738, less the Paths pill): three cream pills joined into one shape, 227×44, 23px up from the bottom.
    The current tab's icon is near-black (#1D1C1B, filled); the rest are sage outlines (#72836A) ── */
 .tabbar {
   bottom: calc(23px + env(safe-area-inset-bottom));
-  width: 301px;
+  width: 227.1px;
   height: 44px;
   gap: 0;
   padding: 0;

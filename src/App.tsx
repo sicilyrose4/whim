@@ -9,16 +9,14 @@ import { Today } from './screens/Today';
 import { Settings } from './screens/Settings';
 import { FinishDialog } from './components/FinishDialog';
 import { Shelf } from './screens/Shelf';
-import { Paths } from './screens/Paths';
 import { Whims } from './screens/Whims';
 import { CaptureSheet } from './components/CaptureSheet';
 import { SaveLinkSheet } from './components/SaveLinkSheet';
 import { findUrl } from './lib/saveLink';
 import { getItem } from './lib/library';
 import { About } from './components/About';
-import type { Whim } from './lib/types';
 
-const ROUTES: Route[] = ['today', 'shelf', 'paths', 'history', 'whims', 'settings'];
+const ROUTES: Route[] = ['today', 'shelf', 'history', 'whims', 'settings'];
 
 function readHash(): Route {
   const h = window.location.hash.replace('#/', '').split('?')[0] as Route;
@@ -50,7 +48,6 @@ export default function App() {
   const [captureOpen, setCaptureOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [pathSeed, setPathSeed] = useState<{ topic: string; whimId: string } | null>(null);
 
   useEffect(() => {
     const onHash = () => setRoute(readHash());
@@ -84,11 +81,6 @@ export default function App() {
     document.getElementById('main')?.focus({ preventScroll: true });
   };
 
-  const makePath = (w: Whim) => {
-    setPathSeed({ topic: w.text, whimId: w.id });
-    navigate('paths');
-  };
-
   const logOut = () => {
     setMenuOpen(false);
     dispatch({ type: 'patch', patch: { signedOut: true } });
@@ -99,7 +91,7 @@ export default function App() {
     if (
       await askConfirm({
         title: 'Delete your account?',
-        body: 'This erases your name, interests, saved pieces, paths, whims, notes and comments. It can’t be undone.',
+        body: 'This erases your name, interests, saved pieces, whims, notes and comments. It can’t be undone.',
         yes: 'Delete',
         danger: true,
       })
@@ -128,8 +120,7 @@ export default function App() {
       {(route === 'shelf' || route === 'history') && (
         <Shelf onGoToday={() => navigate('today')} onSaveLink={() => setSaveLinkOpen(true)} />
       )}
-      {route === 'paths' && <Paths seed={pathSeed} onSeedUsed={() => setPathSeed(null)} />}
-      {route === 'whims' && <Whims onCapture={() => setCaptureOpen(true)} onMakePath={makePath} />}
+      {route === 'whims' && <Whims onCapture={() => setCaptureOpen(true)} />}
       {route === 'settings' && <Settings
           onBack={() => {
             // back out of Settings lands on the menu again, like a stack of screens

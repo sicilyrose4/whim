@@ -14,7 +14,7 @@ import './shelf.css';
 import './whims.css';
 
 /** Whims: questions you caught, each with the pieces Whim found for it as Saved-style tiles. */
-export function Whims({ onCapture, onMakePath }: { onCapture: () => void; onMakePath: (w: Whim) => void }) {
+export function Whims({ onCapture }: { onCapture: () => void }) {
   const { state, dispatch } = useApp();
   const [openId, setOpenId] = useState<string | null>(null);
   const searching = useSearching();
@@ -80,11 +80,6 @@ export function Whims({ onCapture, onMakePath }: { onCapture: () => void; onMake
               )}
               {w.searchedAs && <p className="whim-searched">Showing results for <em>{w.searchedAs}</em></p>}
               <div className="whim-actions">
-                {w.pathStarted ? (
-                  <span className="whim-note">Path started</span>
-                ) : (
-                  <button className="whim-btn" onClick={() => onMakePath(w)}>Make it a path</button>
-                )}
                 <button
                   className="whim-btn"
                   onClick={async () => {

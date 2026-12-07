@@ -9,7 +9,6 @@ export const NOTIFY_DEFAULTS: Notify = { stack: true, stackTime: '08:00', whims:
 const ROWS: { key: Exclude<keyof Notify, 'stackTime'>; label: string; sub: string }[] = [
   { key: 'stack', label: 'Your daily stack', sub: 'When a new stack is ready' },
   { key: 'whims', label: 'Whim results', sub: 'When Whim finds things for a question you caught' },
-  { key: 'paths', label: 'Path steps', sub: 'A nudge when the next step of a path is waiting' },
   { key: 'replies', label: 'Comments', sub: 'When people reply on pieces you’ve commented on' },
 ];
 
