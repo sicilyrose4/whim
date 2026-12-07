@@ -120,8 +120,8 @@
 
 .tile-link {
   position: absolute;
-  top: 2px;
-  right: 2px;
+  top: 12px; /* centred on the format icon's line (padding 20 + half its 18px) */
+  right: 5px;
   width: 36px;
   height: 36px;
   display: grid;
@@ -354,6 +354,7 @@ body:has(.shelf) { background: #f4ede9; }
 }
 .shelf .tile.is-flat .tile-main:hover { background: rgba(255, 255, 255, 0.14); }
 .shelf .tile.is-flat .tile-top { height: 18px; }
+.shelf .tile.is-flat .tile-link { top: 15px; } /* format icon sits 23px down on Saved */
 .shelf .tile.is-flat .tile-link:hover { background: rgba(255, 255, 255, 0.35); }
 .shelf .tile-arrow {
   display: block;
