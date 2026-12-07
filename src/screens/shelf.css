@@ -418,3 +418,18 @@ body:has(.shelf) { background: #f4ede9; }
   line-height: 21px;
   color: #1d1c1b;
 }
+
+/* the seeds and the dots around them bob gently, each on its own beat */
+.shelf-empty-art svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.shelf-empty-art path { animation: seed-bob 3.2s ease-in-out infinite; }
+.shelf-empty-art path:nth-child(3n) { animation-duration: 2.6s; animation-delay: -0.7s; }
+.shelf-empty-art path:nth-child(3n + 2) { animation-duration: 2.9s; animation-delay: -1.9s; }
+.shelf-empty-art path:nth-child(4n + 1) { animation-delay: -1.2s; }
+.shelf-empty-art path:nth-child(5n) { animation-delay: -2.4s; }
+.shelf-empty-art svg path.seed { animation: seed-bob-big 3.6s ease-in-out infinite; }
+.shelf-empty-art svg path.seed-l { animation-delay: -1.8s; }
+@keyframes seed-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2.5px); } }
+@keyframes seed-bob-big { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) {
+  .shelf-empty-art path { animation: none; }
+}

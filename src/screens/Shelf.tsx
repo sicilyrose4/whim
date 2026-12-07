@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { Check } from 'lucide-react';
 import plusIcon from '../assets/light/plus-cream.svg';
 import openIcon from '../assets/saved/open.svg';
-import emptyArt from '../assets/empty/saved-seeds.svg';
+import emptyArt from '../assets/empty/saved-seeds.svg?raw';
 import { useApp } from '../lib/state';
 import { getItem, hasRealUrl } from '../lib/library';
 import { markOpened, pickUpAtUrl, pickUpUrl } from '../lib/actions';
@@ -98,7 +98,7 @@ export function Shelf({ onSaveLink }: { onSaveLink: () => void }) {
 
       {saved.length === 0 && inProgress.length > 0 ? null : saved.length === 0 ? (
         <section className="shelf-empty is-none">
-          <img className="shelf-empty-art" src={emptyArt} width={154.807} height={163.13} alt="" />
+          <div className="shelf-empty-art" aria-hidden="true" dangerouslySetInnerHTML={{ __html: emptyArt }} />
           <p className="shelf-empty-h">You haven’t saved<br />any content yet.</p>
           <p className="shelf-empty-p">When you save something from your<br />stack or whims, it’ll show up here.</p>
         </section>
