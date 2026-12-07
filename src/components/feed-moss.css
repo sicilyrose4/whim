@@ -100,13 +100,13 @@ body:has(.feed) .quick-time { display: none; } /* not in the design */
 .feed .feed-open:hover { background: #fff; }
 
 /* Not interested + Save for later: outside the card (.feed-side) so they stay put while it moves,
-   62px flat circles centred on the Watch button's line, hanging 14px off each side of the card */
+   74px rounded-hexagon shell plates (Figma 250:2644) centred on the Watch button's line, hanging 14px off each side of the card */
 .feed .feed-card .feed-pass,
 .feed .feed-card .feed-save { display: none; }
 .feed .feed-side {
   position: absolute;
   z-index: 200;
-  top: calc(var(--card-top) + var(--card-h) - 85.5px);
+  top: calc(var(--card-top) + var(--card-h) - 92px);
   left: 50%;
   width: calc(min(334px, 100% - 56px) + 28px);
   transform: translateX(-50%);
@@ -116,13 +116,17 @@ body:has(.feed) .quick-time { display: none; } /* not in the design */
   pointer-events: none;
 }
 .feed .feed-pass,
-.feed .feed-save { border: none; filter: none; width: 62px; height: 62px; border-radius: 31px; }
-.feed .feed-pass img { content: url('../assets/light/x.svg'); width: 16.3px; height: 16.3px; }
-.feed .feed-save img { content: url('../assets/light/bookmark.svg'); width: 21.8px; height: 27.4px; }
-.feed .feed-pass { background: color-mix(in srgb, var(--no) calc(var(--swipe-pass, 0) * 60%), #ffa5a9); }
-.feed .feed-save { background: color-mix(in srgb, var(--yes) calc(var(--swipe-save, 0) * 60%), #bbd29b); }
-.feed .feed-pass:hover { background: #ff9ba0; }
-.feed .feed-save:hover { background: #b0c98d; }
+.feed .feed-save {
+  border: none; filter: none; width: 74px; height: 74px; border-radius: 0;
+  -webkit-mask: url('../assets/light/hex.svg') center / 74px 74px no-repeat;
+  mask: url('../assets/light/hex.svg') center / 74px 74px no-repeat;
+}
+.feed .feed-pass img { content: url('../assets/light/x-cream.svg'); width: 19.13px; height: 19.13px; }
+.feed .feed-save img { content: url('../assets/light/bookmark-cream.svg'); width: 17.84px; height: 22.39px; }
+.feed .feed-pass { background: color-mix(in srgb, var(--no) calc(var(--swipe-pass, 0) * 60%), #d9696e); }
+.feed .feed-save { background: color-mix(in srgb, var(--yes) calc(var(--swipe-save, 0) * 60%), #72836a); }
+.feed .feed-pass:hover { background: #cf5f64; }
+.feed .feed-save:hover { background: #67785f; }
 .feed .exit-save .feed-save { background: var(--yes); }
 .feed .exit-pass .feed-pass { background: var(--no); }
 
@@ -212,15 +216,15 @@ body:has(.feed) .quick-time { display: none; } /* not in the design */
   display: block;
   position: absolute;
   z-index: 201; /* above the buttons and the card flying off */
-  top: calc(var(--card-top) + var(--card-h) - 85.5px);
+  top: calc(var(--card-top) + var(--card-h) - 92px);
   left: 50%;
   width: calc(min(334px, 100% - 56px) + 28px);
-  height: 62px;
+  height: 74px;
   transform: translateX(-50%);
   pointer-events: none;
 }
-.feed .feed-burst { position: absolute; top: 31px; left: 31px; }
-.feed .feed-burst.is-save { top: 31px; left: auto; right: 31px; }
+.feed .feed-burst { position: absolute; top: 37px; left: 37px; }
+.feed .feed-burst.is-save { top: 37px; left: auto; right: 37px; }
 .feed .feed-ray { position: absolute; left: 0; top: 0; width: 0; height: 0; }
 .feed .feed-ray img {
   position: absolute;
@@ -231,11 +235,11 @@ body:has(.feed) .quick-time { display: none; } /* not in the design */
   animation: feed-ray 380ms cubic-bezier(0.25, 0.7, 0.35, 1) both;
 }
 /* a quick shot outwards: each line draws out from its inner end, then pulls away into its outer end and is gone.
-   Lines are half Figma's size (~12px long), centred 39–42px out, so they never come within ~4px of the button (radius 29) */
+   Lines are half Figma's size (~12px long), starting 45px out, so they clear the hexagon's corners (34.5px) */
 @keyframes feed-ray {
-  0% { clip-path: inset(100% 100% 0 0); transform: translateX(41.5px) rotate(45deg); }
-  45% { clip-path: inset(0 0 0 0); transform: translateX(43.5px) rotate(45deg); }
-  100% { clip-path: inset(0 0 100% 100%); transform: translateX(44.5px) rotate(45deg); }
+  0% { clip-path: inset(100% 100% 0 0); transform: translateX(45px) rotate(45deg); }
+  45% { clip-path: inset(0 0 0 0); transform: translateX(47px) rotate(45deg); }
+  100% { clip-path: inset(0 0 100% 100%); transform: translateX(48px) rotate(45deg); }
 }
 @media (prefers-reduced-motion: reduce) {
   .feed .feed-bursts { display: none; }
