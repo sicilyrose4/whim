@@ -24,3 +24,35 @@
 .tab:last-child { margin-right: 0; }
 .tab::before { display: none; }
 .tab-icon { width: auto; height: auto; }
+
+/* ── The current tab: a dark fill behind it, its icon a white outline (no longer filled). Changing tabs, the fill
+   flows across: it is clipped to the outline of the three joined pills, so it squeezes through the narrow neck
+   where two pills meet, its front edge leading and its back edge catching up ── */
+.tab { z-index: auto; }
+.tab-track {
+  position: absolute;
+  inset: 0;
+  z-index: 1; /* over the pills' cream, under the icons */
+  pointer-events: none;
+  /* three 79.3×44 pills, 73.9px apart, drawn as one shape */
+  clip-path: path('M22,0 H57.3 A22,22 0 0 1 57.3,44 H22 A22,22 0 0 1 22,0 Z M95.9,0 H131.2 A22,22 0 0 1 131.2,44 H95.9 A22,22 0 0 1 95.9,0 Z M169.8,0 H205.1 A22,22 0 0 1 205.1,44 H169.8 A22,22 0 0 1 169.8,0 Z');
+}
+.tab-blob {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--i) * 73.9px);
+  right: calc(227.1px - var(--i) * 73.9px - 79.3px);
+  border-radius: 22px;
+  background: #1d1c1b;
+  transition: left 420ms cubic-bezier(0.6, 0, 0.25, 1), right 420ms cubic-bezier(0.6, 0, 0.25, 1);
+}
+/* moving right the right edge sets off first and the left edge follows; moving left, the other way round */
+.tab-blob[data-dir='right'] { transition-delay: 140ms, 0ms; }
+.tab-blob[data-dir='left'] { transition-delay: 0ms, 140ms; }
+.tab-icon { z-index: 2; transition: filter 200ms ease 160ms, transform 200ms var(--ease-drift); }
+.tab[aria-current='page'] .tab-icon { filter: brightness(0) invert(1); }
+@media (prefers-reduced-motion: reduce) {
+  .tab-blob { transition: none; }
+  .tab-icon { transition: none; }
+}

@@ -5,11 +5,8 @@ import { Wordmark } from './Wordmark';
 import { QuickTime } from './QuickTime';
 import { EditProfile, Profile } from './Profile';
 import { Notifications } from './Notifications';
-import stackOn from '../assets/nav/stack-on.svg';
 import stackOff from '../assets/nav/stack-off.svg';
-import savedOn from '../assets/nav/saved-on.svg';
 import savedOff from '../assets/nav/saved-off.svg';
-import whimsOn from '../assets/nav/whims-on.svg';
 import whimsOff from '../assets/nav/whims-off.svg';
 import './shell.css';
 import './nav.css';
@@ -19,10 +16,10 @@ export type Route = 'today' | 'shelf' | 'paths' | 'history' | 'whims' | 'setting
 type TabId = 'today' | 'shelf' | 'whims';
 
 // The tab bar (Figma 139:2415): Stack, Saved, Whims (Paths was dropped).
-const TABS: { id: TabId; label: string; icon: string; on: string }[] = [
-  { id: 'today', label: 'My stack', icon: stackOff, on: stackOn },
-  { id: 'shelf', label: 'Saved', icon: savedOff, on: savedOn },
-  { id: 'whims', label: 'Whims', icon: whimsOff, on: whimsOn },
+const TABS: { id: TabId; label: string; icon: string }[] = [
+  { id: 'today', label: 'My stack', icon: stackOff },
+  { id: 'shelf', label: 'Saved', icon: savedOff },
+  { id: 'whims', label: 'Whims', icon: whimsOff },
 ];
 
 const tabFor = (r: Route): TabId | null => (r === 'history' ? 'shelf' : r === 'settings' || r === 'paths' ? null : r);
@@ -43,6 +40,16 @@ interface Props {
 
 export function Shell({ route, onNavigate, onLogOut, onDeleteAccount, onAbout, menu, onMenu: setMenu, hideTabs, children }: Props) {
   const current = tabFor(route);
+  // which way the fill is travelling, so its front edge can lead and its back edge follow
+  const tabIndex = TABS.findIndex((t) => t.id === current);
+  const lastTab = useRef(tabIndex);
+  const lastDir = useRef<'left' | 'right'>('right');
+  const tabDir: 'left' | 'right' =
+    tabIndex >= 0 && lastTab.current >= 0 && tabIndex !== lastTab.current ? (tabIndex > lastTab.current ? 'right' : 'left') : lastDir.current;
+  useEffect(() => {
+    lastDir.current = tabDir;
+    if (tabIndex >= 0) lastTab.current = tabIndex;
+  }, [tabIndex, tabDir]);
   const menuBtn = useRef<HTMLButtonElement>(null);
   const firstItem = useRef<HTMLButtonElement>(null);
 
@@ -148,7 +155,11 @@ export function Shell({ route, onNavigate, onLogOut, onDeleteAccount, onAbout, m
       </main>
 
       <nav className={`tabbar${hideTabs ? ' tabbar-hidden' : ''}`} aria-label="Main">
-        {TABS.map(({ id, label, icon, on }) => (
+        {/* the dark fill behind the current tab; it flows to a new tab through the narrow necks between the pills */}
+        <span className="tab-track" aria-hidden="true">
+          {tabIndex >= 0 && <span className="tab-blob" data-dir={tabDir} style={{ ['--i' as string]: tabIndex }} />}
+        </span>
+        {TABS.map(({ id, label, icon }) => (
           <button
             key={id}
             className="tab"
@@ -156,7 +167,7 @@ export function Shell({ route, onNavigate, onLogOut, onDeleteAccount, onAbout, m
             aria-label={label}
             onClick={() => onNavigate(id)}
           >
-            <img className="tab-icon" src={current === id ? on : icon} alt="" />
+            <img className="tab-icon" src={icon} alt="" />
           </button>
         ))}
       </nav>
