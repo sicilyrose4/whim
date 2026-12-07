@@ -5,7 +5,7 @@ import plusIcon from '../assets/light/plus.svg';
 import openIcon from '../assets/saved/open.svg';
 import { useApp } from '../lib/state';
 import { getItem, hasRealUrl } from '../lib/library';
-import { markOpened } from '../lib/actions';
+import { markOpened, pickUpUrl } from '../lib/actions';
 import arrowSmall from '../assets/brand/arrow-small.svg';
 import { ItemSheet } from '../components/ItemSheet';
 import { Dropdown } from '../components/Dropdown';
@@ -117,7 +117,7 @@ export function Shelf({ onGoToday, onSaveLink }: { onGoToday: () => void; onSave
           <ul className="tiles" aria-label="In progress">
             {inProgress.map((item) => (
               <li key={item.id} className="tiles-li">
-                <Tile item={item} flat onOpen={() => setOpenId(item.id)} onLink={() => openLink(item)} />
+                <Tile item={item} flat stopAt={state.saved.find((s) => s.itemId === item.id)?.stopAt} onOpen={() => setOpenId(item.id)} onLink={() => openLink(item)} />
               </li>
             ))}
           </ul>
@@ -167,7 +167,7 @@ function tintOf(item: ContentItem) {
 }
 
 /** A Saved tile: tap it for the piece's page; the little ↗ opens the link straight away. */
-export function Tile({ item, onOpen, onLink, flat = false }: { item: ContentItem; onOpen: () => void; onLink?: () => void; flat?: boolean }) {
+export function Tile({ item, onOpen, onLink, flat = false, stopAt }: { item: ContentItem; onOpen: () => void; onLink?: () => void; flat?: boolean; stopAt?: string }) {
   return (
     <div className={`tile ${flat ? 'is-flat' : toneOf(item)}`} style={flat ? { background: tintOf(item) } : undefined}>
       <button className="tile-main" onClick={onOpen} aria-label={`${item.title}, ${item.creator}`} />
@@ -190,6 +190,16 @@ export function Tile({ item, onOpen, onLink, flat = false }: { item: ContentItem
         <p className="tile-title">{item.title}</p>
         <p className="tile-by">{item.creator}</p>
       </div>
+      {stopAt && (
+        <>
+          <p className="tile-stop" aria-label={`You stopped at: ${stopAt}`}>…{stopAt}</p>
+          {hasRealUrl(item) && (
+            <a className="tile-pick" href={pickUpUrl(item.url, stopAt)} target="_blank" rel="noopener noreferrer" onClick={onLink}>
+              Pick up here <img src={openIcon} width={8.15} height={8.15} alt="" />
+            </a>
+          )}
+        </>
+      )}
     </div>
   );
 }

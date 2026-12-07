@@ -84,11 +84,18 @@ export const finishItem = (day: number, id: string, note?: string) => (s: AppSta
   );
 
 /** "Not yet" — keep it for later on the Shelf. */
-export const notFinishedYet = (day: number, id: string) => (s: AppState): AppState => {
+export const notFinishedYet = (day: number, id: string, stopAt?: string) => (s: AppState): AppState => {
   const base = { ...s, pendingFinish: null };
+  // a new last line replaces the old one; skipping keeps whatever was saved before
+  const line = stopAt?.trim().replace(/^["“”'‘’]+|["“”'‘’]+$/g, '').trim() || base.saved.find((x) => x.itemId === id)?.stopAt;
   // it goes to In progress on Saved, at the top
-  return { ...base, saved: [{ itemId: id, savedDay: day, started: true }, ...base.saved.filter((x) => x.itemId !== id)] };
+  return { ...base, saved: [{ itemId: id, savedDay: day, started: true, ...(line ? { stopAt: line } : {}) }, ...base.saved.filter((x) => x.itemId !== id)] };
 };
+
+/** The piece's link, set to scroll to and highlight the line you stopped at (a text fragment: Chrome, Edge, Safari;
+ *  other browsers open the page at the top). */
+export const pickUpUrl = (url: string, line: string) =>
+  `${url}${url.includes('#') ? '' : '#'}:~:text=${encodeURIComponent(line).replace(/-/g, '%2D')}`;
 
 export const setTimeBudget = (t: TimeBudget | null) => (s: AppState): AppState => ({ ...s, timeBudget: t });
 

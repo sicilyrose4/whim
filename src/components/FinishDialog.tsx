@@ -3,6 +3,7 @@ import { useApp } from '../lib/state';
 import { getItem } from '../lib/library';
 import { finishItem, markOpened, notFinishedYet, setNote as setItemNote } from '../lib/actions';
 import { Reactions } from './Reactions';
+import { kindOf } from './FormatIcon';
 import type { AppState, ContentItem } from '../lib/types';
 
 /** Open the finish sheet straight at the note step (used by "Mark finished"). */
@@ -20,8 +21,9 @@ export function FinishDialog() {
   const { state, day, dispatch } = useApp();
   const pending = state.pendingFinish ? getItem(state.pendingFinish) : undefined;
   const [show, setShow] = useState(false);
-  const [step, setStep] = useState<'ask' | 'note'>('ask');
+  const [step, setStep] = useState<'ask' | 'note' | 'stop'>('ask');
   const [note, setNote] = useState('');
+  const [stopAt, setStopAt] = useState('');
   const left = useRef(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const mountedWithPending = useRef(!!state.pendingFinish);
@@ -85,6 +87,7 @@ export function FinishDialog() {
     if (!d) return;
     if (show && !d.open) {
       setNote('');
+      setStopAt('');
       if (direct.current) finished();
       else setStep('ask');
       direct.current = false;
@@ -103,7 +106,14 @@ export function FinishDialog() {
   };
   const notYet = () => {
     if (held) return close(); // already finished: just close
+    // something you read: ask where you stopped first, so Saved can take you back to that line
+    const k = kindOf(item);
+    if (step === 'ask' && (k === 'article' || k === 'book')) return setStep('stop');
     dispatch({ type: 'update', fn: notFinishedYet(day, item.id) });
+    close();
+  };
+  const savePlace = (line: string) => {
+    dispatch({ type: 'update', fn: notFinishedYet(day, item.id, line) });
     close();
   };
   const done = () => {
@@ -121,7 +131,40 @@ export function FinishDialog() {
         notYet();
       }}
     >
-      {step === 'ask' ? (
+      {step === 'stop' ? (
+        <div className="sheet-body">
+          <p className="meta">Saved for later · {item.title}</p>
+          <h2 id="finish-h" className="sheet-h">Where did you stop?</h2>
+          <form
+            className="finish-note-form"
+            onSubmit={(e) => {
+              e.preventDefault();
+              savePlace(stopAt);
+            }}
+          >
+            <label htmlFor="finish-stop" className="finish-note-label">
+              Paste or type the last line you read <span className="muted">(optional)</span>
+            </label>
+            <textarea
+              id="finish-stop"
+              className="sheet-note"
+              rows={3}
+              value={stopAt}
+              onChange={(e) => setStopAt(e.target.value)}
+              placeholder="Copy a sentence from the page and paste it here"
+              autoFocus
+            />
+            <div className="sheet-actions">
+              <button type="submit" className="btn btn-primary">
+                Save my place
+              </button>
+              <button type="button" className="btn btn-ghost" onClick={() => savePlace('')}>
+                Skip
+              </button>
+            </div>
+          </form>
+        </div>
+      ) : step === 'ask' ? (
         <div className="sheet-body">
           <p className="meta">Welcome back</p>
           <h2 id="finish-h" className="sheet-h">

@@ -360,3 +360,39 @@ body:has(.shelf) { background: #f4ede9; }
   line-height: 21px;
   color: #1d1c1b;
 }
+
+/* the line you stopped at, and a button that opens the piece scrolled to it */
+.shelf .tile-stop {
+  position: relative;
+  margin: 10px 0 0;
+  padding-left: 8px;
+  border-left: 2px solid #1d1c1b;
+  font-family: 'Onest', var(--font-body);
+  font-size: 12px;
+  line-height: 17px;
+  font-style: italic;
+  color: #1d1c1b;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  pointer-events: none;
+}
+.shelf .tile-pick {
+  position: relative; /* above the tile's own button */
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #1d1c1b;
+  color: #f4ede9;
+  font-family: 'Onest', var(--font-body);
+  font-size: 12px;
+  line-height: 16px;
+  text-decoration: none;
+}
+.shelf .tile-pick img { filter: invert(1); }
+.shelf .tile-pick:hover { background: #2b2927; }
