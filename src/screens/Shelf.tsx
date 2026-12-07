@@ -1,3 +1,4 @@
+import TINTS from '../data/tints.json';
 import { useMemo, useState } from 'react';
 import { Check } from 'lucide-react';
 import plusIcon from '../assets/light/plus.svg';
@@ -152,17 +153,23 @@ export function Shelf({ onGoToday, onSaveLink }: { onGoToday: () => void; onSave
   );
 }
 
-/** one of Figma's three flat tile colours (250:2430: grey, sage, lilac), fixed per piece */
-function tintOf(id: string) {
-  let n = 0;
-  for (const c of id) n = (n * 31 + c.charCodeAt(0)) >>> 0;
-  return n % 3;
+/** the tile's colour: its picture's main hue at the pale tone of Figma's tiles (250:2430: sage #D8DAC1,
+ *  lilac #DDCBDE); a piece with no colourful picture keeps Figma's grey #D6D6D6 */
+function tintOf(item: ContentItem) {
+  const hex = (TINTS as Record<string, string>)[item.id] ?? item.pictureAccent;
+  const m = hex && /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex);
+  if (!m) return '#d6d6d6';
+  const [r, g, b] = [m[1], m[2], m[3]].map((x) => parseInt(x, 16) / 255);
+  const max = Math.max(r, g, b), d = max - Math.min(r, g, b);
+  if (d < 0.04) return '#d6d6d6';
+  const h = max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return `hsl(${Math.round(h * 60)} 26% 81%)`;
 }
 
 /** A Saved tile: tap it for the piece's page; the little ↗ opens the link straight away. */
 export function Tile({ item, onOpen, onLink, flat = false }: { item: ContentItem; onOpen: () => void; onLink?: () => void; flat?: boolean }) {
   return (
-    <div className={`tile ${flat ? `is-flat tint-${tintOf(item.id)}` : toneOf(item)}`}>
+    <div className={`tile ${flat ? 'is-flat' : toneOf(item)}`} style={flat ? { background: tintOf(item) } : undefined}>
       <button className="tile-main" onClick={onOpen} aria-label={`${item.title}, ${item.creator}`} />
       <div className="tile-top" aria-hidden="true">
         <FormatIcon item={item} />

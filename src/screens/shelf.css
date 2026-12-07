@@ -339,8 +339,6 @@ body:has(.shelf) { background: #f4ede9; }
   background: #d6d6d6;
   color: #1d1c1b;
 }
-.shelf .tile.is-flat.tint-1 { background: #d8dac1; }
-.shelf .tile.is-flat.tint-2 { background: #ddcbde; }
 .shelf .tile.is-flat .tile-main:hover { background: rgba(255, 255, 255, 0.14); }
 .shelf .tile.is-flat .tile-top { height: 18px; }
 .shelf .tile.is-flat .tile-link:hover { background: rgba(255, 255, 255, 0.35); }
