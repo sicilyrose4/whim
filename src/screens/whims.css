@@ -1,16 +1,21 @@
 /* ───────── Whims: same tiles as Saved ───────── */
 
 .whims-h {
-  font-size: 38.18px;
-  line-height: 42px;
-  letter-spacing: -0.38px;
-  color: var(--charcoal);
+  /* the page title, as on Saved and My stack: small Hepta Slab in the middle */
+  font-family: 'Hepta Slab', var(--font-display);
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 28px;
+  letter-spacing: 0;
+  text-align: center;
+  color: #1d1c1b;
 }
 
 .whims-sub {
-  margin-top: 10px;
+  margin-top: 28px;
   font-size: 15px;
-  color: var(--bark);
+  line-height: 23.3px;
+  color: #1d1c1b;
 }
 
 .whims-catch {
@@ -32,7 +37,7 @@
   font-weight: 500;
   line-height: 28px;
   letter-spacing: -0.24px;
-  color: var(--charcoal);
+  color: #1d1c1b;
   text-wrap: balance;
 }
 
