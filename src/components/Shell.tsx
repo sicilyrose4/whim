@@ -25,6 +25,10 @@ const TABS: { id: TabId; label: string; icon: string; on: string }[] = [
   { id: 'whims', label: 'Whims', icon: whimsOff, on: whimsOn },
 ];
 
+// tabs sit 90px apart; the sage pill is 73 wide, 7.5px in from its tab's edge
+const TAB_STEP = 90;
+const DOT_X = 7.5;
+
 // the bar's outline (Figma 270:2882): three bulbs joined by narrow necks, 268×48
 export const TABBAR_PATH =
   'M66.72 0C75.21 0 82.67 4.41 86.93 11.05C88.01 12.73 91.46 12.73 92.53 11.05C96.8 4.41 104.26 0 112.74 0H155.47C163.95 0 171.41 4.4 175.68 11.05C176.74 12.7 180.01 12.7 181.07 11.05C185.34 4.4 192.79 0 201.28 0H244C257.25 0 268 10.75 268 24C268 37.25 257.25 48 244 48H201.28C192.79 48 185.34 43.6 181.07 36.95C180.01 35.3 176.74 35.3 175.68 36.95C171.41 43.6 163.95 48 155.47 48H112.74C104.26 48 96.8 43.59 92.53 36.95C91.46 35.27 88.01 35.27 86.93 36.95C82.67 43.59 75.21 48 66.72 48H24C10.75 48 0 37.25 0 24C0 10.75 10.75 0 24 0H66.72Z';
@@ -47,16 +51,36 @@ interface Props {
 
 export function Shell({ route, onNavigate, onLogOut, onDeleteAccount, onAbout, menu, onMenu: setMenu, hideTabs, children }: Props) {
   const current = tabFor(route);
-  // which way the fill is travelling, so its front edge can lead and its back edge follow
+  // the sage fill behind the current tab: two soft dots blended into one liquid shape (the goo filter below). Changing
+  // tabs, the front dot sets off first and the back one follows, so a thin waist stretches between them; each dot
+  // shrinks as it passes a neck, so the fill never touches the bar's outline
   const tabIndex = TABS.findIndex((t) => t.id === current);
   const lastTab = useRef(tabIndex);
-  const lastDir = useRef<'left' | 'right'>('right');
-  const tabDir: 'left' | 'right' =
-    tabIndex >= 0 && lastTab.current >= 0 && tabIndex !== lastTab.current ? (tabIndex > lastTab.current ? 'right' : 'left') : lastDir.current;
+  const leadDot = useRef<HTMLSpanElement>(null);
+  const trailDot = useRef<HTMLSpanElement>(null);
   useEffect(() => {
-    lastDir.current = tabDir;
+    const from = lastTab.current;
     if (tabIndex >= 0) lastTab.current = tabIndex;
-  }, [tabIndex, tabDir]);
+    if (from < 0 || tabIndex < 0 || from === tabIndex) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const x = (i: number) => i * TAB_STEP + DOT_X;
+    const d = Math.abs(tabIndex - from);
+    const at = (f: number) => x(from) + (x(tabIndex) - x(from)) * f;
+    const frames: Keyframe[] = [{ offset: 0, transform: `translateX(${x(from)}px) scale(1)` }];
+    for (let m = 0; m < d; m++) {
+      const f = (m + 0.5) / d; // crossing a neck: small enough to slip through it
+      frames.push({ offset: f, transform: `translateX(${at(f)}px) scale(0.42, 0.5)` });
+      if (m < d - 1) frames.push({ offset: (m + 1) / d, transform: `translateX(${at((m + 1) / d)}px) scale(0.8)` });
+    }
+    frames.push({ offset: 1, transform: `translateX(${x(tabIndex)}px) scale(1)` });
+    const timing = { duration: 380 + 120 * (d - 1), easing: 'cubic-bezier(0.55, 0, 0.3, 1)', fill: 'backwards' as const };
+    const a1 = leadDot.current?.animate(frames, timing);
+    const a2 = trailDot.current?.animate(frames, { ...timing, delay: 120 });
+    return () => {
+      a1?.cancel();
+      a2?.cancel();
+    };
+  }, [tabIndex]);
   const menuBtn = useRef<HTMLButtonElement>(null);
   const firstItem = useRef<HTMLButtonElement>(null);
 
@@ -165,9 +189,17 @@ export function Shell({ route, onNavigate, onLogOut, onDeleteAccount, onAbout, m
         <svg className="tab-shape" viewBox="0 0 268 48" width="268" height="48" aria-hidden="true">
           <path d={TABBAR_PATH} />
         </svg>
-        {/* the sage fill behind the current tab; it flows to a new tab, squeezing through the narrow necks */}
-        <span className="tab-track" aria-hidden="true">
-          {tabIndex >= 0 && <span className="tab-blob" data-dir={tabDir} style={{ ['--i' as string]: tabIndex }} />}
+        <svg className="tab-goo-defs" width="0" height="0" aria-hidden="true">
+          <filter id="tab-goo">
+            <feGaussianBlur in="SourceGraphic" stdDeviation="5" result="soft" />
+            <feColorMatrix in="soft" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -10" />
+          </filter>
+        </svg>
+        <span className="tab-goo" aria-hidden="true">
+          {tabIndex >= 0 &&
+            [leadDot, trailDot].map((r, k) => (
+              <span key={k} ref={r} className="tab-dot" style={{ transform: `translateX(${tabIndex * TAB_STEP + DOT_X}px)` }} />
+            ))}
         </span>
         {TABS.map(({ id, label, icon, on }, i) => (
           <button
