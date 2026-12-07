@@ -349,7 +349,9 @@ body:has(.shelf) { background: #f4ede9; }
   font-size: 21px;
   line-height: 23px;
   letter-spacing: -0.38px;
-  -webkit-line-clamp: 4;
+  display: block; /* the whole title, so each tile is as tall as its title needs (Figma 250:2430) */
+  -webkit-line-clamp: unset;
+  overflow: visible;
   hyphens: manual;
 }
 .shelf .tile.is-flat .tile-by {
