@@ -396,3 +396,4 @@ body:has(.shelf) { background: #f4ede9; }
 }
 .shelf .tile-pick img { filter: invert(1); }
 .shelf .tile-pick:hover { background: #2b2927; }
+.shelf .tile-stop.is-time { font-style: normal; font-variant-numeric: tabular-nums; }

@@ -97,6 +97,29 @@ export const notFinishedYet = (day: number, id: string, stopAt?: string) => (s: 
 export const pickUpUrl = (url: string, line: string) =>
   `${url}${url.includes('#') ? '' : '#'}:~:text=${encodeURIComponent(line).replace(/-/g, '%2D')}`;
 
+/** "23:10" or "1:02:45" → seconds; anything else → null */
+export const parseStamp = (t: string): number | null => {
+  const m = /^\s*(?:(\d{1,2}):)?(\d{1,3}):([0-5]\d)\s*$/.exec(t);
+  if (!m) return null;
+  return (Number(m[1] ?? 0) * 60 + Number(m[2])) * 60 + Number(m[3]);
+};
+
+/** A video or podcast link set to start at the time you stopped, where the site allows it (YouTube); other players
+ *  (Apple Podcasts and the rest) can't be opened at a time, so they open as usual and the tile shows the time. */
+export const pickUpAtUrl = (url: string, stamp: string): { url: string; jumps: boolean } => {
+  const s = parseStamp(stamp);
+  try {
+    const u = new URL(url);
+    if (s != null && /(^|\.)(youtube\.com|youtu\.be)$/.test(u.hostname)) {
+      u.searchParams.set('t', `${s}s`);
+      return { url: u.toString(), jumps: true };
+    }
+  } catch {
+    /* not a full link: open it as it is */
+  }
+  return { url, jumps: false };
+};
+
 export const setTimeBudget = (t: TimeBudget | null) => (s: AppState): AppState => ({ ...s, timeBudget: t });
 
 export const toggleFormat = (f: Format | 'all') => (s: AppState): AppState => {

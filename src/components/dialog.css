@@ -426,3 +426,7 @@
   min-height: 44px;
   padding-right: 52px;
 }
+
+/* the time you stopped at (videos, podcasts): one short line */
+.sheet-stamp { width: 8em; min-height: 0; height: 48px; resize: none; font-variant-numeric: tabular-nums; }
+.sheet-stamp-err { margin: 6px 0 0; font-size: 13px; color: var(--no, #b8553f); }

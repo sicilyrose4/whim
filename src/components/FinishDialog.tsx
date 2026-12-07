@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useApp } from '../lib/state';
 import { getItem } from '../lib/library';
-import { finishItem, markOpened, notFinishedYet, setNote as setItemNote } from '../lib/actions';
+import { finishItem, markOpened, notFinishedYet, parseStamp, setNote as setItemNote } from '../lib/actions';
 import { Reactions } from './Reactions';
 import { kindOf } from './FormatIcon';
 import type { AppState, ContentItem } from '../lib/types';
@@ -24,6 +24,7 @@ export function FinishDialog() {
   const [step, setStep] = useState<'ask' | 'note' | 'stop'>('ask');
   const [note, setNote] = useState('');
   const [stopAt, setStopAt] = useState('');
+  const [stampError, setStampError] = useState(false);
   const left = useRef(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const mountedWithPending = useRef(!!state.pendingFinish);
@@ -88,6 +89,7 @@ export function FinishDialog() {
     if (show && !d.open) {
       setNote('');
       setStopAt('');
+      setStampError(false);
       if (direct.current) finished();
       else setStep('ask');
       direct.current = false;
@@ -107,12 +109,14 @@ export function FinishDialog() {
   const notYet = () => {
     if (held) return close(); // already finished: just close
     // something you read: ask where you stopped first, so Saved can take you back to that line
-    const k = kindOf(item);
-    if (step === 'ask' && (k === 'article' || k === 'book')) return setStep('stop');
+    // (a line for things you read, a time for videos and podcasts)
+    if (step === 'ask') return setStep('stop');
     dispatch({ type: 'update', fn: notFinishedYet(day, item.id) });
     close();
   };
+  const timed = kindOf(item) === 'video' || kindOf(item) === 'audio';
   const savePlace = (line: string) => {
+    if (timed && line.trim() && parseStamp(line) == null) return setStampError(true);
     dispatch({ type: 'update', fn: notFinishedYet(day, item.id, line) });
     close();
   };
@@ -142,18 +146,48 @@ export function FinishDialog() {
               savePlace(stopAt);
             }}
           >
-            <label htmlFor="finish-stop" className="finish-note-label">
-              Paste or type the last line you read <span className="muted">(optional)</span>
-            </label>
-            <textarea
-              id="finish-stop"
-              className="sheet-note"
-              rows={3}
-              value={stopAt}
-              onChange={(e) => setStopAt(e.target.value)}
-              placeholder="Copy a sentence from the page and paste it here"
-              autoFocus
-            />
+            {timed ? (
+              <>
+                <label htmlFor="finish-stop" className="finish-note-label">
+                  The time you stopped at <span className="muted">(optional)</span>
+                </label>
+                <input
+                  id="finish-stop"
+                  className="sheet-note sheet-stamp"
+                  inputMode="numeric"
+                  autoComplete="off"
+                  value={stopAt}
+                  onChange={(e) => {
+                    setStopAt(e.target.value);
+                    setStampError(false);
+                  }}
+                  placeholder="23:10"
+                  aria-invalid={stampError}
+                  aria-describedby={stampError ? 'finish-stop-err' : undefined}
+                  autoFocus
+                />
+                {stampError && (
+                  <p id="finish-stop-err" className="sheet-stamp-err" role="alert">
+                    Write it as minutes and seconds, like 23:10 or 1:02:45
+                  </p>
+                )}
+              </>
+            ) : (
+              <>
+                <label htmlFor="finish-stop" className="finish-note-label">
+                  Paste or type the last line you read <span className="muted">(optional)</span>
+                </label>
+                <textarea
+                  id="finish-stop"
+                  className="sheet-note"
+                  rows={3}
+                  value={stopAt}
+                  onChange={(e) => setStopAt(e.target.value)}
+                  placeholder="Copy a sentence from the page and paste it here"
+                  autoFocus
+                />
+              </>
+            )}
             <div className="sheet-actions">
               <button type="submit" className="btn btn-primary">
                 Save my place

@@ -5,7 +5,7 @@ import plusIcon from '../assets/light/plus.svg';
 import openIcon from '../assets/saved/open.svg';
 import { useApp } from '../lib/state';
 import { getItem, hasRealUrl } from '../lib/library';
-import { markOpened, pickUpUrl } from '../lib/actions';
+import { markOpened, pickUpAtUrl, pickUpUrl } from '../lib/actions';
 import arrowSmall from '../assets/brand/arrow-small.svg';
 import { ItemSheet } from '../components/ItemSheet';
 import { Dropdown } from '../components/Dropdown';
@@ -190,16 +190,24 @@ export function Tile({ item, onOpen, onLink, flat = false, stopAt }: { item: Con
         <p className="tile-title">{item.title}</p>
         <p className="tile-by">{item.creator}</p>
       </div>
-      {stopAt && (
-        <>
-          <p className="tile-stop" aria-label={`You stopped at: ${stopAt}`}>…{stopAt}</p>
-          {hasRealUrl(item) && (
-            <a className="tile-pick" href={pickUpUrl(item.url, stopAt)} target="_blank" rel="noopener noreferrer" onClick={onLink}>
-              Pick up here <img src={openIcon} width={8.15} height={8.15} alt="" />
-            </a>
-          )}
-        </>
-      )}
+      {stopAt && (() => {
+        const timed = kindOf(item) === 'video' || kindOf(item) === 'audio';
+        const at = timed ? pickUpAtUrl(item.url, stopAt) : { url: pickUpUrl(item.url, stopAt), jumps: true };
+        return (
+          <>
+            {timed ? (
+              <p className="tile-stop is-time">Stopped at {stopAt.trim()}</p>
+            ) : (
+              <p className="tile-stop" aria-label={`You stopped at: ${stopAt}`}>…{stopAt}</p>
+            )}
+            {hasRealUrl(item) && at.jumps && (
+              <a className="tile-pick" href={at.url} target="_blank" rel="noopener noreferrer" onClick={onLink}>
+                {timed ? `Pick up at ${stopAt.trim()}` : 'Pick up here'} <img src={openIcon} width={8.15} height={8.15} alt="" />
+              </a>
+            )}
+          </>
+        );
+      })()}
     </div>
   );
 }

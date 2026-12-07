@@ -38,7 +38,8 @@ export interface SavedEntry {
   savedDay: number;
   /** opened but not finished yet ("Not yet, save it for later"): shown under In progress */
   started?: boolean;
-  /** for a long read left unfinished: the last line you read, so "Pick up here" can jump back to it */
+  /** left unfinished: the last line you read (articles, books) or the time you stopped at, like "23:10" (videos,
+   *  podcasts), so "Pick up here" can take you back to it */
   stopAt?: string;
 }
 
