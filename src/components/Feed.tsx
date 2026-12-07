@@ -3,7 +3,6 @@ import {
   useLayoutEffect,
   useRef,
   useState,
-  type ComponentProps,
   type CSSProperties,
   type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent,
@@ -24,7 +23,7 @@ import type { AppState, ContentItem } from '../lib/types';
 import './feed.css';
 import './feed-moss.css'; // preview of the Figma 250:748 style; delete this line (and MossBackground) and set FIGMA_DECK to false to undo
 import { ShaderFill } from '@figma/expressive-components';
-import * as botanicalClouds from '../lib/custom-effects/botanicalClouds';
+import { cardShader, cloudShift } from '../lib/cardClouds';
 import swipeUp from '../assets/clouds/swipe-up.svg';
 import rayPass from '../assets/burst/ray-pass.svg';
 import raySave from '../assets/burst/ray-save.svg';
@@ -394,7 +393,6 @@ export function Feed() {
 
   return (
     <div className="feed-wrap">
-      <MossBackground accent={current?.pictureAccent} />
       <div
         ref={feed}
         className="feed"
@@ -583,6 +581,11 @@ function FeedPage({
       {...(isCurrent ? {} : { inert: '' })}
     >
       <div className="feed-card" ref={cardRef} style={swipeStyle(swipe)}>
+        {FIGMA_DECK && (
+          <div className="feed-clouds" style={{ ['--cloud-shift' as string]: `${cloudShift(item.id)}px` }} aria-hidden="true">
+            <ShaderFill shader={cardShader(item)} />
+          </div>
+        )}
         <p className="feed-reason">
           {reason.lead} {reason.value && <strong>{reason.value}</strong>}
         </p>
@@ -646,73 +649,6 @@ function FeedPage({
 
 /** the background behind the stack (Figma 250:923): Figma's "Botanical color clouds" shader, with its exact settings,
  *  except that the "soft aqua" clouds take a pale hint of the current picture's colour */
-type CloudShader = ComponentProps<typeof ShaderFill>['shader'];
-const FIGMA_AQUA = { r: 0.6297814846038818, g: 0.8196364045143127, b: 0.8133079409599304, a: 1 };
-
-/** a pale, gentle version of the picture's colour, blended with Figma's aqua so it stays a hint */
-function cloudTint(hex?: string) {
-  if (!hex) return FIGMA_AQUA;
-  const n = parseInt(hex.slice(1), 16);
-  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => v / 255);
-  const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2, d = max - min;
-  const sat = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
-  let h = 0;
-  if (d) h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
-  // back to rgb at a soft lightness and capped saturation
-  const S = Math.min(0.62, Math.max(0.3, sat)), L = 0.76;
-  const c = (1 - Math.abs(2 * L - 1)) * S, x = c * (1 - Math.abs(((h % 6) + 6) % 2 - 1)), m = L - c / 2;
-  const [pr, pg, pb] = h < 1 ? [c, x, 0] : h < 2 ? [x, c, 0] : h < 3 ? [0, c, x] : h < 4 ? [0, x, c] : h < 5 ? [x, 0, c] : [c, 0, x];
-  const mix = (t: number, f: number) => f * 0.25 + (t + m) * 0.75;
-  return { r: mix(pr, FIGMA_AQUA.r), g: mix(pg, FIGMA_AQUA.g), b: mix(pb, FIGMA_AQUA.b), a: 1 };
-}
-
-// one shader object per colour, kept, so the background never restarts while you drag
-const cloudShaders = new Map<string, CloudShader>();
-function cloudShader(hex?: string): CloudShader {
-  const key = hex ?? '';
-  let sh = cloudShaders.get(key);
-  if (!sh) {
-    sh = {
-      setup: botanicalClouds.setup,
-      render: botanicalClouds.render,
-      params: {
-        sage: { r: 0.6745098233222961, g: 0.7372549176216125, b: 0.6078431606292725, a: 1 },
-        paleLime: { r: 0.9014399647712708, g: 0.968017578125, b: 0.7017073035240173, a: 1 },
-        grainAmount: 0.38999998569488525,
-        leafGreen: { r: 0.511206328868866, g: 0.6744478940963745, b: 0.5139270424842834, a: 1 },
-        cloudScale: 0.8899999856948853,
-        softAqua: cloudTint(hex),
-        blendSoftness: 0.7699999809265137,
-        cloudDistortion: 0.6399999856948853,
-      },
-      manifest: botanicalClouds.manifest,
-    };
-    cloudShaders.set(key, sh);
-  }
-  return sh;
-}
-
-/** the new colour fades in over the old one (two layers), so changing cards never flashes */
-function MossBackground({ accent }: { accent?: string }) {
-  const key = accent ?? '';
-  const [layers, setLayers] = useState<{ key: string; n: number }[]>([{ key, n: 0 }]);
-  useEffect(() => {
-    setLayers((prev) => (prev[prev.length - 1].key === key ? prev : [...prev.slice(-1), { key, n: prev[prev.length - 1].n + 1 }]));
-  }, [key]);
-  useEffect(() => {
-    if (layers.length < 2) return;
-    const t = window.setTimeout(() => setLayers((prev) => prev.slice(-1)), 1200);
-    return () => window.clearTimeout(t);
-  }, [layers]);
-  return (
-    <div className="feed-moss-bg" aria-hidden="true">
-      {layers.map((l, i) => (
-        <ShaderFill key={l.n} className={`feed-moss-layer${i > 0 ? ' is-new' : ''}`} shader={cloudShader(l.key || undefined)} />
-      ))}
-    </div>
-  );
-}
-
 /** Keeps every card's words inside it: a title with a long word or many lines steps down in size until it
  *  fits beside the picture, and the description shows as many whole lines as the room above the button allows,
  *  ending in "…", instead of running under the button or being cut through the middle of a line. */
@@ -726,17 +662,17 @@ function useFitText(ref: React.RefObject<HTMLDivElement | null>, key: string) {
       const blurb = card.querySelector<HTMLElement>('.feed-blurb');
       const actions = card.querySelector<HTMLElement>('.feed-actions');
       if (title) {
-        // Onest 22/26 to start; a longer title steps down in size, whole words only, until all of it fits
-        // in three lines beside the picture (very long ones go on down to 18px and up to five lines)
-        let size = FIGMA_DECK ? 22 : parseFloat(getComputedStyle(title).fontSize);
+        // Onest Bold 32/32 to start (Figma 250:2724); a longer title steps down in size, whole words only, until all
+        // of it fits in three lines beside the picture (very long ones go on down to 14px and up to five lines)
+        let size = FIGMA_DECK ? 32 : parseFloat(getComputedStyle(title).fontSize);
         const set = () => {
           title.style.fontSize = `${size}px`;
-          title.style.lineHeight = `${Math.round((size * 26) / 22)}px`;
+          title.style.lineHeight = `${Math.round(size * (size > 26 ? 1 : 1.12))}px`;
         };
         set();
         const tooBig = (lines: number) =>
           title.scrollWidth > title.clientWidth + 1 || title.offsetHeight > lines * parseFloat(title.style.lineHeight) + 1;
-        while (size > 16 && tooBig(3)) { size -= 1; set(); }
+        while (size > 18 && tooBig(3)) { size -= 1; set(); }
         while (size > 14 && tooBig(5)) { size -= 1; set(); }
       }
       if (body && blurb && actions) {

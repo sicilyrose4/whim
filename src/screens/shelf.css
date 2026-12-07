@@ -272,12 +272,10 @@
   margin-top: 0;
 }
 
-/* ───────── Saved, dark (Figma 250:2430): near-black page, cream words, cloud-painted tiles in two loose columns ───────── */
-body:has(.shelf) { background: #1d1c1b; }
-.shell-shelf .topbar { background: #1d1c1b; }
-.shell-shelf .wordmark { content: url('../assets/saved/turtle-green.svg'); }
-.shell-shelf .topbar-menu { color: #f4ede9; }
-.shell-shelf .topbar-menu:hover { background: #3e3e3e; }
+/* ───────── Saved, light (Figma 250:2430 in 250:2863): cream page, near-black words, grey pill filters,
+   tiles painted with each piece's own clouds (the same ones as its card in the stack), in two loose columns ───────── */
+body:has(.shelf) { background: #f4ede9; }
+.shell-shelf .topbar { background: #f4ede9; }
 .shell-shelf .page { padding-top: calc(env(safe-area-inset-top) + 82px); }
 
 .shelf .shelf-h {
@@ -286,52 +284,49 @@ body:has(.shelf) { background: #1d1c1b; }
   font-size: 18px;
   line-height: 28px;
   letter-spacing: 0;
-  color: #f4ede9;
+  color: #1d1c1b;
 }
 .shelf .shelf-add {
   min-height: 28px;
   padding: 0;
   border: none;
   border-radius: 0;
-  color: #a2c094;
+  color: #1d1c1b;
   font-weight: 500;
   font-size: 15px;
   line-height: 23.3px;
 }
 .shelf .shelf-add:hover { background: none; text-decoration: underline; text-underline-offset: 3px; }
 
-/* filters: "I have" / "Show me" over dark grey pills */
 .shelf .shelf-filters { margin-top: 28px; gap: 20px; }
 .shelf .dd { gap: 3.5px; }
-.shelf .dd-label { font-size: 14px; line-height: 25.4px; color: #f4ede9; }
+.shelf .dd-label { font-size: 14px; line-height: 25.4px; color: #1d1c1b; }
 .shelf .dd-button {
   min-height: 31.4px;
   padding: 0 15px;
   border: none;
   border-radius: 15.7px;
-  background: #3e3e3e;
-  color: #d3ccc7;
+  background: #e0e0e0;
+  color: #1d1c1b;
   font-size: 16px;
   line-height: 25.4px;
 }
-.shelf .dd-chevron { content: url('../assets/saved/chevron.svg'); width: 12.8px; height: 7.3px; }
-.shelf .dd-button[aria-expanded='true'] { box-shadow: inset 0 0 0 1px #d3ccc7; }
-.shelf .dd-menu { border-color: #3e3e3e; background: #2b2a29; box-shadow: 0 16px 32px -16px rgba(0, 0, 0, 0.6); }
-.shelf .dd-option { color: #d3ccc7; }
-.shelf .dd-option.is-active { background: rgba(244, 237, 233, 0.08); }
+.shelf .dd-chevron { content: url('../assets/light/chevron.svg'); width: 12.8px; height: 7.3px; }
+.shelf .dd-button[aria-expanded='true'] { box-shadow: inset 0 0 0 1px #1d1c1b; }
+.shelf .dd-menu { border-color: #e0e0e0; background: #f4ede9; }
+.shelf .dd-option { color: #1d1c1b; }
+.shelf .dd-option.is-active { background: #e0e0e0; }
 
-/* section labels: In progress, Finished */
 .shelf .done-h {
   font-size: 14px;
   font-weight: 500;
   line-height: 15.4px;
   letter-spacing: 0.56px;
-  color: #f4ede9;
+  color: #1d1c1b;
 }
 .shelf .shelf-progress { margin-top: 68px; }
 .shelf .shelf-progress .done-h { margin-bottom: 16.4px; }
 
-/* tiles: two loose columns, each tile as tall as its words */
 .shelf .tiles { display: block; columns: 2; column-gap: 22px; margin-top: 68px; }
 .shelf .shelf-progress .tiles { margin-top: 0; }
 .shelf .tiles-li { break-inside: avoid; margin-bottom: 21px; }
@@ -345,14 +340,14 @@ body:has(.shelf) { background: #1d1c1b; }
   background: #1d1c1b;
   color: #1d1c1b;
 }
+/* the clouds box, oversized as in Figma and shifted per piece so each tile shows its own part of the clouds */
 .shelf .tile-clouds {
   position: absolute;
   z-index: -1;
-  left: 50%;
-  top: 50%;
+  left: -25px;
+  top: calc(-64px - var(--cloud-shift, 0px));
   width: 216px;
-  height: max(189px, calc(100% + 126px));
-  transform: translate(calc(-50% + 3px), calc(-50% - 1px));
+  height: calc(100% + 128px + var(--cloud-shift, 0px));
   pointer-events: none;
 }
 .shelf .tile.is-clouds .tile-main:hover { background: rgba(255, 255, 255, 0.14); }
@@ -374,12 +369,3 @@ body:has(.shelf) { background: #1d1c1b; }
   line-height: 21px;
   color: #1d1c1b;
 }
-
-/* finished rows and the empty state, readable on the dark page */
-.shelf .done-row { color: #f4ede9; border-bottom-color: rgba(244, 237, 233, 0.12); }
-.shelf .done-by, .shelf .done-when { color: #969696; }
-.shelf .done-check { color: #a2c094; }
-.shelf .done-icon { filter: invert(1); opacity: 0.6; }
-.shelf .shelf-empty-h { color: #f4ede9; }
-.shelf .shelf-empty .muted { color: #969696; }
-.shelf .shelf-empty .btn-ghost { color: #f4ede9; border-color: #f4ede9; }

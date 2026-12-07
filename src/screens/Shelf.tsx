@@ -1,8 +1,8 @@
-import { useMemo, useState, type ComponentProps } from 'react';
+import { useMemo, useState } from 'react';
 import { Check } from 'lucide-react';
 import { ShaderFill } from '@figma/expressive-components';
-import * as stillClouds from '../lib/custom-effects/botanicalCloudsStill';
-import plusIcon from '../assets/saved/plus.svg';
+import { cardShader, cloudShift } from '../lib/cardClouds';
+import plusIcon from '../assets/light/plus.svg';
 import openIcon from '../assets/saved/open.svg';
 import { useApp } from '../lib/state';
 import { getItem, hasRealUrl } from '../lib/library';
@@ -159,8 +159,8 @@ export function Tile({ item, onOpen, onLink, clouds = false }: { item: ContentIt
   return (
     <div className={`tile ${clouds ? 'is-clouds' : toneOf(item)}`}>
       {clouds && (
-        <div className="tile-clouds" data-palette={paletteOf(item.id)}>
-          <ShaderFill shader={tileShaders[paletteOf(item.id)]} />
+        <div className="tile-clouds" style={{ ['--cloud-shift' as string]: `${cloudShift(item.id)}px` }}>
+          <ShaderFill shader={cardShader(item) /* the same clouds as this piece's card in the stack */} />
         </div>
       )}
       <button className="tile-main" onClick={onOpen} aria-label={`${item.title}, ${item.creator}`} />
@@ -187,24 +187,3 @@ export function Tile({ item, onOpen, onLink, clouds = false }: { item: ContentIt
   );
 }
 
-// The Saved tiles' colour clouds (Figma 250:2430): three palettes from the design, each piece keeps the same one
-type Shader = ComponentProps<typeof ShaderFill>['shader'];
-const c = (r: number, g: number, b: number) => ({ r, g, b, a: 1 });
-const PALETTES = [
-  { sage: c(0.6745098233222961, 0.7372549176216125, 0.6078431606292725), paleLime: c(0.9014399647712708, 0.968017578125, 0.7017073035240173), leafGreen: c(0.511206328868866, 0.6744478940963745, 0.5139270424842834), softAqua: c(0.6297814846038818, 0.8196364045143127, 0.8133079409599304) },
-  { sage: c(0.8942495584487915, 0.7908250689506531, 0.5064077973365784), paleLime: c(0.9014399647712708, 0.968017578125, 0.7017073035240173), leafGreen: c(0.5329718589782715, 0.6744478940963745, 0.511206328868866), softAqua: c(0.5059768557548523, 0.8868126273155212, 0.8741182088851929) },
-  { sage: c(0.5785132646560669, 0.47169214487075806, 0.848707914352417), paleLime: c(0.44591888785362244, 0.6263325214385986, 0.83251953125), leafGreen: c(0.9212928414344788, 0.9422813653945923, 1), softAqua: c(0.9242600798606873, 0.6314018368721008, 0.9242600798606873) },
-];
-const tileShaders = PALETTES.map(
-  (p): Shader => ({
-    setup: stillClouds.setup,
-    render: stillClouds.render,
-    params: { ...p, grainAmount: 0.38999998569488525, cloudScale: 0.8899999856948853, blendSoftness: 0.7699999809265137, cloudDistortion: 0.6399999856948853 },
-    manifest: stillClouds.manifest,
-  }),
-);
-function paletteOf(id: string): number {
-  let h = 0;
-  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) | 0;
-  return Math.abs(h) % tileShaders.length;
-}
