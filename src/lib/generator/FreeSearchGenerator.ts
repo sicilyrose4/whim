@@ -84,7 +84,11 @@ async function subjectContext(query: string): Promise<Context> {
       `https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrsearch=${q(core)}&gsrlimit=1` +
         `&prop=extracts&exintro=1&explaintext=1&exsentences=6`,
     );
-    const text = Object.values(data.query?.pages ?? {}).map((p) => p.extract ?? '').join(' ').toLowerCase();
+    const pages = Object.values(data.query?.pages ?? {});
+    // the article has to be about the subject itself: "makeup industry" landed on one makeup brand, whose words
+    // (its founder, its city) then threw out good episodes about the industry
+    if (!pages.some((p) => coreTerms(query).some((w) => hasWord(p.title, w)))) return null;
+    const text = pages.map((p) => p.extract ?? '').join(' ').toLowerCase();
     // the asked words themselves (in any form) aren't evidence: "tortoise" in a pun title isn't context
     const stem = (w: string) => w.replace(/s$/, '');
     const asked = new Set(searchTerms(query).split(' ').flatMap((w) => [w, stem(w), w.replace(/es$/, '')]));
@@ -564,10 +568,11 @@ let blocked = new Set<string>();
 
 /** Search every source the person's formats allow, in parallel. Lists keep each source's own ranking.
  *  Wikipedia comes back separately: it only fills in when the main sources come up short. */
-async function searchAll(query: string, state: AppState): Promise<{ main: ContentItem[][]; extra: ContentItem[] }> {
+async function searchAll(query: string, state: AppState): Promise<{ main: ContentItem[][]; extra: ContentItem[]; older: ContentItem[][] }> {
   const why = `Because you wondered: ${query.trim()}`;
   const skip = new Set([...state.notInterested, ...state.finished.map((f) => f.itemId)]);
-  const keep = (items: ContentItem[]) => items.filter((i) => !skip.has(i.id) && fitsAge(i, state.maxAge));
+  const fresh = (items: ContentItem[]) => items.filter((i) => !skip.has(i.id));
+  const keep = (items: ContentItem[]) => fresh(items).filter((i) => fitsAge(i, state.maxAge));
   blocked = new Set(state.blockedSources ?? []);
   const open = SOURCES.filter((s) => s.ids.some((id) => !blocked.has(id)));
   const picked = open.filter((s) => s.format.some((f) => state.formats.includes(f)));
@@ -581,6 +586,8 @@ async function searchAll(query: string, state: AppState): Promise<{ main: Conten
   return {
     main: results.map((r) => (r.status === 'fulfilled' ? keep(r.value) : [])),
     extra: wiki.status === 'fulfilled' ? keep(wiki.value) : [],
+    // older than How recent allows: a whim is a question, so when nothing new answers it the best older pieces do
+    older: results.map((r) => (r.status === 'fulfilled' ? fresh(r.value).filter((i) => !fitsAge(i, state.maxAge)) : [])),
   };
 }
 
@@ -676,9 +683,12 @@ export class FreeSearchGenerator implements ContentGenerator {
 
   async answerWhim(text: string, state: AppState): Promise<string[]> {
     try {
-      const { main, extra } = await searchAll(text, state);
+      const { main, extra, older } = await searchAll(text, state);
       const picks = interleave(main, 3);
       for (const i of extra) if (picks.length < 3) picks.push(i);
+      // recent first; if How recent leaves too few, the newest of the older matches fill in (closest to what you set)
+      const when = (i: ContentItem) => (i.date ? Date.parse(i.date) : i.year ? Date.UTC(i.year, 0) : 0);
+      if (picks.length < 3) for (const i of interleave(older.map((l) => [...l].sort((a, b) => when(b) - when(a))), 3 - picks.length)) picks.push(i);
       if (picks.length) {
         rememberFound(picks);
         const ids = picks.map((i) => i.id);
