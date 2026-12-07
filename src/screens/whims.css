@@ -8,27 +8,32 @@
   text-align: center;
 }
 
-.whims-catch {
-  width: 173.5px;
+.whims .whims-catch {
+  /* Figma 274:3294: 238×48 pill, Figma's plus, label in Hepta Slab */
+  width: 238px;
   min-height: 48px;
-  border-radius: 24px;
   padding: 0;
-  gap: 8px;
+  gap: 9px;
+  border-radius: 24px;
+  background: #1e2328;
+  color: #f8f4f0;
   white-space: nowrap;
-  font-size: 16px;
-  font-weight: 500;
+  font-family: 'Hepta Slab', var(--font-display);
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 24.8px;
 }
 
-.whims-sub {
+.whims .whims-sub {
   max-width: 273px;
-  margin-top: 24px;
-  font-size: 15px;
-  line-height: 23.3px;
+  margin-top: 19px;
+  font-size: 14px;
+  line-height: 21px;
   color: #574233;
 }
 
 /* the first whim starts well below (y 307 in Figma) */
-.whims .whims-top + * { margin-top: 88px; }
+.whims .whims-top + * { margin-top: 98px; }
 
 /* every find is the same light grey, whatever kind it is */
 .whims .tile.is-sage, .whims .tile.is-sand { background: var(--sand); }

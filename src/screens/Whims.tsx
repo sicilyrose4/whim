@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { Plus, RotateCw } from 'lucide-react';
+import { RotateCw } from 'lucide-react';
 import seed from '../assets/brand/seed.svg';
 import sprout from '../assets/brand/sprout.svg';
 import { useApp } from '../lib/state';
 import { getItem, hasRealUrl } from '../lib/library';
+import plusIcon from '../assets/whims/plus.svg';
 import { markOpened, removeWhim } from '../lib/actions';
 import { ItemSheet } from '../components/ItemSheet';
 import { searchWhim, useSearching } from '../lib/searching';
@@ -54,7 +55,7 @@ export function Whims({ onCapture }: { onCapture: () => void }) {
       <h1 className="visually-hidden">Whims</h1>
       <div className="whims-top">
         <button className="btn btn-primary whims-catch" onClick={onCapture}>
-          <Plus size={18} aria-hidden="true" /> Catch a whim
+          <img src={plusIcon} width={18} height={18} alt="" /> Catch a whim
         </button>
         <p className="whims-sub">A question crosses your mind? Catch it and Whim will find related content.</p>
       </div>
