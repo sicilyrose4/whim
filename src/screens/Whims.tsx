@@ -50,11 +50,14 @@ export function Whims({ onCapture }: { onCapture: () => void }) {
 
   return (
     <div className="whims rise">
-      <h1 className="whims-h">Whims</h1>
-      <p className="whims-sub">A question crosses your mind? Catch it and Whim will find related content.</p>
-      <button className="btn btn-primary whims-catch" onClick={onCapture}>
-        <Plus size={18} aria-hidden="true" /> Catch a whim
-      </button>
+      {/* Figma 274:3291: no title on screen, just the button and a line under it, centred */}
+      <h1 className="visually-hidden">Whims</h1>
+      <div className="whims-top">
+        <button className="btn btn-primary whims-catch" onClick={onCapture}>
+          <Plus size={18} aria-hidden="true" /> Catch a whim
+        </button>
+        <p className="whims-sub">A question crosses your mind? Catch it and Whim will find related content.</p>
+      </div>
 
       {state.whims.length === 0 ? (
         <p className="whims-empty">Nothing caught yet.</p>
