@@ -452,18 +452,25 @@ export function Feed() {
 
         {/* Not interested + Save for later, pinned beside the card so they stay put while it moves
             (only shown by the feed-moss preview style; the usual style keeps them inside the card) */}
-        {current && !atEnd && (
+        {(current || (atEnd && live.length > 0)) && (
           <div
-            className={`feed-side${exiting?.id === current.id ? ` exit-${exiting.kind}` : ''}`}
+            className={`feed-side${current && exiting?.id === current.id ? ` exit-${exiting.kind}` : ''}`}
+            {...(current ? {} : { inert: '' })}
             style={{
               ['--swipe-save' as string]: swipeX > 0 ? Math.min(1, swipeX / SWIPE_AT) : 0,
               ['--swipe-pass' as string]: swipeX < 0 ? Math.min(1, -swipeX / SWIPE_AT) : 0,
+              // pushing the last card up to the end: the buttons ride up with it and fade out as it settles
+              ...(endP > 0 && {
+                transform: `translateX(-50%) translateY(calc(${endP} * -1 * var(--end-shift)))`,
+                opacity: Math.min(1, (1 - endP) * 3),
+                transition: dragging ? 'none' : 'transform 560ms cubic-bezier(0.2, 0.85, 0.22, 1), opacity 560ms cubic-bezier(0.2, 0.85, 0.22, 1)',
+              }),
             }}
           >
-            <button className="feed-pass" onClick={() => { setBurst({ kind: 'pass', n: Date.now() }); flingOut(current, -1); }} aria-label="Not interested">
+            <button className="feed-pass" onClick={() => { if (!current) return; setBurst({ kind: 'pass', n: Date.now() }); flingOut(current, -1); }} aria-label="Not interested">
               <img src={xIcon} width={24.5} height={24.5} alt="" />
             </button>
-            <button className="feed-save" onClick={() => { setBurst({ kind: 'save', n: Date.now() }); flingOut(current, 1); }} aria-label="Save for later">
+            <button className="feed-save" onClick={() => { if (!current) return; setBurst({ kind: 'save', n: Date.now() }); flingOut(current, 1); }} aria-label="Save for later">
               <img src={bookmarkIcon} width={54.46} height={54.46} alt="" />
             </button>
           </div>
