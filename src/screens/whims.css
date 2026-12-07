@@ -299,3 +299,87 @@
   .whim-say.is-planting { opacity: 0; animation: none; }
   .whim-say.is-growing { animation: none; }
 }
+
+/* ───────── each whim is a seed: your words under the soil, its finds growing up on stems (the user's sketch) ───────── */
+.whim-dots-nav { display: flex; justify-content: center; gap: 6px; margin-top: 26px; }
+.whim-dots-nav span { width: 6px; height: 6px; border-radius: 3px; background: #c6c1bc; transition: width 220ms var(--ease-drift), background 220ms; }
+.whim-dots-nav span.is-on { width: 18px; background: #1d1c1b; }
+
+.whim-pager {
+  display: flex;
+  margin-top: 18px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-margin-top: 120px; /* clear the top bar and the dots when the log jumps back up */
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.whim-pager::-webkit-scrollbar { display: none; }
+.whim-page { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
+
+.whim-grove { position: relative; }
+.whim-stems { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.whim-soil-line { fill: none; stroke: #1d1c1b; stroke-width: 2; stroke-linecap: round; }
+.whim-stem {
+  fill: none;
+  stroke: #1d1c1b;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: whim-stem-grow 700ms cubic-bezier(0.3, 0.6, 0.3, 1) forwards;
+}
+@keyframes whim-stem-grow { to { stroke-dashoffset: 0; } }
+.whim-grove-seed { position: absolute; left: 50%; width: 18px; height: 38.4px; transform: translateX(-50%); }
+
+.whim-finds { list-style: none; margin: 0; padding: 0; position: absolute; inset: 0; }
+.whim-find { position: absolute; width: calc(50% - 26px); animation: whim-find-in 480ms var(--ease-drift) both; }
+.whim-find.is-left { left: 0; }
+.whim-find.is-right { right: 0; }
+@keyframes whim-find-in { from { opacity: 0; transform: translateY(10px) scale(0.96); } }
+.whim-find .tile { min-height: 0; height: 100%; overflow: hidden; }
+
+.whim-grove .whim-none { position: absolute; left: 12%; right: 12%; top: 150px; margin: 0; text-align: center; }
+
+.whim-label {
+  margin-top: 4px;
+  text-align: center;
+  font-family: 'Hepta Slab', var(--font-display);
+  font-weight: 600;
+  font-size: 24px;
+  line-height: 29px;
+  color: #1d1c1b;
+  text-wrap: balance;
+}
+.whim-page .whim-searched { text-align: center; }
+.whim-page .whim-actions { justify-content: center; margin: 8px 0 0; }
+.whim-page .whim-refresh { width: auto; height: auto; min-height: 36px; padding: 0 12px; gap: 6px; display: inline-flex; align-items: center; }
+.whim-page .whim-finding { margin-top: 40px; min-height: 380px; }
+
+/* the log: every whim you've caught; tap one to go to its page */
+.whim-log { margin-top: 56px; padding-bottom: 120px; }
+.whim-log-h { font-size: 14px; font-weight: 500; line-height: 15.4px; letter-spacing: 0.56px; color: #1d1c1b; }
+.whim-log-list { list-style: none; margin: 14px 0 0; padding: 0; border-top: 1px solid #ddd6d0; }
+.whim-log-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 14px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 4px;
+  border: none;
+  border-bottom: 1px solid #ddd6d0;
+  background: none;
+  text-align: left;
+  color: #1d1c1b;
+}
+.whim-log-row:hover { background: rgba(255, 255, 255, 0.4); }
+.whim-log-row.is-on .whim-log-text { font-weight: 600; }
+.whim-log-seed { width: 7.73px; height: 16.5px; justify-self: center; }
+.whim-log-text { font-size: 16px; line-height: 21px; }
+.whim-log-meta { font-size: 13px; color: var(--stone); white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  .whim-stem { animation: none; stroke-dashoffset: 0; }
+  .whim-find { animation: none; }
+}
