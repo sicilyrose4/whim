@@ -133,6 +133,15 @@ body:has(.feed) .quick-time { display: none; } /* not in the design */
 /* dots */
 .feed .feed-dots span { background: rgba(30, 35, 40, 0.4); }
 .feed .feed-dots span.is-on { background: #1e2328; }
+/* Figma 250:2644: the dots stand up the left side of the card, 12px off its edge, the current one a 21px dash */
+.feed .feed-dots {
+  left: calc(max(28px, (100% - 334px) / 2) - 12px);
+  right: auto;
+  top: calc(var(--card-top) + var(--card-h) / 2 - 59px);
+  flex-direction: column;
+}
+.feed .feed-dots span { transition: height 300ms var(--ease-drift), background 300ms; }
+.feed .feed-dots span.is-on { width: 5px; height: 21px; }
 
 /* swipe-up hint above the first card: 18px arrow, 16px above the card */
 .feed .feed-swipe-up {
