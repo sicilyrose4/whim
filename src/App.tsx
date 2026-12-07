@@ -118,7 +118,7 @@ export default function App() {
     >
       {route === 'today' && <Today />}
       {(route === 'shelf' || route === 'history') && (
-        <Shelf onGoToday={() => navigate('today')} onSaveLink={() => setSaveLinkOpen(true)} />
+        <Shelf onSaveLink={() => setSaveLinkOpen(true)} />
       )}
       {route === 'whims' && <Whims onCapture={() => setCaptureOpen(true)} />}
       {route === 'settings' && <Settings

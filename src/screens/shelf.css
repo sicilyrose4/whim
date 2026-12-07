@@ -399,3 +399,22 @@ body:has(.shelf) { background: #f4ede9; }
 .shelf .tile-pick img { filter: invert(1); }
 .shelf .tile-pick:hover { background: #2b2927; }
 .shelf .tile-stop.is-time { font-style: normal; font-variant-numeric: tabular-nums; }
+
+/* nothing saved at all (Figma 270:3095): the seeds, a big slab line and a short note, centred */
+.shelf .shelf-empty.is-none { margin-top: 80px; align-items: center; gap: 0; text-align: center; }
+.shelf .shelf-empty.is-none .shelf-empty-art { display: block; width: 154.807px; height: 163.13px; margin-left: 22px; }
+.shelf .shelf-empty.is-none .shelf-empty-h {
+  margin-top: 11px;
+  font-family: 'Hepta Slab', var(--font-display);
+  font-weight: 600;
+  font-size: 28px;
+  line-height: 29px;
+  color: #1d1c1b;
+}
+.shelf .shelf-empty.is-none .shelf-empty-p {
+  margin-top: 28px;
+  font-family: 'Onest', var(--font-body);
+  font-size: 14px;
+  line-height: 21px;
+  color: #1d1c1b;
+}

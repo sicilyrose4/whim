@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { Check } from 'lucide-react';
 import plusIcon from '../assets/light/plus-cream.svg';
 import openIcon from '../assets/saved/open.svg';
+import emptyArt from '../assets/empty/saved-seeds.svg';
 import { useApp } from '../lib/state';
 import { getItem, hasRealUrl } from '../lib/library';
 import { markOpened, pickUpAtUrl, pickUpUrl } from '../lib/actions';
@@ -46,7 +47,7 @@ function ago(then: number, now: number) {
 }
 
 /** Saved (Figma 250:2430, was 155:154): what you kept, as tiles, with what you've finished listed underneath. */
-export function Shelf({ onGoToday, onSaveLink }: { onGoToday: () => void; onSaveLink: () => void }) {
+export function Shelf({ onSaveLink }: { onSaveLink: () => void }) {
   const { state, day, dispatch } = useApp();
   const [time, setTime] = useState<Time>('any');
   const [kind, setKind] = useState<Kind | 'all'>('all');
@@ -96,10 +97,10 @@ export function Shelf({ onGoToday, onSaveLink }: { onGoToday: () => void; onSave
       )}
 
       {saved.length === 0 && inProgress.length > 0 ? null : saved.length === 0 ? (
-        <section className="shelf-empty">
-          <p className="shelf-empty-h">Nothing saved yet.</p>
-          <p className="muted">Tap the bookmark on anything in your stack, or save a link from anywhere, and it waits here.</p>
-          <button className="btn btn-ghost" onClick={onGoToday}>Go to my stack</button>
+        <section className="shelf-empty is-none">
+          <img className="shelf-empty-art" src={emptyArt} width={154.807} height={163.13} alt="" />
+          <p className="shelf-empty-h">You haven’t saved<br />any content yet.</p>
+          <p className="shelf-empty-p">When you save something from your<br />stack or whims, it’ll show up here.</p>
         </section>
       ) : shown.length === 0 ? (
         <section className="shelf-empty">
