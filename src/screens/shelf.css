@@ -330,31 +330,22 @@ body:has(.shelf) { background: #f4ede9; }
 .shelf .tiles { display: block; columns: 2; column-gap: 22px; margin-top: 68px; }
 .shelf .shelf-progress .tiles { margin-top: 0; }
 .shelf .tiles-li { break-inside: avoid; margin-bottom: 21px; }
-.shelf .tile.is-clouds {
+.shelf .tile.is-flat {
   display: block;
   height: auto;
   min-height: 0;
   padding: 10px 10px 26px;
   overflow: hidden;
-  isolation: isolate;
-  background: #1d1c1b;
+  background: #d6d6d6;
   color: #1d1c1b;
 }
-/* the clouds box, oversized as in Figma and shifted per piece so each tile shows its own part of the clouds */
-.shelf .tile-clouds {
-  position: absolute;
-  z-index: -1;
-  left: -25px;
-  top: calc(-64px - var(--cloud-shift, 0px));
-  width: 216px;
-  height: calc(100% + 128px + var(--cloud-shift, 0px));
-  pointer-events: none;
-}
-.shelf .tile.is-clouds .tile-main:hover { background: rgba(255, 255, 255, 0.14); }
-.shelf .tile.is-clouds .tile-top { height: 18px; }
-.shelf .tile.is-clouds .tile-link:hover { background: rgba(255, 255, 255, 0.35); }
-.shelf .tile.is-clouds .tile-text { gap: 8px; margin-top: 16px; }
-.shelf .tile.is-clouds .tile-title {
+.shelf .tile.is-flat.tint-1 { background: #d8dac1; }
+.shelf .tile.is-flat.tint-2 { background: #ddcbde; }
+.shelf .tile.is-flat .tile-main:hover { background: rgba(255, 255, 255, 0.14); }
+.shelf .tile.is-flat .tile-top { height: 18px; }
+.shelf .tile.is-flat .tile-link:hover { background: rgba(255, 255, 255, 0.35); }
+.shelf .tile.is-flat .tile-text { gap: 8px; margin-top: 16px; }
+.shelf .tile.is-flat .tile-title {
   font-family: 'Onest', var(--font-body);
   font-weight: 700;
   font-size: 21px;
@@ -363,7 +354,7 @@ body:has(.shelf) { background: #f4ede9; }
   -webkit-line-clamp: 4;
   hyphens: manual;
 }
-.shelf .tile.is-clouds .tile-by {
+.shelf .tile.is-flat .tile-by {
   font-family: 'Onest', var(--font-body);
   font-size: 14px;
   line-height: 21px;

@@ -1,7 +1,5 @@
 import { useMemo, useState } from 'react';
 import { Check } from 'lucide-react';
-import { ShaderFill } from '@figma/expressive-components';
-import { cardShader, cloudShift } from '../lib/cardClouds';
 import plusIcon from '../assets/light/plus.svg';
 import openIcon from '../assets/saved/open.svg';
 import { useApp } from '../lib/state';
@@ -106,7 +104,7 @@ export function Shelf({ onGoToday, onSaveLink }: { onGoToday: () => void; onSave
         <ul className="tiles" aria-label="Saved pieces">
           {shown.map((item, i) => (
             <li key={item.id} className="tiles-li" style={{ animationDelay: `${Math.min(i, 8) * 40}ms` }}>
-              <Tile item={item} clouds onOpen={() => setOpenId(item.id)} onLink={() => openLink(item)} />
+              <Tile item={item} flat onOpen={() => setOpenId(item.id)} onLink={() => openLink(item)} />
             </li>
           ))}
         </ul>
@@ -118,7 +116,7 @@ export function Shelf({ onGoToday, onSaveLink }: { onGoToday: () => void; onSave
           <ul className="tiles" aria-label="In progress">
             {inProgress.map((item) => (
               <li key={item.id} className="tiles-li">
-                <Tile item={item} clouds onOpen={() => setOpenId(item.id)} onLink={() => openLink(item)} />
+                <Tile item={item} flat onOpen={() => setOpenId(item.id)} onLink={() => openLink(item)} />
               </li>
             ))}
           </ul>
@@ -154,15 +152,17 @@ export function Shelf({ onGoToday, onSaveLink }: { onGoToday: () => void; onSave
   );
 }
 
+/** one of Figma's three flat tile colours (250:2430: grey, sage, lilac), fixed per piece */
+function tintOf(id: string) {
+  let n = 0;
+  for (const c of id) n = (n * 31 + c.charCodeAt(0)) >>> 0;
+  return n % 3;
+}
+
 /** A Saved tile: tap it for the piece's page; the little ↗ opens the link straight away. */
-export function Tile({ item, onOpen, onLink, clouds = false }: { item: ContentItem; onOpen: () => void; onLink?: () => void; clouds?: boolean }) {
+export function Tile({ item, onOpen, onLink, flat = false }: { item: ContentItem; onOpen: () => void; onLink?: () => void; flat?: boolean }) {
   return (
-    <div className={`tile ${clouds ? 'is-clouds' : toneOf(item)}`}>
-      {clouds && (
-        <div className="tile-clouds" style={{ ['--cloud-shift' as string]: `${cloudShift(item.id)}px` }}>
-          <ShaderFill shader={cardShader(item) /* the same clouds as this piece's card in the stack */} />
-        </div>
-      )}
+    <div className={`tile ${flat ? `is-flat tint-${tintOf(item.id)}` : toneOf(item)}`}>
       <button className="tile-main" onClick={onOpen} aria-label={`${item.title}, ${item.creator}`} />
       <div className="tile-top" aria-hidden="true">
         <FormatIcon item={item} />
@@ -176,7 +176,7 @@ export function Tile({ item, onOpen, onLink, clouds = false }: { item: ContentIt
           onClick={onLink}
           aria-label={`Open ${item.title} (new tab)`}
         >
-          <img src={clouds ? openIcon : arrowSmall} width={clouds ? 8.15 : 16.36} height={clouds ? 8.15 : 16.36} alt="" />
+          <img src={flat ? openIcon : arrowSmall} width={flat ? 8.15 : 16.36} height={flat ? 8.15 : 16.36} alt="" />
         </a>
       )}
       <div className="tile-text" aria-hidden="true">

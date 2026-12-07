@@ -22,8 +22,6 @@ import bookmarkIcon from '../assets/brand/bookmark.svg';
 import type { AppState, ContentItem } from '../lib/types';
 import './feed.css';
 import './feed-moss.css'; // preview of the Figma 250:748 style; delete this line (and MossBackground) and set FIGMA_DECK to false to undo
-import { ShaderFill } from '@figma/expressive-components';
-import { cardShader, cloudShift } from '../lib/cardClouds';
 import swipeUp from '../assets/clouds/swipe-up.svg';
 import rayPass from '../assets/burst/ray-pass.svg';
 import raySave from '../assets/burst/ray-save.svg';
@@ -581,11 +579,6 @@ function FeedPage({
       {...(isCurrent ? {} : { inert: '' })}
     >
       <div className="feed-card" ref={cardRef} style={swipeStyle(swipe)}>
-        {FIGMA_DECK && (
-          <div className="feed-clouds" style={{ ['--cloud-shift' as string]: `${cloudShift(item.id)}px` }} aria-hidden="true">
-            <ShaderFill shader={cardShader(item)} />
-          </div>
-        )}
         <p className="feed-reason">
           {reason.lead} {reason.value && <strong>{reason.value}</strong>}
         </p>
@@ -674,6 +667,14 @@ function useFitText(ref: React.RefObject<HTMLDivElement | null>, key: string) {
           title.scrollWidth > title.clientWidth + 1 || title.offsetHeight > lines * parseFloat(title.style.lineHeight) + 1;
         while (size > 18 && tooBig(3)) { size -= 1; set(); }
         while (size > 14 && tooBig(5)) { size -= 1; set(); }
+      }
+      // a byline too long for the space beside the picture drops below it and takes the card's full width,
+      // instead of wrapping onto a second line in the narrow column
+      const head = card.querySelector<HTMLElement>('.feed-head');
+      const by = card.querySelector<HTMLElement>('.feed-by');
+      if (head && by) {
+        head.classList.remove('by-below');
+        if (by.offsetHeight > (parseFloat(getComputedStyle(by).lineHeight) || 20) * 1.5) head.classList.add('by-below');
       }
       if (body && blurb && actions) {
         // measure with the description hidden, so the room left for it above the button is exact

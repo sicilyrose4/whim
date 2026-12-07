@@ -26,7 +26,7 @@ body:has(.feed) .quick-time { display: none; } /* not in the design */
 .feed .feed-page.is-behind .feed-card {
   border: none;
   /* the usual style paints cards behind cream; keep them dark underneath so the shade never fades through to white */
-  background: linear-gradient(#191817, #272524);
+  background: #1d1c1b;
   box-shadow: 0 4px 20.1px rgba(45, 53, 41, 0), inset 0 0 0 999px #c5c0b3; /* third card down and beyond (Figma 250:1738) */
 }
 /* the cards just above and below the top one keep their words and colours, so a swipe up or down never flashes blank */
@@ -42,7 +42,7 @@ body:has(.feed) .quick-time { display: none; } /* not in the design */
   border: none;
   border-radius: 17.1px;
   padding: 18px 32px; /* Figma 250:923 */
-  background: linear-gradient(#191817, #272524);
+  background: #1d1c1b;
   box-shadow: 0 4px 20.1px rgba(45, 53, 41, 0.4), inset 0 0 0 999px rgba(70, 74, 75, 0);
   color: #f4ede9;
 }
@@ -246,18 +246,17 @@ body:has(.feed) .quick-time { display: none; } /* not in the design */
 /* a YouTube thumbnail's built-in black bands (12.5% top and bottom) are zoomed out of the frame, so no blank edges show */
 .feed .feed-frame img.is-letterboxed { transform: scale(1.34); }
 
-/* ── light (Figma 250:2644): cream page, each card's top painted with its own clouds, near-black words ── */
-.feed .feed-card { color: #1d1c1b; }
-.feed .feed-clouds {
-  position: absolute;
-  z-index: -1;
-  left: -9px;
-  right: -9px;
-  top: calc(-22px - var(--cloud-shift, 0px));
-  height: calc(100% + 44px + var(--cloud-shift, 0px));
-  pointer-events: none;
-}
-.feed .feed-reason { color: #1d1c1b; }
-.feed .feed-title { font-weight: 700; color: #1d1c1b; }
-.feed .feed-by, .feed .feed-src { color: #1d1c1b; }
-.feed .feed-frame { background: #5e7679; }
+/* ── Figma 250:2724: flat dark top, cream words, grey reason and byline ── */
+.feed .feed-reason { font-size: 14px; line-height: 19px; color: #a3a3a3; }
+.feed .feed-title { font-weight: 700; color: #f4ede9; }
+.feed .feed-by, .feed .feed-src { color: #ccc; }
+.feed .feed-frame, .feed .feed-frame.is-blank { background: #a2c0c3; }
+
+/* title and byline on the left, picture on the right; a byline that won't fit beside the picture goes under it */
+.feed .feed-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto 1fr; column-gap: 17px; row-gap: 12px; }
+.feed .feed-head-text { display: contents; }
+.feed .feed-title { grid-column: 1; grid-row: 1; }
+.feed .feed-by { grid-column: 1; grid-row: 2; }
+.feed .feed-media { grid-column: 2; grid-row: 1 / span 2; }
+.feed .feed-head.by-below .feed-by { grid-column: 1 / -1; }
+.feed .feed-head.by-below .feed-media { grid-row: 1; }
