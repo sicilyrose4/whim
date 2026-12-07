@@ -1,12 +1,16 @@
-import { useMemo, useState } from 'react';
-import { Check, Plus } from 'lucide-react';
+import { useMemo, useState, type ComponentProps } from 'react';
+import { Check } from 'lucide-react';
+import { ShaderFill } from '@figma/expressive-components';
+import * as stillClouds from '../lib/custom-effects/botanicalCloudsStill';
+import plusIcon from '../assets/saved/plus.svg';
+import openIcon from '../assets/saved/open.svg';
 import { useApp } from '../lib/state';
 import { getItem, hasRealUrl } from '../lib/library';
 import { markOpened } from '../lib/actions';
+import arrowSmall from '../assets/brand/arrow-small.svg';
 import { ItemSheet } from '../components/ItemSheet';
 import { Dropdown } from '../components/Dropdown';
 import { FormatIcon, kindOf, toneOf, type Kind } from '../components/FormatIcon';
-import arrowSmall from '../assets/brand/arrow-small.svg';
 import type { ContentItem } from '../lib/types';
 import './shelf.css';
 
@@ -42,7 +46,7 @@ function ago(then: number, now: number) {
   return `${Math.floor(d / 30)}mo`;
 }
 
-/** Saved (Figma 155:154): what you kept, as tiles, with what you've finished listed underneath. */
+/** Saved (Figma 250:2430, was 155:154): what you kept, as tiles, with what you've finished listed underneath. */
 export function Shelf({ onGoToday, onSaveLink }: { onGoToday: () => void; onSaveLink: () => void }) {
   const { state, day, dispatch } = useApp();
   const [time, setTime] = useState<Time>('any');
@@ -70,7 +74,7 @@ export function Shelf({ onGoToday, onSaveLink }: { onGoToday: () => void; onSave
       <div className="shelf-top">
         <h1 className="shelf-h">Saved</h1>
         <button className="shelf-add" onClick={onSaveLink}>
-          <Plus size={16} strokeWidth={2} aria-hidden="true" /> Save a link
+          <img src={plusIcon} width={16} height={16} alt="" /> Save a link
         </button>
       </div>
 
@@ -102,7 +106,7 @@ export function Shelf({ onGoToday, onSaveLink }: { onGoToday: () => void; onSave
         <ul className="tiles" aria-label="Saved pieces">
           {shown.map((item, i) => (
             <li key={item.id} className="tiles-li" style={{ animationDelay: `${Math.min(i, 8) * 40}ms` }}>
-              <Tile item={item} onOpen={() => setOpenId(item.id)} onLink={() => openLink(item)} />
+              <Tile item={item} clouds onOpen={() => setOpenId(item.id)} onLink={() => openLink(item)} />
             </li>
           ))}
         </ul>
@@ -114,7 +118,7 @@ export function Shelf({ onGoToday, onSaveLink }: { onGoToday: () => void; onSave
           <ul className="tiles" aria-label="In progress">
             {inProgress.map((item) => (
               <li key={item.id} className="tiles-li">
-                <Tile item={item} onOpen={() => setOpenId(item.id)} onLink={() => openLink(item)} />
+                <Tile item={item} clouds onOpen={() => setOpenId(item.id)} onLink={() => openLink(item)} />
               </li>
             ))}
           </ul>
@@ -151,9 +155,14 @@ export function Shelf({ onGoToday, onSaveLink }: { onGoToday: () => void; onSave
 }
 
 /** A Saved tile: tap it for the piece's page; the little ↗ opens the link straight away. */
-export function Tile({ item, onOpen, onLink }: { item: ContentItem; onOpen: () => void; onLink?: () => void }) {
+export function Tile({ item, onOpen, onLink, clouds = false }: { item: ContentItem; onOpen: () => void; onLink?: () => void; clouds?: boolean }) {
   return (
-    <div className={`tile ${toneOf(item)}`}>
+    <div className={`tile ${clouds ? 'is-clouds' : toneOf(item)}`}>
+      {clouds && (
+        <div className="tile-clouds" data-palette={paletteOf(item.id)}>
+          <ShaderFill shader={tileShaders[paletteOf(item.id)]} />
+        </div>
+      )}
       <button className="tile-main" onClick={onOpen} aria-label={`${item.title}, ${item.creator}`} />
       <div className="tile-top" aria-hidden="true">
         <FormatIcon item={item} />
@@ -167,7 +176,7 @@ export function Tile({ item, onOpen, onLink }: { item: ContentItem; onOpen: () =
           onClick={onLink}
           aria-label={`Open ${item.title} (new tab)`}
         >
-          <img src={arrowSmall} width={16.36} height={16.36} alt="" />
+          <img src={clouds ? openIcon : arrowSmall} width={clouds ? 8.15 : 16.36} height={clouds ? 8.15 : 16.36} alt="" />
         </a>
       )}
       <div className="tile-text" aria-hidden="true">
@@ -176,4 +185,26 @@ export function Tile({ item, onOpen, onLink }: { item: ContentItem; onOpen: () =
       </div>
     </div>
   );
+}
+
+// The Saved tiles' colour clouds (Figma 250:2430): three palettes from the design, each piece keeps the same one
+type Shader = ComponentProps<typeof ShaderFill>['shader'];
+const c = (r: number, g: number, b: number) => ({ r, g, b, a: 1 });
+const PALETTES = [
+  { sage: c(0.6745098233222961, 0.7372549176216125, 0.6078431606292725), paleLime: c(0.9014399647712708, 0.968017578125, 0.7017073035240173), leafGreen: c(0.511206328868866, 0.6744478940963745, 0.5139270424842834), softAqua: c(0.6297814846038818, 0.8196364045143127, 0.8133079409599304) },
+  { sage: c(0.8942495584487915, 0.7908250689506531, 0.5064077973365784), paleLime: c(0.9014399647712708, 0.968017578125, 0.7017073035240173), leafGreen: c(0.5329718589782715, 0.6744478940963745, 0.511206328868866), softAqua: c(0.5059768557548523, 0.8868126273155212, 0.8741182088851929) },
+  { sage: c(0.5785132646560669, 0.47169214487075806, 0.848707914352417), paleLime: c(0.44591888785362244, 0.6263325214385986, 0.83251953125), leafGreen: c(0.9212928414344788, 0.9422813653945923, 1), softAqua: c(0.9242600798606873, 0.6314018368721008, 0.9242600798606873) },
+];
+const tileShaders = PALETTES.map(
+  (p): Shader => ({
+    setup: stillClouds.setup,
+    render: stillClouds.render,
+    params: { ...p, grainAmount: 0.38999998569488525, cloudScale: 0.8899999856948853, blendSoftness: 0.7699999809265137, cloudDistortion: 0.6399999856948853 },
+    manifest: stillClouds.manifest,
+  }),
+);
+function paletteOf(id: string): number {
+  let h = 0;
+  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) | 0;
+  return Math.abs(h) % tileShaders.length;
 }
