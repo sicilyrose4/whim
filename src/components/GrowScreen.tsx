@@ -110,7 +110,6 @@ export function GrowScreen({ whimId, text, from, onDone }: { whimId: string; tex
     return () => [t1, t2, t3, t4].forEach(window.clearTimeout);
   }, [stage, busy, onDone]);
 
-  const says = SAYS[stage];
   return (
     <div className={`grow is-${phase}`} role="status" aria-live="polite">
       <div className="grow-stage" style={{ transformOrigin: `${LEAF.x}px ${LEAF.y}px` }}>
@@ -130,9 +129,9 @@ export function GrowScreen({ whimId, text, from, onDone }: { whimId: string; tex
             style={{ left: p.x, top: p.y, width: p.w, height: p.h, transformOrigin: 'o' in p ? p.o : undefined, transitionDelay: p.kind === 'leaf' ? '380ms' : '0ms' }}
           />
         ))}
-        {says && (
-          <p key={stage} className="grow-says" style={{ left: says.x, top: says.y }}>{says.text}</p>
-        )}
+        {SAYS.map((s, i) => s && (
+          <p key={i} className={`grow-says${stage === i ? ' is-on' : ''}`} style={{ left: s.x, top: s.y }} aria-hidden="true">{s.text}</p>
+        ))}
       </div>
       <div className="grow-top">
         <img className="grow-turtle" src={turtle} alt="" />
