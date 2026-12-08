@@ -32,6 +32,9 @@ const ICONS: Record<Kind, { src: string; w: number; h: number }> = {
   book: { src: book, w: 13, h: 18 },
 };
 
+/** the icon file and Figma size for a kind, for drawing it bigger or in another colour */
+export const iconFor = (k: Kind) => ICONS[k];
+
 export function FormatIcon({ item, kind, className = '', label = false }: { item?: ContentItem; kind?: Kind; className?: string; label?: boolean }) {
   const k = kind ?? kindOf(item!);
   const i = ICONS[k];

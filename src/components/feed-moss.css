@@ -281,7 +281,10 @@ body:has(.feed) .quick-time { display: none; } /* not in the design */
 .feed .feed-reason { font-size: 14px; line-height: 19px; color: #a3a3a3; }
 .feed .feed-title { font-weight: 700; color: #f4ede9; }
 .feed .feed-by, .feed .feed-src { color: #ccc; }
-.feed .feed-frame, .feed .feed-frame.is-blank { background: #a2c0c3; }
+.feed .feed-frame { background: #a2c0c3; }
+/* no picture: the dark tile with the format's icon in the middle, as in Figma 250:2724 */
+.feed .feed-frame.is-blank { display: grid; place-items: center; background: #313131; }
+.feed .feed-frame-icon { display: block; background: #505050; -webkit-mask: no-repeat center / contain; mask: no-repeat center / contain; }
 
 /* title and byline on the left, picture on the right; a byline that won't fit beside the picture goes under it */
 .feed .feed-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; align-content: start; column-gap: 17px; row-gap: 12px; }

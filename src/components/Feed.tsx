@@ -15,7 +15,7 @@ import { reasonParts } from '../lib/generator/LocalTagGenerator';
 import { notInterested, openItem, refreshHand, saveForLater, undoAct } from '../lib/actions';
 import { formatInfo } from '../lib/format';
 import { thumbFor } from '../lib/thumbs';
-import { FormatIcon } from './FormatIcon';
+import { FormatIcon, iconFor, kindOf } from './FormatIcon';
 import arrowLight from '../assets/brand/arrow-light.svg';
 import xIcon from '../assets/brand/x.svg';
 import bookmarkIcon from '../assets/brand/bookmark.svg';
@@ -620,7 +620,11 @@ function FeedPage({
                   }}
                 />
               ) : (
-                <FormatIcon item={item} className="feed-frame-icon" />
+                // no picture (Figma 250:2724): its format's icon, big and grey, on a dark tile
+                (() => {
+                  const k = kindOf(item), i = iconFor(k);
+                  return <span className={`feed-frame-icon is-${k}`} aria-hidden="true" style={{ width: i.w * 1.58, height: i.h * 1.58, WebkitMaskImage: `url(${i.src})`, maskImage: `url(${i.src})` }} />;
+                })()
               )}
             </div>
           </div>
