@@ -12,7 +12,7 @@ body:has(.feed) .quick-time { display: none; } /* not in the design */
 
 /* layout, as on the 390×844 frame (Figma 250:1738): card 440 tall from 189, dots at 681, nav at 770 */
 .feed {
-  --card-top-min: calc(env(safe-area-inset-top) + 86px + 2 * var(--peek-above)); /* room for the two passed edges */
+  --card-top-min: calc(env(safe-area-inset-top) + 148px); /* never above "Today's stack" and "Swipe for more" */
   --dots-top: calc(100dvh - env(safe-area-inset-bottom) - 163px);
   --card-h: min(440px, calc(var(--dots-top) - var(--card-top-min) - 52px));
   --card-top: max(var(--card-top-min), calc(var(--dots-top) - var(--card-h) - 52px));
@@ -156,6 +156,10 @@ body:has(.feed) .quick-time { display: none; } /* not in the design */
   animation: feed-bob 1.8s ease-in-out infinite;
 }
 .feed .feed-swipe-up.is-gone { opacity: 0; }
+/* shorter screens (an iPhone in Safari, with its toolbars): the card moves up under the title, so the arrow goes
+   and the nav gives back some of its room */
+@media (max-height: 829px) { .feed .feed-swipe-up { display: none; } }
+@media (max-height: 760px) { .feed { --dots-top: calc(100dvh - env(safe-area-inset-bottom) - 110px); } }
 /* "Swipe for more" under the arrow, 14px above the card (Figma 250:2644): Onest 14/19, grey */
 .feed .feed-swipe-more {
   position: absolute;
