@@ -4,17 +4,18 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin-top: -4px; /* Catch a whim 24px under the top bar, at y 94 like Figma */
+  margin-top: 25px; /* the line at y 123, Catch a whim at 193 (Figma 274:3291) */
   text-align: center;
 }
 
 .whims .whims-catch {
   /* Figma 274:3294: 238×48 pill, Figma's plus, label in Hepta Slab */
-  width: 238px;
-  min-height: 48px;
+  width: 227px;
+  min-height: 60px;
+  margin-top: 28px;
   padding: 0;
   gap: 9px;
-  border-radius: 24px;
+  border-radius: 50px;
   background: #1e2328;
   color: #f8f4f0;
   white-space: nowrap;
@@ -26,17 +27,41 @@
 
 .whims .whims-sub {
   max-width: 273px;
-  margin-top: 19px;
+  margin: 0;
   font-size: 14px;
   line-height: 21px;
   color: #574233;
 }
 
-/* the first whim starts well below (y 307 in Figma) */
-.whims .whims-top + * { margin-top: 98px; }
+/* the first whim's name at y 328 (Figma) */
+.whims .whims-top + * { margin-top: 75px; }
 
-/* every find is the same light grey, whatever kind it is */
-.whims .tile.is-sage, .whims .tile.is-sand { background: var(--sand); }
+/* finds (Figma 276:4013): light grey, no format icon, just the open arrow; each as tall as its words */
+.whims .whim-tiles { margin-top: 33px; gap: 14px; align-items: start; }
+.whims .tile.is-sage, .whims .tile.is-sand { background: #d9d9d9; }
+.whims .tile { height: auto; min-height: 0; padding: 57px 13px 28px; justify-content: flex-start; color: #1d1c1b; }
+.whims .tile-top { display: none; }
+.whims .tile-link { top: 13px; right: 4px; }
+.whims .tile-text { gap: 8px; }
+.whims .tile-title { font-weight: 700; }
+.whims .tile-by { color: #1d1c1b; }
+
+/* name, with ↻ and the red trash on the right */
+.whims .whim-top { height: 28px; }
+.whim-tools { display: flex; align-items: center; gap: 4px; margin-right: 2px; }
+.whim-trash {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+}
+.whim-trash:hover { background: var(--sand); }
+.whims .whim-refresh { width: 36px; height: 36px; }
 
 .whims-empty {
   margin-top: 40px;
@@ -183,7 +208,7 @@
   opacity: 0.6;
 }
 
-.whim-refresh.is-spinning svg {
+.whim-refresh.is-spinning img {
   animation: whim-spin 900ms linear infinite;
 }
 
@@ -192,7 +217,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .whim-refresh.is-spinning svg { animation: none; }
+  .whim-refresh.is-spinning img { animation: none; }
 }
 
 /* "Finding results" types itself out while the search runs, then the dots keep going */

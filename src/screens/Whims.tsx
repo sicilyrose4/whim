@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { RotateCw } from 'lucide-react';
 import seed from '../assets/brand/seed.svg';
 import sprout from '../assets/brand/sprout.svg';
 import { useApp } from '../lib/state';
 import { getItem, hasRealUrl } from '../lib/library';
 import plusIcon from '../assets/whims/plus.svg';
+import refreshIcon from '../assets/whims/refresh.svg';
+import trashIcon from '../assets/whims/trash.svg';
 import { markOpened, removeWhim } from '../lib/actions';
 import { ItemSheet } from '../components/ItemSheet';
 import { searchWhim, useSearching } from '../lib/searching';
@@ -51,13 +52,13 @@ export function Whims({ onCapture }: { onCapture: () => void }) {
 
   return (
     <div className="whims rise">
-      {/* Figma 274:3291: no title on screen, just the button and a line under it, centred */}
+      {/* Figma 274:3291: no title on screen, just a line and the button under it, centred */}
       <h1 className="visually-hidden">Whims</h1>
       <div className="whims-top">
+        <p className="whims-sub">A question crosses your mind? Catch it and Whim will find related content.</p>
         <button className="btn btn-primary whims-catch" onClick={onCapture}>
           <img src={plusIcon} width={18} height={18} alt="" /> Catch a whim
         </button>
-        <p className="whims-sub">A question crosses your mind? Catch it and Whim will find related content.</p>
       </div>
 
       {state.whims.length === 0 ? (
@@ -69,32 +70,34 @@ export function Whims({ onCapture }: { onCapture: () => void }) {
             <section key={w.id} className="whim" aria-labelledby={`whim-h-${w.id}`}>
               <div className="whim-top">
                 <h2 id={`whim-h-${w.id}`} className="whim-h">{w.text}</h2>
-                <button
-                  className={`whim-refresh${searching.has(w.id) ? ' is-spinning' : ''}`}
-                  onClick={() => refresh(w)}
-                  disabled={searching.has(w.id)}
-                  aria-label={`Find different results for ${w.text}`}
-                  title="Find different results"
-                >
-                  <RotateCw size={20} strokeWidth={1.8} aria-hidden="true" />
-                </button>
+                <div className="whim-tools">
+                  <button
+                    className={`whim-refresh${searching.has(w.id) ? ' is-spinning' : ''}`}
+                    onClick={() => refresh(w)}
+                    disabled={searching.has(w.id)}
+                    aria-label={`Find different results for ${w.text}`}
+                    title="Find different results"
+                  >
+                    <img src={refreshIcon} width={20} height={20} alt="" />
+                  </button>
+                  <button
+                    className="whim-trash"
+                    aria-label={`Let “${w.text}” go`}
+                    title="Let it go"
+                    onClick={async () => {
+                      if (await askConfirm({ title: `Let “${w.text}” go?`, body: 'Its finds go with it. Anything you saved stays in Saved.', yes: 'Let it go' })) {
+                        dispatch({ type: 'update', fn: removeWhim(w.id) });
+                      }
+                    }}
+                  >
+                    <img src={trashIcon} width={16.4} height={16.4} alt="" />
+                  </button>
+                </div>
               </div>
               {nothingNew === w.id && (
                 <p className="whim-searched" role="status">Nothing new turned up, so these stay for now.</p>
               )}
               {w.searchedAs && <p className="whim-searched">Showing results for <em>{w.searchedAs}</em></p>}
-              <div className="whim-actions">
-                <button
-                  className="whim-btn"
-                  onClick={async () => {
-                    if (await askConfirm({ title: `Let “${w.text}” go?`, body: 'Its finds go with it. Anything you saved stays in Saved.', yes: 'Let it go' })) {
-                      dispatch({ type: 'update', fn: removeWhim(w.id) });
-                    }
-                  }}
-                >
-                  Let it go
-                </button>
-              </div>
               {searching.has(w.id) ? (
                 // the whim goes out, floats up, drops into the ground where its results will be, and grows while Whim looks
                 <div className="whim-finding" role="status">
