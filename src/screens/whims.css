@@ -346,3 +346,7 @@
   .whim-spinner { animation-duration: 2.4s; }
   .whim-tiles.is-grown .tiles-li { animation: none; }
 }
+
+/* the same cream page as My stack and Saved */
+body:has(.whims) { background: #f4ede9; }
+.shell-whims .topbar { background: #f4ede9; }
