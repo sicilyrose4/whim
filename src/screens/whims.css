@@ -10,23 +10,24 @@
 
 /* nothing caught yet (Figma 274:3291): a wider button at y 326, the line 36px under it */
 .whims-top.is-empty { margin-top: 228px; }
-.whims .whims-top.is-empty .whims-catch { width: 268px; }
 .whims .whims-top.is-empty .whims-sub { margin-top: 36px; }
 
 .whims .whims-catch {
-  /* Figma 274:3294: 238×48 pill, Figma's plus, label in Hepta Slab */
-  width: 227px;
-  min-height: 60px;
-  padding: 0;
-  gap: 9px;
-  border-radius: 50px;
-  background: #1e2328;
-  color: #f8f4f0;
+  /* the same button as Read / Watch on the stack's cards: 173×51, Onest, the icon on the right */
+  width: 173px;
+  min-height: 51px;
+  height: 51px;
+  padding: 0 20.66px;
+  gap: 6.9px;
+  border: none;
+  border-radius: 999px;
+  background: #1d1c1b;
+  color: #f4ede9;
   white-space: nowrap;
-  font-family: 'Hepta Slab', var(--font-display);
+  font-family: var(--font-body);
   font-weight: 600;
-  font-size: 18px;
-  line-height: 24.8px;
+  font-size: 14.64px;
+  line-height: 22.7px;
 }
 
 .whims .whims-sub {

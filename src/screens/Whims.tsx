@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useApp } from '../lib/state';
 import { getItem, hasRealUrl } from '../lib/library';
-import plusIcon from '../assets/whims/plus.svg';
+import plusIcon from '../assets/whims/plus-cream.svg';
 import refreshIcon from '../assets/whims/refresh.svg';
 import trashIcon from '../assets/whims/trash.svg';
 import { markOpened, removeWhim } from '../lib/actions';
@@ -71,7 +71,7 @@ export function Whims({ onCapture }: { onCapture: () => void }) {
         // Figma 274:3291: nothing caught yet, so the button sits in the middle with the line under it
         <div className="whims-top is-empty">
           <button className="btn btn-primary whims-catch" onClick={onCapture}>
-            <img src={plusIcon} width={18} height={18} alt="" /> Catch a whim
+            Catch a whim <img src={plusIcon} width={15.5} height={15.5} alt="" />
           </button>
           <p className="whims-sub">A question crosses your mind? Catch it and Whim will find related content.</p>
         </div>
@@ -80,7 +80,7 @@ export function Whims({ onCapture }: { onCapture: () => void }) {
         {/* Figma 335:2: with whims caught, just the button at the top, then each whim */}
         <div className="whims-top">
           <button className="btn btn-primary whims-catch" onClick={onCapture}>
-            <img src={plusIcon} width={18} height={18} alt="" /> Catch a whim
+            Catch a whim <img src={plusIcon} width={15.5} height={15.5} alt="" />
           </button>
         </div>
         {state.whims.map((w) => {
