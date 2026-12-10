@@ -248,15 +248,58 @@
   color: var(--bark);
 }
 
-.notify-time input {
-  min-height: 34px;
-  padding: 0 12px;
+/* the time: a pill like the rest of Whim's controls, opening hour / minute / AM-PM columns */
+.time-picker { position: relative; }
+.time-pill {
+  min-height: 36px;
+  padding: 0 16px;
   border: 1px solid var(--bark-deep);
   border-radius: 30px;
   background: var(--cream);
   color: var(--bark-deep);
   font: inherit;
+  font-weight: 500;
+  cursor: pointer;
 }
+.time-pill[aria-expanded='true'] { background: var(--bark-deep); color: var(--cream); }
+.time-pop {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 8px);
+  left: 0;
+  display: flex;
+  gap: 4px;
+  padding: 8px;
+  border-radius: 22px;
+  background: var(--cream);
+  box-shadow: 0 10px 30px rgba(54, 45, 38, 0.18), 0 0 0 1px rgba(54, 45, 38, 0.06);
+  animation: time-pop-in 220ms cubic-bezier(0.32, 0.72, 0, 1);
+  transform-origin: top left;
+}
+@keyframes time-pop-in { from { opacity: 0; transform: translateY(-4px) scale(0.96); } }
+.time-col {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 212px;
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding: 2px;
+}
+.time-col::-webkit-scrollbar { display: none; }
+.time-opt {
+  min-width: 56px;
+  min-height: 40px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--bark-deep);
+  font: inherit;
+  font-size: 16px;
+  cursor: pointer;
+}
+.time-opt:hover { background: var(--sand); }
+.time-opt[aria-pressed='true'] { background: var(--bark-deep); color: var(--cream); font-weight: 600; }
 
 .notify-note {
   margin: 4px 8px 0;

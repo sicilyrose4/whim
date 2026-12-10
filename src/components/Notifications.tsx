@@ -1,6 +1,7 @@
 import { useApp } from '../lib/state';
 import type { AppState } from '../lib/types';
 import chevron from '../assets/brand/chevron.svg';
+import { TimePicker } from './TimePicker';
 import './profile.css';
 
 type Notify = NonNullable<AppState['notify']>;
@@ -53,10 +54,10 @@ export function Notifications({ onBack }: { onBack: () => void }) {
               />
             </label>
             {r.key === 'stack' && n.stack && (
-              <label className="notify-time">
-                <span>At</span>
-                <input type="time" value={n.stackTime} onChange={(e) => set({ stackTime: e.target.value || '08:00' })} />
-              </label>
+              <div className="notify-time">
+                <span id="notify-at">At</span>
+                <TimePicker value={n.stackTime} onChange={(stackTime) => set({ stackTime })} labelledBy="notify-at" />
+              </div>
             )}
           </li>
         ))}
