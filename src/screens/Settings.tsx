@@ -69,7 +69,7 @@ export function Settings({ onBack, inMenu }: { onBack: () => void; inMenu?: bool
   const edit = (patch: Partial<typeof draft>) => {
     setDraft((d) => ({ ...d, ...patch }));
   };
-  // Save and Exit: keeps any changes, then leaves Settings (with nothing changed it just leaves)
+  // Save and exit: keeps any changes, then leaves Settings (with nothing changed it just leaves)
   const save = () => {
     if (dirty) dispatch({ type: 'patch', patch: draft });
     onBack();
@@ -222,7 +222,7 @@ export function Settings({ onBack, inMenu }: { onBack: () => void; inMenu?: bool
 
       <div className="settings-save">
         <button className="btn btn-primary settings-save-btn" onClick={save}>
-          Save and Exit
+          Save and exit
         </button>
       </div>
     </div>
