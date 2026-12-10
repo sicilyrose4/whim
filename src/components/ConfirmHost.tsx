@@ -7,6 +7,10 @@ export function ConfirmHost() {
   const ask = useAsk();
   const ref = useRef<HTMLDialogElement>(null);
   const yesRef = useRef<HTMLButtonElement>(null);
+  // the last question stays on the sheet while it slides away
+  const last = useRef(ask);
+  if (ask) last.current = ask;
+  const shown = last.current;
 
   useEffect(() => {
     const d = ref.current;
@@ -27,16 +31,16 @@ export function ConfirmHost() {
       onClose={() => ask?.resolve(false)}
       onClick={(e) => e.target === ref.current && ask?.resolve(false)}
     >
-      {ask && (
+      {shown && (
         <div className="sheet-body confirm-body">
-          <h2 id="confirm-h" className="confirm-h">{ask.title}</h2>
-          {ask.body && <p className="confirm-text">{ask.body}</p>}
+          <h2 id="confirm-h" className="confirm-h">{shown.title}</h2>
+          {shown.body && <p className="confirm-text">{shown.body}</p>}
           <div className="confirm-actions">
-            <button className="btn confirm-no" onClick={() => ask.resolve(false)} autoFocus={ask.danger}>
-              {ask.no ?? 'Cancel'}
+            <button className="btn confirm-no" onClick={() => shown.resolve(false)} autoFocus={shown.danger}>
+              {shown.no ?? 'Cancel'}
             </button>
-            <button ref={yesRef} className={`btn confirm-yes${ask.danger ? ' is-danger' : ''}`} onClick={() => ask.resolve(true)}>
-              {ask.yes}
+            <button ref={yesRef} className={`btn confirm-yes${shown.danger ? ' is-danger' : ''}`} onClick={() => shown.resolve(true)}>
+              {shown.yes}
             </button>
           </div>
         </div>

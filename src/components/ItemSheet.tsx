@@ -14,23 +14,27 @@ import './dialog.css';
 export function ItemSheet({ itemId, onClose }: { itemId: string | null; onClose: () => void }) {
   const { state, day, dispatch } = useApp();
   const ref = useRef<HTMLDialogElement>(null);
-  const item = itemId ? getItem(itemId) : undefined;
-  const saved = state.saved.find((s) => s.itemId === itemId);
-  const finished = state.finished.find((f) => f.itemId === itemId);
+  // the last piece stays in the drawer while it slides away
+  const lastId = useRef(itemId);
+  if (itemId) lastId.current = itemId;
+  const shownId = lastId.current;
+  const item = shownId ? getItem(shownId) : undefined;
+  const saved = state.saved.find((s) => s.itemId === shownId);
+  const finished = state.finished.find((f) => f.itemId === shownId);
   const [noteDraft, setNoteDraft] = useState('');
   const [editing, setEditing] = useState(false);
 
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
-    if (item && !d.open) {
+    if (itemId && item && !d.open) {
       setEditing(false);
       setNoteDraft(finished?.note ?? '');
       d.showModal();
     }
-    if (!item && d.open) d.close();
+    if (!itemId && d.open) d.close();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [item?.id]);
+  }, [itemId]);
 
   const open = () => {
     if (!item || !hasRealUrl(item)) return;

@@ -4,6 +4,7 @@ import { StateProvider } from './lib/state';
 import App from './App';
 import { PhoneFrame, showFrame } from './PhoneFrame';
 import './styles/global.css';
+import './lib/sheetMotion';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

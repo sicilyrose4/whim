@@ -21,8 +21,20 @@
 }
 
 @keyframes sheet-in {
-  from { opacity: 0; transform: translateY(16px) scale(0.98); }
-  to { opacity: 1; transform: none; }
+  from { transform: translateY(100%); }
+  to { transform: none; }
+}
+
+/* every overlay slides back down to close (see lib/sheetMotion.ts), its shade fading with it */
+.sheet[open]::backdrop { animation: sheet-shade-in 320ms ease both; }
+.sheet.is-closing[open] { animation: sheet-out 320ms cubic-bezier(0.4, 0, 1, 1) both; }
+.sheet.is-closing::backdrop { animation: sheet-shade-out 320ms ease both; }
+@keyframes sheet-out { to { transform: translateY(100%); } }
+@keyframes sheet-shade-in { from { opacity: 0; } }
+@keyframes sheet-shade-out { to { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet[open], .sheet[open]::backdrop { animation: none; }
 }
 
 .sheet-body {
@@ -107,9 +119,10 @@
   animation: drawer-in 460ms var(--ease-drift) both;
 }
 
+/* the item drawer comes up from the bottom like every other overlay */
 @keyframes drawer-in {
-  from { opacity: 0; transform: translateX(32px); }
-  to { opacity: 1; transform: none; }
+  from { transform: translateY(100%); }
+  to { transform: none; }
 }
 
 .drawer-body {

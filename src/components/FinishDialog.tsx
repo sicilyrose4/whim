@@ -99,7 +99,10 @@ export function FinishDialog() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [show, pending?.id]);
 
-  const item = held ?? pending;
+  // the last piece stays on the sheet while it slides away
+  const last = useRef(held ?? pending);
+  if (held ?? pending) last.current = held ?? pending;
+  const item = last.current;
   if (!item) return null;
 
   const close = () => {
