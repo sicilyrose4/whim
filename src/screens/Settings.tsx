@@ -44,7 +44,7 @@ const ageStop = (v: number | null | undefined) => {
 };
 
 /** Settings, from the ☰ menu: what you're curious about, and what your stack deals. */
-export function Settings({ onBack }: { onBack: () => void }) {
+export function Settings({ onBack, inMenu }: { onBack: () => void; inMenu?: boolean }) {
   const { state, dispatch } = useApp();
   // a draft: nothing changes until Save changes
   const saved = {
@@ -89,7 +89,7 @@ export function Settings({ onBack }: { onBack: () => void }) {
   };
 
   return (
-    <div className="settings rise">
+    <div className={`settings${inMenu ? '' : ' rise'}`}>
       <div className="settings-top">
         <button className="settings-back" onClick={back} aria-label="Back">
           <img src={chevron} width={7.33} height={12.83} alt="" />

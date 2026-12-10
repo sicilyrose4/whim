@@ -5,6 +5,7 @@ import { Wordmark } from './Wordmark';
 import { QuickTime } from './QuickTime';
 import { EditProfile, Profile } from './Profile';
 import { Notifications } from './Notifications';
+import { Settings } from '../screens/Settings';
 import stackOff from '../assets/nav/stack-off.svg';
 import stackOn from '../assets/nav/stack-on.svg';
 import savedOn from '../assets/nav/saved-on.svg';
@@ -84,7 +85,14 @@ export function Shell({ route, onNavigate, onLogOut, onDeleteAccount, onAbout, m
   const menuBtn = useRef<HTMLButtonElement>(null);
   const firstItem = useRef<HTMLButtonElement>(null);
 
-  const [sub, setSub] = useState<'notifications' | 'profile' | null>(null);
+  // a screen inside the menu (Settings, Notifications, Edit profile): slides in over it from the right, and back out
+  const [sub, setSub] = useState<'settings' | 'notifications' | 'profile' | null>(null);
+  const [subLeaving, setSubLeaving] = useState(false);
+  const closeSub = () => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setSub(null); return; }
+    setSubLeaving(true);
+    window.setTimeout(() => { setSub(null); setSubLeaving(false); }, 340);
+  };
   // the menu stays on screen while it slides back out to the right
   const [menuShown, setMenuShown] = useState(menu);
   const [menuLeaving, setMenuLeaving] = useState(false);
@@ -106,7 +114,8 @@ export function Shell({ route, onNavigate, onLogOut, onDeleteAccount, onAbout, m
     firstItem.current?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || document.querySelector('dialog[open]')) return;
-      if (sub) setSub(null);
+      if (sub === 'settings') return; // Settings asks first if there are unsaved changes
+      if (sub) closeSub();
       else close();
     };
     window.addEventListener('keydown', onKey);
@@ -147,29 +156,20 @@ export function Shell({ route, onNavigate, onLogOut, onDeleteAccount, onAbout, m
 
           <ul className="menu-group">
             <li>
-              <button ref={firstItem} className="menu-row" onClick={() => { setMenu(false); onNavigate('settings'); }}>
-                <span>
-                  <span className="menu-row-label">Settings</span>
-                  <span className="menu-row-sub">Interests, formats and time</span>
-                </span>
+              <button ref={firstItem} className="menu-row" onClick={() => setSub('settings')}>
+                <span className="menu-row-label">Settings</span>
                 <img src={chevron} width={7.33} height={12.83} alt="" />
               </button>
             </li>
             <li>
               <button className="menu-row" onClick={() => setSub('notifications')}>
-                <span>
-                  <span className="menu-row-label">Notifications</span>
-                  <span className="menu-row-sub">Your stack and whims</span>
-                </span>
+                <span className="menu-row-label">Notifications</span>
                 <img src={chevron} width={7.33} height={12.83} alt="" />
               </button>
             </li>
             <li>
               <button className="menu-row" onClick={onAbout}>
-                <span>
-                  <span className="menu-row-label">About Whim</span>
-                  <span className="menu-row-sub">What it is and where things come from</span>
-                </span>
+                <span className="menu-row-label">About Whim</span>
                 <img src={chevron} width={7.33} height={12.83} alt="" />
               </button>
             </li>
@@ -189,8 +189,17 @@ export function Shell({ route, onNavigate, onLogOut, onDeleteAccount, onAbout, m
           </ul>
         </nav>
       )}
-      {menu && sub === 'notifications' && <Notifications onBack={() => setSub(null)} />}
-      {menu && sub === 'profile' && <EditProfile onBack={() => setSub(null)} />}
+      {menu && sub && (
+        <div className={`menu-sub-wrap${subLeaving ? ' is-leaving' : ''}`} {...(subLeaving ? { inert: '' } : {})}>
+          {sub === 'settings' && (
+            <div className="menu-page menu-sub">
+              <Settings inMenu onBack={closeSub} />
+            </div>
+          )}
+          {sub === 'notifications' && <Notifications onBack={closeSub} />}
+          {sub === 'profile' && <EditProfile onBack={closeSub} />}
+        </div>
+      )}
 
       <main id="main" className="page" tabIndex={-1}>
         {children}
