@@ -85,8 +85,19 @@ export function Shell({ route, onNavigate, onLogOut, onDeleteAccount, onAbout, m
   const firstItem = useRef<HTMLButtonElement>(null);
 
   const [sub, setSub] = useState<'notifications' | 'profile' | null>(null);
+  // the menu stays on screen while it slides back out to the right
+  const [menuShown, setMenuShown] = useState(menu);
+  const [menuLeaving, setMenuLeaving] = useState(false);
+  useEffect(() => {
+    if (menu) { setMenuShown(true); setMenuLeaving(false); return; }
+    if (!menuShown) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setMenuShown(false); return; }
+    setMenuLeaving(true);
+    const t = window.setTimeout(() => { setMenuShown(false); setMenuLeaving(false); setSub(null); }, 340);
+    return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [menu]);
   const close = () => {
-    setSub(null);
     setMenu(false);
     menuBtn.current?.focus();
   };
@@ -123,8 +134,8 @@ export function Shell({ route, onNavigate, onLogOut, onDeleteAccount, onAbout, m
       </header>
 
       {/* the menu: its own full screen, with a back chevron (like Instagram's, in Whim's cream and sand) */}
-      {menu && (
-        <nav id="app-menu" className="menu-page" aria-labelledby="menu-h">
+      {menuShown && (
+        <nav id="app-menu" className={`menu-page${menuLeaving ? ' is-leaving' : ''}`} aria-labelledby="menu-h" {...(menuLeaving ? { inert: '' } : {})}>
           <div className="menu-top">
             <button className="menu-back" onClick={close} aria-label="Back">
               <img src={chevron} width={7.33} height={12.83} alt="" />
