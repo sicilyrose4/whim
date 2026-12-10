@@ -2,10 +2,12 @@ import { useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { useApp } from '../lib/state';
 import { ALL_FORMATS } from '../data/interests';
-import type { Format } from '../lib/types';
+import type { Format, TimeBudget } from '../lib/types';
 import { Wordmark } from '../components/Wordmark';
 import { InterestPicker } from '../components/Pickers';
 import { FormatIcon, KIND_LABEL, type Kind } from '../components/FormatIcon';
+import { AgeSlider, TimeSlider } from '../components/StackSliders';
+import '../screens/settings.css';
 import whimScript from '../assets/intro/whim-script.svg';
 import turtleBare from '../assets/intro/turtle-bare.svg';
 import turtleSprout from '../assets/intro/turtle-sprout.svg';
@@ -30,6 +32,8 @@ export function Onboarding({ returning = false }: { returning?: boolean }) {
   const [interests, setInterests] = useState<string[]>(state.interests);
   const [custom, setCustom] = useState<string[]>(state.customInterests);
   const [formats, setFormats] = useState<Format[]>(state.formats);
+  const [timeBudget, setTimeBudget] = useState<TimeBudget | null>(state.timeBudget ?? null);
+  const [maxAge, setMaxAge] = useState<number | null>(state.maxAge ?? null);
 
   const allFormats = formats.length === ALL_FORMATS.length;
   const interestCount = interests.length + custom.length;
@@ -37,7 +41,7 @@ export function Onboarding({ returning = false }: { returning?: boolean }) {
   const finish = () =>
     dispatch({
       type: 'completeOnboarding',
-      patch: { interests, customInterests: custom, formats, theme: state.theme, accent: state.accent },
+      patch: { interests, customInterests: custom, formats, timeBudget, maxAge, theme: state.theme, accent: state.accent },
     });
 
   if (step === 0) {
@@ -73,12 +77,14 @@ export function Onboarding({ returning = false }: { returning?: boolean }) {
           <ArrowLeft size={20} aria-hidden="true" />
         </button>
         <Wordmark size="s" />
-        <p className="meta ob-progress" aria-live="polite">
-          <span className="visually-hidden">Step </span>
-          {step} <span aria-hidden="true">/</span>
-          <span className="visually-hidden"> of </span> 2
-        </p>
+        <span aria-hidden="true" />
       </header>
+      {/* where you are: two steps, the current one and the ones done filled in */}
+      <div className="ob-steps" role="progressbar" aria-valuemin={1} aria-valuemax={2} aria-valuenow={step} aria-label={`Step ${step} of 2`}>
+        {[1, 2].map((n) => (
+          <span key={n} className={`ob-steps-bar${n <= step ? ' is-on' : ''}`} />
+        ))}
+      </div>
 
       {step === 1 && (
         <section className="ob-step rise" aria-labelledby="ob-interests-h">
@@ -107,7 +113,7 @@ export function Onboarding({ returning = false }: { returning?: boolean }) {
       {step === 2 && (
         <section className="ob-step rise" aria-labelledby="ob-formats-h">
           <h1 id="ob-formats-h" className="ob-h">How do you like to take things in?</h1>
-          <p className="ob-sub">Choose one or all. You can change this anytime in Settings.</p>
+          <p className="ob-sub">What kinds of things, how much time you usually have, and how new. You can change these anytime in Settings.</p>
 
           <div className="pill-row ob-kinds">
             {/* All, or just the kinds you pick; picking one from All means just that one */}
@@ -128,6 +134,11 @@ export function Onboarding({ returning = false }: { returning?: boolean }) {
                 </button>
               );
             })}
+          </div>
+
+          <div className="ob-sliders">
+            <TimeSlider value={timeBudget} onChange={setTimeBudget} />
+            <AgeSlider value={maxAge} onChange={setMaxAge} />
           </div>
 
           <div className="ob-actions">

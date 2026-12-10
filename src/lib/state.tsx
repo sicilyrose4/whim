@@ -6,7 +6,7 @@ import { applyTheme, DEFAULT_ACCENT, DEFAULT_THEME } from './themes';
 type Action =
   | { type: 'patch'; patch: Partial<AppState> }
   | { type: 'update'; fn: (s: AppState) => AppState }
-  | { type: 'completeOnboarding'; patch: Pick<AppState, 'interests' | 'customInterests' | 'formats' | 'theme' | 'accent'> }
+  | { type: 'completeOnboarding'; patch: Pick<AppState, 'interests' | 'customInterests' | 'formats' | 'theme' | 'accent' | 'timeBudget' | 'maxAge'> }
   | { type: 'skipDay' }
   | { type: 'replace'; state: AppState }
   | { type: 'reset' };

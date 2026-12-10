@@ -101,67 +101,6 @@
   color: #5E6872;
 }
 
-/* ── How recent: a slider, newest on the left ── */
-.settings-value {
-  margin-left: 6px;
-  color: #5E6872;
-}
-
-.age-slider {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 100%;
-  height: 28px;
-  margin: 0;
-  background: transparent;
-  cursor: pointer;
-}
-
-.age-slider::-webkit-slider-runnable-track {
-  height: 6px;
-  border-radius: 999px;
-  background: linear-gradient(to right, var(--bark-deep) var(--fill), var(--sand) var(--fill));
-}
-
-.age-slider::-moz-range-track {
-  height: 6px;
-  border-radius: 999px;
-  background: linear-gradient(to right, var(--bark-deep) var(--fill), var(--sand) var(--fill));
-}
-
-.age-slider::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  width: 24px;
-  height: 24px;
-  margin-top: -9px;
-  border-radius: 50%;
-  border: 2px solid var(--bark-deep);
-  background: var(--cream);
-  box-shadow: 0 1px 3px rgba(45, 53, 41, 0.25);
-}
-
-.age-slider::-moz-range-thumb {
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  border: 2px solid var(--bark-deep);
-  background: var(--cream);
-}
-
-.age-slider:focus-visible {
-  outline: 2px solid var(--bark);
-  outline-offset: 4px;
-  border-radius: 8px;
-}
-
-.age-ticks {
-  display: flex;
-  justify-content: space-between;
-  margin-top: -4px;
-  font-size: 12px;
-  color: var(--stone);
-}
-
 /* ── Sources: a switch each ── */
 .settings-hint-top {
   margin-bottom: 12px;

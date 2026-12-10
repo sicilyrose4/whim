@@ -508,3 +508,28 @@
 @keyframes ob-intro-fade {
   from { opacity: 0; }
 }
+
+/* the step bar under the top row: one segment per step, filled up to where you are */
+.ob-steps {
+  display: flex;
+  gap: 8px;
+  margin: -8px 0 var(--space-5);
+}
+.ob-steps-bar {
+  flex: 1;
+  height: 3px;
+  border-radius: 999px;
+  background: #ece6e1;
+  transition: background 320ms var(--ease-drift);
+}
+.ob-steps-bar.is-on {
+  background: #a9b5a1; /* a light sage, so it stays quiet next to the dark buttons */
+}
+
+/* step 2: the two sliders under the formats, spaced like Settings */
+.ob-sliders {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  margin-top: 16px;
+}
