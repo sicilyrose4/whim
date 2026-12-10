@@ -52,19 +52,24 @@ export function Whims({ onCapture }: { onCapture: () => void }) {
 
   return (
     <div className="whims rise">
-      {/* Figma 274:3291: no title on screen, just a line and the button under it, centred */}
       <h1 className="visually-hidden">Whims</h1>
-      <div className="whims-top">
-        <p className="whims-sub">A question crosses your mind? Catch it and Whim will find related content.</p>
-        <button className="btn btn-primary whims-catch" onClick={onCapture}>
-          <img src={plusIcon} width={18} height={18} alt="" /> Catch a whim
-        </button>
-      </div>
-
       {state.whims.length === 0 ? (
-        <p className="whims-empty">Nothing caught yet.</p>
+        // Figma 274:3291: nothing caught yet, so the button sits in the middle with the line under it
+        <div className="whims-top is-empty">
+          <button className="btn btn-primary whims-catch" onClick={onCapture}>
+            <img src={plusIcon} width={18} height={18} alt="" /> Catch a whim
+          </button>
+          <p className="whims-sub">A question crosses your mind? Catch it and Whim will find related content.</p>
+        </div>
       ) : (
-        state.whims.map((w) => {
+        <>
+        {/* Figma 335:2: with whims caught, just the button at the top, then each whim */}
+        <div className="whims-top">
+          <button className="btn btn-primary whims-catch" onClick={onCapture}>
+            <img src={plusIcon} width={18} height={18} alt="" /> Catch a whim
+          </button>
+        </div>
+        {state.whims.map((w) => {
           const pieces = piecesFor(w);
           return (
             <section key={w.id} className="whim" aria-labelledby={`whim-h-${w.id}`}>
@@ -139,7 +144,8 @@ export function Whims({ onCapture }: { onCapture: () => void }) {
               )}
             </section>
           );
-        })
+        })}
+        </>
       )}
 
       <ItemSheet itemId={openId} onClose={() => setOpenId(null)} />
