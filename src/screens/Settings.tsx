@@ -57,7 +57,6 @@ export function Settings({ onBack, inMenu }: { onBack: () => void; inMenu?: bool
     blockedSources: state.blockedSources ?? [],
   };
   const [draft, setDraft] = useState(saved);
-  const [justSaved, setJustSaved] = useState(false);
   const [interestsOpen, setInterestsOpen] = useState(true);
   const same = (a: string[], b: string[]) => a.length === b.length && [...a].sort().join() === [...b].sort().join();
   const dirty =
@@ -69,11 +68,11 @@ export function Settings({ onBack, inMenu }: { onBack: () => void; inMenu?: bool
     !same(draft.blockedSources, saved.blockedSources);
   const edit = (patch: Partial<typeof draft>) => {
     setDraft((d) => ({ ...d, ...patch }));
-    setJustSaved(false);
   };
+  // Save and Exit: keeps any changes, then leaves Settings (with nothing changed it just leaves)
   const save = () => {
-    dispatch({ type: 'patch', patch: draft });
-    setJustSaved(true);
+    if (dirty) dispatch({ type: 'patch', patch: draft });
+    onBack();
   };
   const back = async () => {
     if (dirty && !(await askConfirm({ title: 'Leave without saving?', body: 'Your changes to Settings won’t be kept.', yes: 'Leave', no: 'Keep editing' }))) return;
@@ -222,8 +221,8 @@ export function Settings({ onBack, inMenu }: { onBack: () => void; inMenu?: bool
       </section>
 
       <div className="settings-save">
-        <button className="btn btn-primary settings-save-btn" onClick={save} disabled={!dirty}>
-          {justSaved && !dirty ? 'Saved' : 'Save changes'}
+        <button className="btn btn-primary settings-save-btn" onClick={save}>
+          Save and Exit
         </button>
       </div>
     </div>
