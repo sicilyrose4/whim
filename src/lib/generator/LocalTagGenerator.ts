@@ -1,4 +1,4 @@
-import { INTERESTS, interestLabel } from '../../data/interests';
+import { INTERESTS, interestById, interestLabel } from '../../data/interests';
 import { fitsAge, getItem, LIBRARY, sourceAllowed } from '../library';
 import type { AppState, ContentItem } from '../types';
 import { fitsTime, PATH_LENGTH, type ContentGenerator, type HandContext, type PathPlan } from './ContentGenerator';
@@ -63,9 +63,22 @@ export function textMatchScore(text: string, item: ContentItem): number {
   return score;
 }
 
+/** how well a narrower interest's words fit a piece: its name and its aliases each count once, at most */
+function subInterestHit(label: string, aliases: string[], item: ContentItem): number {
+  return Math.max(textMatchScore(label, item), ...aliases.map((a) => textMatchScore(a, item)));
+}
+
 function interestScore(item: ContentItem, state: AppState): number {
   let s = 0;
   for (const t of item.topics) if (state.interests.includes(t)) s += 3;
+  // narrower interests (Astronomy, Jazz…): their own words, plus a little for the broad topic they sit under
+  for (const id of state.interests) {
+    const n = interestById(id);
+    if (!n?.parent) continue;
+    const hit = subInterestHit(n.label, n.aliases, item);
+    if (hit) s += Math.min(4, hit * 1.5);
+    if (item.topics.includes(n.parent)) s += hit ? 1 : 0.5;
+  }
   for (const c of state.customInterests) s += Math.min(4, textMatchScore(c, item) * 1.5);
   return s;
 }
@@ -133,6 +146,8 @@ export function reasonParts(item: ContentItem, state: AppState): { lead: string;
   if (path) return { lead: 'For your path on', value: path.topic.toLowerCase() };
   const custom = state.customInterests.find((c) => textMatchScore(c, item) > 0);
   if (custom) return { lead: 'Because you mentioned:', value: custom };
+  const sub = state.interests.map(interestById).find((n) => n?.parent && subInterestHit(n.label, n.aliases, item) > 0);
+  if (sub) return { lead: 'Based on your interest:', value: sub.label.toLowerCase() };
   const topic = item.topics.find((t) => state.interests.includes(t));
   if (topic) return { lead: 'Based on your interest:', value: interestLabel(topic).toLowerCase() };
   return { lead: 'Something a little outside your usual' };

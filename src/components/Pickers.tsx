@@ -1,7 +1,7 @@
 // Shared pickers used by onboarding and Settings.
 import { useState, type FormEvent } from 'react';
 import { Plus, X } from 'lucide-react';
-import { ALL_FORMATS, FORMATS, INTEREST_GROUPS, INTERESTS } from '../data/interests';
+import { ALL_FORMATS, FORMATS, INTERESTS } from '../data/interests';
 import { ACCENTS, THEMES, type AccentId, type ThemeId } from '../lib/themes';
 import type { Format } from '../lib/types';
 import '../onboarding/onboarding.css';
@@ -36,25 +36,20 @@ export function InterestPicker({
 
   return (
     <>
-      {INTEREST_GROUPS.map((g, gi) => (
-        <fieldset key={g.id} className="ob-group">
-          <legend className="meta">{g.label}</legend>
-          <div className="pill-row">
-            {INTERESTS.filter((i) => i.group === g.id).map((i, ii) => (
-              <button
-                key={i.id}
-                type="button"
-                className={`pill${animate ? ' pill-enter' : ''}`}
-                style={animate ? { animationDelay: `${gi * 80 + ii * 35}ms` } : undefined}
-                aria-pressed={interests.includes(i.id)}
-                onClick={() => onChange(toggle(interests, i.id), custom)}
-              >
-                {i.label}
-              </button>
-            ))}
-          </div>
-        </fieldset>
-      ))}
+      <div className="pill-row interest-pills">
+        {INTERESTS.map((i, ii) => (
+          <button
+            key={i.id}
+            type="button"
+            className={`pill${animate ? ' pill-enter' : ''}`}
+            style={animate ? { animationDelay: `${Math.min(ii, 30) * 25}ms` } : undefined}
+            aria-pressed={interests.includes(i.id)}
+            onClick={() => onChange(toggle(interests, i.id), custom)}
+          >
+            {i.label}
+          </button>
+        ))}
+      </div>
 
       <form className="ob-other" onSubmit={addCustom}>
         <label htmlFor={`${idPrefix}-other`} className="meta">Something else?</label>
