@@ -312,6 +312,9 @@ body:has(.feed) .quick-time { display: none; } /* not in the design */
 .feed.is-dealing-wait .feed-card,
 .feed.is-dealing-wait .feed-side,
 .feed.is-dealing-wait .feed-dots { opacity: 0; }
+/* the end page waits behind the deck until the cards have landed */
+.feed.is-dealing-wait .feed-end,
+.feed.is-dealing-go .feed-end { opacity: 0; transition: none; }
 
 .feed.is-dealing-go .feed-page .feed-card {
   animation: feed-deal 900ms cubic-bezier(0.2, 0.8, 0.25, 1) both;

@@ -119,3 +119,16 @@
 .intro.is-skipped .intro-logo,
 .intro.is-skipped .intro-tagline,
 .intro.is-skipped .intro-start { animation: none; }
+
+/* Log back in: everything lifts up and away, the button a beat behind */
+.intro.is-leaving .intro-logo,
+.intro.is-leaving .intro-tagline,
+.intro.is-leaving .intro-start {
+  animation: intro-leave 460ms cubic-bezier(0.5, 0, 0.75, 0.4) both !important;
+}
+.intro.is-leaving .intro-tagline { animation-delay: 40ms !important; }
+.intro.is-leaving .intro-start { animation-delay: 80ms !important; }
+@keyframes intro-leave {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(-28px) scale(0.97); }
+}

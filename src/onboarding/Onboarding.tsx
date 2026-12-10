@@ -38,6 +38,19 @@ export function Onboarding({ returning = false }: { returning?: boolean }) {
   const allFormats = formats.length === ALL_FORMATS.length;
   const interestCount = interests.length + custom.length;
 
+  // Log back in: the logo, line and button lift away, then the app comes in (top bar, tab bar, the stack dealing in)
+  const [leaving, setLeaving] = useState(false);
+  const logBackIn = () => {
+    setLeaving(true);
+    try { sessionStorage.setItem('whim:justOnboarded', '1'); } catch { /* private mode */ }
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.setTimeout(() => {
+      if (!reduce) document.documentElement.classList.add('whim-arriving');
+      window.setTimeout(() => document.documentElement.classList.remove('whim-arriving'), 1600);
+      dispatch({ type: 'patch', patch: { signedOut: false } });
+    }, reduce ? 0 : 520);
+  };
+
   const finish = () => {
     // My stack plays its dealing animation for this first stack
     try { sessionStorage.setItem('whim:justOnboarded', '1'); } catch { /* private mode */ }
@@ -49,7 +62,7 @@ export function Onboarding({ returning = false }: { returning?: boolean }) {
 
   if (step === 0) {
     return (
-      <main className={`intro${skipped ? ' is-skipped' : ''}`} onClick={() => setSkipped(true)}>
+      <main className={`intro${skipped ? ' is-skipped' : ''}${leaving ? ' is-leaving' : ''}`} onClick={() => setSkipped(true)}>
         <div className="intro-turtle" aria-hidden="true">
           <img className="intro-turtle-bare" src={turtleBare} alt="" />
           <img className="intro-turtle-sprout" src={turtleSprout} alt="" />
@@ -60,7 +73,7 @@ export function Onboarding({ returning = false }: { returning?: boolean }) {
         <p className="intro-tagline">feed your brain</p>
         <button
           className="intro-start"
-          onClick={() => (returning ? dispatch({ type: 'patch', patch: { signedOut: false } }) : setStep(1))}
+          onClick={() => (returning ? !leaving && logBackIn() : setStep(1))}
         >
           {returning ? 'Log back in' : 'Get started'}
         </button>

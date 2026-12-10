@@ -374,3 +374,9 @@
 }
 /* Settings pins Save to the very bottom, so no padding under it */
 .menu-sub:has(.settings) { padding-bottom: 0; }
+
+/* arriving from Log back in: the top bar settles down, the tab bar rises (the stack deals in on its own) */
+.whim-arriving .topbar { animation: arrive-down 640ms cubic-bezier(0.2, 0.8, 0.25, 1) 80ms both; }
+.whim-arriving .tabbar { animation: arrive-up 700ms cubic-bezier(0.2, 0.8, 0.25, 1) 700ms both; }
+@keyframes arrive-down { from { opacity: 0; translate: 0 -18px; } }
+@keyframes arrive-up { from { opacity: 0; translate: 0 40px; } }

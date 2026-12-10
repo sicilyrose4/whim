@@ -429,7 +429,8 @@ export function Feed() {
     <div className="feed-wrap">
       <div
         ref={feed}
-        className={`feed${deal ? ` is-dealing-${deal}` : ''}`}
+        className={`feed${deal ? ` is-dealing-${deal}` : !hand.length ? ' is-dealing-wait' : ''}`}
+        // (no stack yet: it's about to be dealt, so the empty end page stays hidden)
         style={{ ['--reveal' as string]: reveal }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
