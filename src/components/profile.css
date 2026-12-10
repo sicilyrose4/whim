@@ -264,3 +264,29 @@
   line-height: 20px;
   color: var(--stone);
 }
+
+/* the switch: a track with the hexagon's pointed ends, and a hexagon knob */
+.switch {
+  width: 50px;
+  height: 30px;
+  border-radius: 0;
+  -webkit-mask:
+    url('../assets/light/hex-cap-l.svg') left center / auto 100% no-repeat,
+    url('../assets/light/hex-cap-r.svg') right center / auto 100% no-repeat,
+    linear-gradient(#000 0 0) center / calc(100% - 31px) 100% no-repeat;
+  mask:
+    url('../assets/light/hex-cap-l.svg') left center / auto 100% no-repeat,
+    url('../assets/light/hex-cap-r.svg') right center / auto 100% no-repeat,
+    linear-gradient(#000 0 0) center / calc(100% - 31px) 100% no-repeat;
+}
+.switch::after {
+  top: 3px;
+  left: 5px;
+  width: 24px;
+  height: 24px;
+  border-radius: 0;
+  box-shadow: none;
+  -webkit-mask: url('../assets/light/hex.svg') center / 100% 100% no-repeat;
+  mask: url('../assets/light/hex.svg') center / 100% 100% no-repeat;
+}
+.switch:checked::after { transform: translateX(16px); }

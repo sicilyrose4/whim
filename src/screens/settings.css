@@ -219,3 +219,64 @@
 .settings .settings-field + .settings-field {
   margin-top: 42px; /* + the block's 14px gap = 56px */
 }
+
+/* the sliders' knob: a solid shell hexagon, like the stack's buttons */
+.age-slider::-webkit-slider-thumb {
+  width: 28px;
+  height: 28px;
+  margin-top: -11px;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--bark-deep);
+  -webkit-mask: url('../assets/light/hex.svg') center / 100% 100% no-repeat;
+  mask: url('../assets/light/hex.svg') center / 100% 100% no-repeat;
+}
+.age-slider::-moz-range-thumb {
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 0;
+  background: var(--bark-deep);
+  mask: url('../assets/light/hex.svg') center / 100% 100% no-repeat;
+}
+
+/* Interests folds away with the chevron next to it (open to start) */
+.settings-collapse {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.settings-collapse-chevron {
+  width: 14px;
+  height: auto;
+  transition: transform 320ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.settings-collapse[aria-expanded='false'] .settings-collapse-chevron {
+  transform: rotate(-90deg);
+}
+.settings-collapsible {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 420ms cubic-bezier(0.32, 0.72, 0, 1), opacity 300ms;
+}
+.settings-collapsible.is-closed {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+.settings-collapsible-inner {
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .settings-collapsible, .settings-collapse-chevron { transition: none; }
+}

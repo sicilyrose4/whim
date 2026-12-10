@@ -1,4 +1,5 @@
 import chevron from '../assets/brand/chevron.svg';
+import chevronDown from '../assets/brand/chevron-down.svg';
 import { useState } from 'react';
 import { useApp } from '../lib/state';
 import { askConfirm } from '../lib/confirm';
@@ -57,6 +58,7 @@ export function Settings({ onBack, inMenu }: { onBack: () => void; inMenu?: bool
   };
   const [draft, setDraft] = useState(saved);
   const [justSaved, setJustSaved] = useState(false);
+  const [interestsOpen, setInterestsOpen] = useState(true);
   const same = (a: string[], b: string[]) => a.length === b.length && [...a].sort().join() === [...b].sort().join();
   const dirty =
     !same(draft.interests, saved.interests) ||
@@ -99,7 +101,20 @@ export function Settings({ onBack, inMenu }: { onBack: () => void; inMenu?: bool
       <p className="settings-sub">Saving reshuffles the pieces in your stack you haven’t seen yet.</p>
 
       <section className="settings-block" aria-labelledby="interests-h">
-        <h2 id="interests-h" className="settings-h">Interests</h2>
+        <h2 id="interests-h" className="settings-h">
+          <button
+            type="button"
+            className="settings-collapse"
+            aria-expanded={interestsOpen}
+            aria-controls="interests-body"
+            onClick={() => setInterestsOpen((o) => !o)}
+          >
+            Interests
+            <img src={chevronDown} className="settings-collapse-chevron" alt="" />
+          </button>
+        </h2>
+        <div id="interests-body" className={`settings-collapsible${interestsOpen ? '' : ' is-closed'}`} {...(interestsOpen ? {} : { inert: '' })}>
+          <div className="settings-collapsible-inner">
         <InterestPicker
           interests={draft.interests}
           custom={draft.customInterests}
@@ -110,6 +125,8 @@ export function Settings({ onBack, inMenu }: { onBack: () => void; inMenu?: bool
             edit({ interests, customInterests });
           }}
         />
+          </div>
+        </div>
       </section>
 
       <section className="settings-block" aria-labelledby="formats-h">
