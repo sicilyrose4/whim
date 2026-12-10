@@ -45,7 +45,7 @@ const PROMO = /(use code|promo|% off|sponsor|patreon|subscribe|sign up|advertis|
 function blurbOf(text) {
   const parts = strip(text).split(/(?<=[.!?])\s+/).filter((p) => p.length > 20 && !PROMO.test(p));
   let b = '';
-  for (const p of parts) { if ((b + ' ' + p).length > 220) break; b = (b + ' ' + p).trim(); }
+  for (const p of parts) { if ((b + ' ' + p).length > 900) break; b = (b + ' ' + p).trim(); }
   return b || (parts[0] ?? '').slice(0, 200);
 }
 const dur = (s) => { s = strip(s); if (!s) return 0; if (/^\d+$/.test(s)) return +s / 60; const p = s.split(':').map(Number); return p.length === 3 ? p[0] * 60 + p[1] + p[2] / 60 : p.length === 2 ? p[0] + p[1] / 60 : 0; };
@@ -167,6 +167,17 @@ for (const n of INTERESTS.filter((x) => !ONLY.length || ONLY.includes(x.id))) {
   console.log(report.at(-1));
   await sleep(2500); // Apple's search allows about 20 a minute
 }
+// YouTube search only gives a cut-off snippet: the full description, from each video's page
+const vids = [...out.values()].filter((i) => i.id.startsWith('fresh--yt--'));
+let full = 0;
+await pool(vids, 4, async (i) => {
+  const h = await get(i.url, 'text', 1);
+  const m = h.match(/"shortDescription":"((?:[^"\\]|\\.)*)"/);
+  if (!m) return;
+  try { const d = blurbOf(JSON.parse(`"${m[1]}"`).replace(/\n+/g, ' ')); if (d.length > 40) { i.blurb = d; full++; } } catch {}
+  await sleep(150);
+});
+console.log('full YouTube descriptions:', full, 'of', vids.length);
 const kept = JSON.parse(fs.readFileSync(LIB, 'utf8')).filter((i) => !i.id.startsWith('fresh--'));
 fs.writeFileSync(LIB, '[\n' + [...kept, ...out.values()].map((i) => '  ' + JSON.stringify(i)).join(',\n') + '\n]\n');
 console.log('fresh pieces:', out.size);

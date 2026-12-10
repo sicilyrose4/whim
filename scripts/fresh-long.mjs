@@ -66,7 +66,7 @@ const strip = (s) => decode(decode(s).replace(/<[^>]+>/g, ' ')).replace(/<[^>]+>
 const tag = (x, n) => { const m = x.match(new RegExp(`<${n}[^>]*>([\\s\\S]*?)</${n}>`, 'i')); return m ? m[1] : ''; };
 const slug = (s) => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
 const PROMO = /(subscribe|patreon|sponsor|merch|follow (us|me)|http|www\.|\.com\b|instagram|tiktok|twitter|facebook|support (us|the)|join (us|this channel)|#)/i;
-const blurbOf = (t) => { const parts = strip(t).split(/(?<=[.!?])\s+/).filter((p) => p.length > 20 && !PROMO.test(p)); let b = ''; for (const p of parts) { if ((b + ' ' + p).length > 220) break; b = (b + ' ' + p).trim(); } return b || (parts[0] ?? '').slice(0, 200); };
+const blurbOf = (t) => { const parts = strip(t).split(/(?<=[.!?])\s+/).filter((p) => p.length > 20 && !PROMO.test(p)); let b = ''; for (const p of parts) { if ((b + ' ' + p).length > 900) break; b = (b + ' ' + p).trim(); } return b || (parts[0] ?? '').slice(0, 200); };
 const subsOf = (text) => SUBS.filter((s) => s.words.some((w) => new RegExp(`\\b${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(text)));
 
 const out = [];

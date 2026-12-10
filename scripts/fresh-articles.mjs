@@ -79,7 +79,7 @@ const tag = (x, n) => { const m = x.match(new RegExp(`<${n}[^>]*>([\\s\\S]*?)</$
 const attr = (x, n, a) => { const m = x.match(new RegExp(`<${n}[^>]*\\s${a}="([^"]+)"`, 'i')); return m ? decode(m[1]) : ''; };
 const slug = (s) => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
 const PROMO = /(appeared first on|read more|continue reading|subscribe|sign up|the post .* first appeared)/i;
-const blurbOf = (t) => { const parts = strip(t).split(/(?<=[.!?])\s+/).filter((p) => p.length > 20 && !PROMO.test(p)); let b = ''; for (const p of parts) { if ((b + ' ' + p).length > 220) break; b = (b + ' ' + p).trim(); } return b || (parts[0] ?? '').slice(0, 200); };
+const blurbOf = (t) => { const parts = strip(t).split(/(?<=[.!?])\s+/).filter((p) => p.length > 20 && !PROMO.test(p)); let b = ''; for (const p of parts) { if ((b + ' ' + p).length > 900) break; b = (b + ' ' + p).trim(); } return b || (parts[0] ?? '').slice(0, 200); };
 
 const out = [];
 const counts = {};
