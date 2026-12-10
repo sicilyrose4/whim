@@ -9,6 +9,7 @@ import { ItemSheet } from '../components/ItemSheet';
 import { searchWhim, useSearching } from '../lib/searching';
 import { askConfirm } from '../lib/confirm';
 import { Tile } from './Shelf';
+import { PlantingInline } from './PlantingInline';
 import type { ContentItem, Whim } from '../lib/types';
 import './shelf.css';
 import './whims.css';
@@ -29,6 +30,21 @@ export function Whims({ onCapture }: { onCapture: () => void }) {
     const t = window.setTimeout(() => setGrown((g) => new Set([...g].filter((id) => !done.includes(id)))), 1600);
     return () => window.clearTimeout(t);
   }, [searching]);
+  // whims on their first search grow a plant where their finds will go (Figma 336:277); a refresh just gets the spinner
+  const [planting, setPlanting] = useState<ReadonlySet<string>>(new Set());
+  const firstSearch = (w: Whim) => searching.has(w.id) && w.matchedItemIds.length === 0;
+  useEffect(() => {
+    const fresh = state.whims.filter((w) => firstSearch(w) && !planting.has(w.id)).map((w) => w.id);
+    if (fresh.length) setPlanting((p) => new Set([...p, ...fresh]));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searching, state.whims]);
+  const endPlanting = (id: string) => {
+    setPlanting((p) => new Set([...p].filter((x) => x !== id)));
+    // its finds come up out of the ground where the plant was
+    setGrown((g) => new Set([...g, id]));
+    window.setTimeout(() => setGrown((g) => new Set([...g].filter((x) => x !== id))), 1600);
+  };
+
   // after a refresh that found nothing new, say so for a moment (the pieces you had stay)
   const [nothingNew, setNothingNew] = useState<string | null>(null);
 
@@ -101,7 +117,9 @@ export function Whims({ onCapture }: { onCapture: () => void }) {
                 <p className="whim-searched" role="status">Nothing new turned up, so these stay for now.</p>
               )}
               {w.searchedAs && <p className="whim-searched">Showing results for <em>{w.searchedAs}</em></p>}
-              {searching.has(w.id) ? (
+              {planting.has(w.id) || firstSearch(w) ? (
+                <PlantingInline busy={searching.has(w.id)} text={w.text} onDone={() => endPlanting(w.id)} />
+              ) : searching.has(w.id) ? (
                 // a plain loading ring in Whim's colours while the search runs
                 <div className="whim-loading" role="status">
                   <span className="whim-spinner" aria-hidden="true" />

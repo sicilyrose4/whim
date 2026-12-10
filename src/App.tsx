@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useApp } from './lib/state';
 import { SEARCH_VERSION, searchWhim } from './lib/searching';
 import { askConfirm } from './lib/confirm';
@@ -11,8 +11,6 @@ import { FinishDialog } from './components/FinishDialog';
 import { Shelf } from './screens/Shelf';
 import { Whims } from './screens/Whims';
 import { CaptureSheet } from './components/CaptureSheet';
-import { GrowScreen } from './components/GrowScreen';
-import type { PlantFrom } from './components/CaptureSheet';
 import { SaveLinkSheet } from './components/SaveLinkSheet';
 import { findUrl } from './lib/saveLink';
 import { getItem } from './lib/library';
@@ -48,9 +46,6 @@ export default function App() {
   const [saveLinkOpen, setSaveLinkOpen] = useState(() => shared !== null);
   const [route, setRoute] = useState<Route>(() => (shared ? 'shelf' : readHash()));
   const [captureOpen, setCaptureOpen] = useState(false);
-  // a whim just caught: its planting screen, over Whims, until the results are revealed
-  const [growing, setGrowing] = useState<{ id: string; text: string; from?: PlantFrom } | null>(null);
-  const endGrow = useCallback(() => setGrowing(null), []);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -140,12 +135,9 @@ export default function App() {
       <CaptureSheet
         open={captureOpen}
         onClose={() => setCaptureOpen(false)}
-        onPlant={(id, text, from) => {
-          navigate('whims');
-          setGrowing({ id, text, from });
-        }}
+        // a whim just caught grows its plant on Whims, where its finds will go
+        onPlant={() => navigate('whims')}
       />
-      {growing && <GrowScreen key={growing.id} whimId={growing.id} text={growing.text} from={growing.from} onDone={endGrow} />}
       <SaveLinkSheet open={saveLinkOpen} initialUrl={shared ?? undefined} onClose={() => {
           setSaveLinkOpen(false);
           setShared(null);

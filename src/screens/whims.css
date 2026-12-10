@@ -261,6 +261,75 @@
   color: #8a7a6d;
 }
 
+/* ── a whim just caught (Figma 336:277): its plant grows where the finds will go, the progress line under it ── */
+.whim-planting {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 35px;
+}
+.whim-plant {
+  position: relative;
+  width: 110px;
+  height: 168px;
+}
+/* Figma 276:4011's plant at 0.28 scale, centred on the stem */
+.whim-plant-stage {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 390px;
+  height: 507px;
+  margin-left: -195px;
+  transform: scale(0.28);
+  transform-origin: 50% 0;
+}
+.whim-plant-stage > img { position: absolute; max-width: none; }
+.whim-plant-seed {
+  position: absolute;
+  left: 50%;
+  top: 140px;
+  width: 14px;
+  height: 28px;
+  margin-left: -7px;
+  animation: whim-plant-seed 650ms cubic-bezier(0.5, 0, 0.75, 0.3) both;
+}
+@keyframes whim-plant-seed {
+  0% { opacity: 0; transform: translateY(-70px); }
+  25% { opacity: 1; }
+  85% { transform: translateY(2px); animation-timing-function: ease-out; }
+  100% { opacity: 1; transform: none; }
+}
+/* stems draw upward; leaves open out from their stem a moment after, then breathe */
+.whim-plant-part { opacity: 0; }
+.whim-plant-part.is-stem { clip-path: inset(100% 0 0 0); transition: clip-path 900ms cubic-bezier(0.3, 0.6, 0.3, 1), opacity 1ms; }
+.whim-plant-part.is-leaf { transform: scale(0.15) rotate(-12deg); transition: transform 800ms 380ms cubic-bezier(0.25, 1.3, 0.4, 1), opacity 300ms 380ms; }
+.whim-plant-part.is-in { opacity: 1; clip-path: inset(0 0 0 0); transform: none; }
+.whim-plant-part.is-leaf.is-in { animation: grow-sway 2.6s 1250ms ease-in-out infinite; }
+@keyframes grow-sway { 50% { transform: rotate(2.5deg) scale(1.02); } }
+
+.whim-plant-says {
+  display: grid;
+  margin: 2px 0 0;
+  font-size: 16px;
+  line-height: 28px;
+  letter-spacing: -0.24px;
+  color: #574233;
+  text-align: center;
+}
+.whim-plant-says > span {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transition: opacity 350ms ease;
+}
+/* each line fades in as the last one fades out */
+.whim-plant-says > span.is-on { opacity: 1; transition: opacity 450ms 350ms ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  .whim-plant-seed, .whim-plant-part.is-leaf.is-in { animation: none; }
+  .whim-plant-part { transition: none !important; }
+}
+
 /* results, once found, come up out of the ground */
 .whim-tiles.is-grown .tiles-li {
   transform-origin: 50% 100%;
