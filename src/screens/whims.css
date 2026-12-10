@@ -43,11 +43,11 @@
 /* the first whim's name at y 227 (Figma 335:2) */
 .whims .whims-top + * { margin-top: 63px; }
 
-/* finds (Figma 276:4013): light grey, no format icon, just the open arrow; each as tall as its words */
+/* finds (Figma 276:4013): light grey, the format icon top-left level with the open arrow; each as tall as its words */
 .whims .whim-tiles { margin-top: 33px; gap: 14px; align-items: start; }
 .whims .tile.is-sage, .whims .tile.is-sand { background: #d9d9d9; }
 .whims .tile { height: auto; min-height: 0; padding: 57px 13px 28px; justify-content: flex-start; color: #1d1c1b; }
-.whims .tile-top { display: none; }
+.whims .tile-top { position: absolute; top: 22px; left: 13px; height: 18px; }
 .whims .tile-link { top: 13px; right: 4px; }
 .whims .tile-text { gap: 8px; }
 .whims .tile-title { font-weight: 700; }
