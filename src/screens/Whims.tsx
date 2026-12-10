@@ -123,7 +123,7 @@ export function Whims({ onCapture }: { onCapture: () => void }) {
                 // a plain loading ring in Whim's colours while the search runs
                 <div className="whim-loading" role="status">
                   <span className="whim-spinner" aria-hidden="true" />
-                  <span className="whim-loading-text">Finding results</span>
+                  <span className="whim-loading-text">Refreshing results</span>
                 </div>
               ) : pieces.length > 0 ? (
                 <ul className={`tiles whim-tiles${grown.has(w.id) ? ' is-grown' : ''}`} aria-label={`Found for “${w.text}”`}>
