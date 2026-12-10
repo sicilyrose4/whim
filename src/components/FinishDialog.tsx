@@ -11,6 +11,7 @@ export function askFinish(id: string, dispatch: (a: { type: 'update'; fn: (s: Ap
   dispatch({ type: 'update', fn: markOpened(id) });
   window.dispatchEvent(new CustomEvent('whim:ask-finish'));
 }
+import { SheetX } from './SheetX';
 import './dialog.css';
 
 /**
@@ -117,6 +118,12 @@ export function FinishDialog() {
     dispatch({ type: 'update', fn: notFinishedYet(day, item.id) });
     close();
   };
+  // the X, or a tap outside: put it away as not finished yet (or just close, once it's finished)
+  const dismiss = () => {
+    if (held) return close();
+    dispatch({ type: 'update', fn: notFinishedYet(day, item.id) });
+    close();
+  };
   const timed = kindOf(item) === 'video' || kindOf(item) === 'audio';
   const savePlace = (line: string) => {
     if (timed && line.trim() && parseStamp(line) == null) return setStampError(true);
@@ -133,11 +140,13 @@ export function FinishDialog() {
       ref={dialog}
       className="sheet"
       aria-labelledby="finish-h"
+      onClick={(e) => e.target === dialog.current && dismiss()}
       onCancel={(e) => {
         e.preventDefault();
         notYet();
       }}
     >
+      <SheetX onClose={dismiss} />
       {step === 'stop' ? (
         <div className="sheet-body">
           <p className="meta">Saved for later · {item.title}</p>

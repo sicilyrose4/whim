@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
+import { SheetX } from './SheetX';
 import { createPortal } from 'react-dom';
 import { useApp } from '../lib/state';
 import { addWhim } from '../lib/actions';
@@ -122,6 +123,7 @@ export function CaptureSheet({ open, onClose, onPlant }: { open: boolean; onClos
           if (e.target === ref.current && !leaving) ref.current?.close();
         }}
       >
+        <SheetX onClose={() => ref.current?.close()} disabled={leaving} />
         <form className="sheet-body capture-body" onSubmit={submit}>
           <h2 id="capture-h" className="capture-h">
             Enter a topic you want to learn more about or a question you want answered.

@@ -623,7 +623,7 @@ function FeedPage({
                 // no picture (Figma 250:2724): its format's icon, big and grey, on a dark tile
                 (() => {
                   const k = kindOf(item), i = iconFor(k);
-                  return <span className={`feed-frame-icon is-${k}`} aria-hidden="true" style={{ width: i.w * 1.58, height: i.h * 1.58, WebkitMaskImage: `url(${i.src})`, maskImage: `url(${i.src})` }} />;
+                  return <span className={`feed-frame-icon is-${k}`} aria-hidden="true" style={{ width: i.w * 1.58, height: i.h * 1.58, WebkitMaskImage: `url("${i.src}")`, maskImage: `url("${i.src}")` }} />;
                 })()
               )}
             </div>

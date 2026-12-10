@@ -646,6 +646,9 @@ async function fixWord(word: string): Promise<string | null> {
   return best;
 }
 
+/** how many finds a whim aims for: four fill two rows of tiles evenly */
+export const WHIM_FINDS = 4;
+
 export class FreeSearchGenerator implements ContentGenerator {
   constructor(private local = new LocalTagGenerator()) {}
 
@@ -684,16 +687,16 @@ export class FreeSearchGenerator implements ContentGenerator {
   async answerWhim(text: string, state: AppState): Promise<string[]> {
     try {
       const { main, extra, older } = await searchAll(text, state);
-      const picks = interleave(main, 3);
-      for (const i of extra) if (picks.length < 3) picks.push(i);
+      const picks = interleave(main, WHIM_FINDS);
+      for (const i of extra) if (picks.length < WHIM_FINDS) picks.push(i);
       // recent first; if How recent leaves too few, the newest of the older matches fill in (closest to what you set)
       const when = (i: ContentItem) => (i.date ? Date.parse(i.date) : i.year ? Date.UTC(i.year, 0) : 0);
-      if (picks.length < 3) for (const i of interleave(older.map((l) => [...l].sort((a, b) => when(b) - when(a))), 3 - picks.length)) picks.push(i);
+      if (picks.length < WHIM_FINDS) for (const i of interleave(older.map((l) => [...l].sort((a, b) => when(b) - when(a))), WHIM_FINDS - picks.length)) picks.push(i);
       if (picks.length) {
         rememberFound(picks);
         const ids = picks.map((i) => i.id);
         // short on results: let the library's best guesses fill in
-        if (ids.length < 3) for (const id of await this.localAbout(text, state)) if (ids.length < 3) ids.push(id);
+        if (ids.length < WHIM_FINDS) for (const id of await this.localAbout(text, state)) if (ids.length < WHIM_FINDS) ids.push(id);
         return ids;
       }
     } catch {

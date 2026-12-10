@@ -149,7 +149,7 @@ export class LocalTagGenerator implements ContentGenerator {
       .map((i) => ({ i, s: textMatchScore(text, i) }))
       .filter((x) => x.s >= 3) // at least one real keyword hit, not just a broad alias
       .sort((a, b) => b.s - a.s || a.i.minutes - b.i.minutes)
-      .slice(0, 3)
+      .slice(0, 4) // four, so the tiles fill two even rows
       .map((x) => x.i.id);
   }
 

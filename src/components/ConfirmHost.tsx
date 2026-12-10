@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useAsk } from '../lib/confirm';
+import { SheetX } from './SheetX';
 import './dialog.css';
 
 /** Shows askConfirm() questions as a small sand sheet, in Whim's style. Mounted once in App. */
@@ -32,6 +33,8 @@ export function ConfirmHost() {
       onClick={(e) => e.target === ref.current && ask?.resolve(false)}
     >
       {shown && (
+        <>
+        <SheetX onClose={() => shown.resolve(false)} />
         <div className="sheet-body confirm-body">
           <h2 id="confirm-h" className="confirm-h">{shown.title}</h2>
           {shown.body && <p className="confirm-text">{shown.body}</p>}
@@ -44,6 +47,7 @@ export function ConfirmHost() {
             </button>
           </div>
         </div>
+        </>
       )}
     </dialog>
   );

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { SheetX } from './SheetX';
 import { ClipboardPaste } from 'lucide-react';
 import { useApp } from '../lib/state';
 import { saveLink } from '../lib/actions';
@@ -66,6 +67,7 @@ export function SaveLinkSheet({ open, initialUrl, onClose }: { open: boolean; in
   return (
     <dialog ref={ref} className="sheet capture save-link" aria-labelledby="save-link-h" onClose={onClose}
       onClick={(e) => e.target === ref.current && !busy && ref.current?.close()}>
+      <SheetX onClose={() => ref.current?.close()} disabled={busy} />
       <form className="sheet-body capture-body save-link-body" onSubmit={submit}>
         <h2 id="save-link-h" className="capture-h">
           {done ? 'Saved for later.' : 'Saw something good somewhere else? Save it for later.'}

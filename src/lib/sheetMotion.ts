@@ -1,7 +1,7 @@
 /** Every overlay (a <dialog class="sheet">) slides up to open and slides back down to close.
  *  Opening is plain CSS; closing needs a moment before the dialog really closes, so close() on a sheet
  *  plays the slide first. Esc goes the same way, unless the sheet handles Esc itself. */
-const OUT_MS = 320;
+const OUT_MS = 380;
 
 const pending = new WeakMap<HTMLDialogElement, number>();
 const nativeClose = HTMLDialogElement.prototype.close;

@@ -11,7 +11,7 @@
 }
 
 .sheet[open] {
-  animation: sheet-in 420ms var(--ease-drift) both;
+  animation: sheet-in 560ms cubic-bezier(0.32, 0.72, 0, 1) both;
 }
 
 .sheet::backdrop {
@@ -26,9 +26,9 @@
 }
 
 /* every overlay slides back down to close (see lib/sheetMotion.ts), its shade fading with it */
-.sheet[open]::backdrop { animation: sheet-shade-in 320ms ease both; }
-.sheet.is-closing[open] { animation: sheet-out 320ms cubic-bezier(0.4, 0, 1, 1) both; }
-.sheet.is-closing::backdrop { animation: sheet-shade-out 320ms ease both; }
+.sheet[open]::backdrop { animation: sheet-shade-in 400ms ease both; }
+.sheet.is-closing[open] { animation: sheet-out 380ms cubic-bezier(0.4, 0, 0.9, 0.6) both; }
+.sheet.is-closing::backdrop { animation: sheet-shade-out 380ms ease both; }
 @keyframes sheet-out { to { transform: translateY(100%); } }
 @keyframes sheet-shade-in { from { opacity: 0; } }
 @keyframes sheet-shade-out { to { opacity: 0; } }
@@ -116,7 +116,7 @@
 }
 
 .drawer[open] {
-  animation: drawer-in 460ms var(--ease-drift) both;
+  animation: sheet-in 560ms cubic-bezier(0.32, 0.72, 0, 1) both;
 }
 
 /* the item drawer comes up from the bottom like every other overlay */
@@ -224,7 +224,7 @@
   }
 
   .drawer[open] {
-    animation: sheet-in 420ms var(--ease-drift) both;
+    animation: sheet-in 560ms cubic-bezier(0.32, 0.72, 0, 1) both;
   }
 
   .drawer-body {
@@ -443,3 +443,13 @@
 /* the time you stopped at (videos, podcasts): one short line */
 .sheet-stamp { width: 8em; min-height: 0; height: 48px; resize: none; font-variant-numeric: tabular-nums; }
 .sheet-stamp-err { margin: 6px 0 0; font-size: 13px; color: var(--no, #b8553f); }
+
+/* ── the X on every overlay, top right (tapping outside still closes it) ── */
+.sheet-x {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  z-index: 3;
+}
+/* headings leave room for it */
+.sheet:has(> .sheet-x) :is(.sheet-h, .capture-h, .confirm-h) { padding-right: 40px; }

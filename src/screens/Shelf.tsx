@@ -190,7 +190,7 @@ export function Tile({ item, onOpen, onLink, flat = false, stopAt }: { item: Con
           aria-label={`Open ${item.title} (new tab)`}
         >
           {flat ? (
-            <span className="tile-arrow" style={{ WebkitMaskImage: `url(${openIcon})`, maskImage: `url(${openIcon})` }} />
+            <span className="tile-arrow" style={{ WebkitMaskImage: `url("${openIcon}")`, maskImage: `url("${openIcon}")` }} />
           ) : (
             <img src={arrowSmall} width={16.36} height={16.36} alt="" />
           )}
