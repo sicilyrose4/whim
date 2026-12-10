@@ -220,27 +220,6 @@
   margin-top: 42px; /* + the block's 14px gap = 56px */
 }
 
-/* the sliders' knob: a solid shell hexagon, like the stack's buttons */
-.age-slider::-webkit-slider-thumb {
-  width: 28px;
-  height: 28px;
-  margin-top: -11px;
-  border: none;
-  border-radius: 0;
-  box-shadow: none;
-  background: var(--bark-deep);
-  -webkit-mask: url('../assets/light/hex.svg') center / 100% 100% no-repeat;
-  mask: url('../assets/light/hex.svg') center / 100% 100% no-repeat;
-}
-.age-slider::-moz-range-thumb {
-  width: 28px;
-  height: 28px;
-  border: none;
-  border-radius: 0;
-  background: var(--bark-deep);
-  mask: url('../assets/light/hex.svg') center / 100% 100% no-repeat;
-}
-
 /* Interests folds away with the chevron next to it (open to start) */
 .settings-collapse {
   display: inline-flex;

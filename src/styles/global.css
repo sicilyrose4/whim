@@ -388,22 +388,3 @@ body {
   border-color: var(--bark-deep);
   color: var(--cream);
 }
-
-/* ── Shell shapes: pills get the hexagon's pointed ends (the stack's hexagon, turned on its side) ── */
-.pill {
-  --cap: calc(var(--pill-h, 44px) * 0.55);
-  min-height: var(--pill-h, 44px);
-  padding: 0 calc(var(--cap) * 0.75);
-  border: none;
-  -webkit-mask:
-    url('../assets/light/hex-cap-l.svg') left center / auto 100% no-repeat,
-    url('../assets/light/hex-cap-r.svg') right center / auto 100% no-repeat,
-    linear-gradient(#000 0 0) center / calc(100% - var(--cap) * 2 + 2px) 100% no-repeat;
-  mask:
-    url('../assets/light/hex-cap-l.svg') left center / auto 100% no-repeat,
-    url('../assets/light/hex-cap-r.svg') right center / auto 100% no-repeat,
-    linear-gradient(#000 0 0) center / calc(100% - var(--cap) * 2 + 2px) 100% no-repeat;
-}
-.pill:hover { background: #dcd4cd; }
-.pill[aria-pressed='true'],
-.pill[aria-pressed='true']:hover { background: var(--bark-deep); color: var(--cream); }
