@@ -1,6 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import seed from '../assets/brand/seed.svg';
-import sprout from '../assets/brand/sprout.svg';
 import { useApp } from '../lib/state';
 import { getItem, hasRealUrl } from '../lib/library';
 import plusIcon from '../assets/whims/plus.svg';
@@ -104,24 +102,10 @@ export function Whims({ onCapture }: { onCapture: () => void }) {
               )}
               {w.searchedAs && <p className="whim-searched">Showing results for <em>{w.searchedAs}</em></p>}
               {searching.has(w.id) ? (
-                // the whim goes out, floats up, drops into the ground where its results will be, and grows while Whim looks
-                <div className="whim-finding" role="status">
-                  <p className="whim-finding-text">
-                    <span className="whim-says">
-                      <span className="whim-say is-planting">Planting it</span>
-                      <span className="whim-say is-growing">Growing</span>
-                    </span>
-                    <span className="whim-dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span>
-                  </p>
-                  <div className="whim-plot" aria-hidden="true">
-                    <img className="whim-seed" src={seed} alt="" />
-                    <span className="whim-shoot">
-                      <img className="whim-shoot-stem" src={sprout} alt="" />
-                      <img className="whim-shoot-leaf is-left" src={sprout} alt="" />
-                      <img className="whim-shoot-leaf is-right" src={sprout} alt="" />
-                    </span>
-                    <span className="whim-soil" />
-                  </div>
+                // a plain loading ring in Whim's colours while the search runs
+                <div className="whim-loading" role="status">
+                  <span className="whim-spinner" aria-hidden="true" />
+                  <span className="whim-loading-text">Finding results</span>
                 </div>
               ) : pieces.length > 0 ? (
                 <ul className={`tiles whim-tiles${grown.has(w.id) ? ' is-grown' : ''}`} aria-label={`Found for “${w.text}”`}>

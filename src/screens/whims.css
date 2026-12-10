@@ -238,97 +238,27 @@
   .whim-finding-text { animation: none; }
 }
 
-/* ── planting a whim: it floats up, drops into the ground, and grows while Whim looks ── */
-.whim-says { display: inline-grid; }
-.whim-say { grid-area: 1 / 1; }
-.whim-say.is-planting { animation: whim-say-out 300ms 1.2s both; }
-.whim-say.is-growing { animation: whim-say-in 300ms 1.3s both; }
-@keyframes whim-say-out { to { opacity: 0; } }
-@keyframes whim-say-in { from { opacity: 0; } }
-
-.whim-plot {
-  position: relative;
-  height: 140px;
+/* ── while a whim's search runs: a sand ring with a sage arc going round ── */
+.whim-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 48px 0 40px;
+  animation: whim-finding-in 400ms var(--ease-drift, ease) both;
 }
-/* the ground, where the results will come up */
-.whim-soil {
-  position: absolute;
-  left: 50%;
-  bottom: 22px;
-  width: 132px;
-  height: 14px;
-  margin-left: -66px;
+.whim-spinner {
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
-  background: var(--sand);
-  animation: whim-soil-in 500ms 0.6s var(--ease-drift) both;
+  border: 3px solid #e8e2dd;
+  border-top-color: #72836a;
+  animation: whim-spin 900ms linear infinite;
 }
-/* the whim, sent out: up a little from under its title, then down into the ground */
-.whim-seed {
-  position: absolute;
-  left: 50%;
-  bottom: 26px;
-  width: 11px;
-  height: 23.5px;
-  margin-left: -5.5px;
-  z-index: 1;
-  animation: whim-seed 1.3s cubic-bezier(0.45, 0, 0.35, 1) both;
-}
-/* and what grows from it, as long as the search takes: the art is shown three times,
-   each clipped to one part, so the stem can come up first and each leaf unfold from it */
-.whim-shoot {
-  position: absolute;
-  left: 50%;
-  bottom: 28px;
-  width: 96px;
-  height: 73px;
-  margin-left: -46px; /* the stem comes up at 48% across */
-  transform-origin: 48% 100%;
-  animation: whim-sway 2.8s 3.6s ease-in-out infinite;
-}
-.whim-shoot > img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.whim-shoot-stem {
-  clip-path: inset(0 36% 0 35%);
-  transform-origin: 48% 100%;
-  animation: whim-stem 1.5s 1.2s cubic-bezier(0.3, 0.7, 0.4, 1) both;
-}
-.whim-shoot-leaf.is-left {
-  clip-path: inset(0 64% 0 0);
-  transform-origin: 35% 29%; /* where it meets its stem */
-  --fold: 55deg;
-  animation: whim-leaf 0.9s 2.2s cubic-bezier(0.34, 1.4, 0.64, 1) both;
-}
-.whim-shoot-leaf.is-right {
-  clip-path: inset(0 0 0 64%);
-  transform-origin: 65% 7%;
-  --fold: -55deg;
-  animation: whim-leaf 0.9s 2.55s cubic-bezier(0.34, 1.4, 0.64, 1) both;
-}
-@keyframes whim-stem {
-  0% { clip-path: inset(100% 36% 0 35%); transform: scaleY(0.6); }
-  100% { clip-path: inset(0 36% 0 35%); transform: scaleY(1); }
-}
-@keyframes whim-leaf {
-  0% { transform: rotate(var(--fold)) scale(0.05); opacity: 0; }
-  25% { opacity: 1; }
-  100% { transform: rotate(0deg) scale(1); }
-}
-@keyframes whim-seed {
-  0% { transform: translateY(-112px) scale(0.6); opacity: 0; }
-  18% { transform: translateY(-132px) scale(1); opacity: 1; }
-  32% { transform: translateY(-136px) scale(1); }
-  78% { transform: translateY(0) scale(1); }
-  86% { transform: translateY(0) scale(1.15, 0.8); }
-  100% { transform: translateY(5px) scale(0.9); opacity: 0; }
-}
-@keyframes whim-soil-in { from { transform: scaleX(0.4); opacity: 0; } }
-@keyframes whim-sway {
-  0%, 100% { transform: rotate(0deg); }
-  50% { transform: rotate(-5deg); }
+.whim-loading-text {
+  font-size: 14px;
+  line-height: 21px;
+  color: #8a7a6d;
 }
 
 /* results, once found, come up out of the ground */
@@ -344,8 +274,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .whim-seed { display: none; }
-  .whim-soil, .whim-shoot, .whim-shoot > img, .whim-tiles.is-grown .tiles-li { animation: none; }
-  .whim-say.is-planting { opacity: 0; animation: none; }
-  .whim-say.is-growing { animation: none; }
+  .whim-spinner { animation-duration: 2.4s; }
+  .whim-tiles.is-grown .tiles-li { animation: none; }
 }
