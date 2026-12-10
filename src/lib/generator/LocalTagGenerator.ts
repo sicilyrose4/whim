@@ -244,6 +244,23 @@ export class LocalTagGenerator implements ContentGenerator {
       if (picked.length >= need) break;
     }
 
+    // Still short (a narrow How recent or time setting): never deal a near-empty stack. Bring in what's closest:
+    // the newest pieces that fit your time first, then pieces of any length
+    if (picked.length < need) {
+      const ok = (i: ContentItem) => !excluded.has(i.id) && !picked.includes(i) && !shown.has(i.id) && state.formats.includes(i.format) && sourceAllowed(i, state.blockedSources);
+      const newest = (i: ContentItem) => (i.date ? Date.parse(i.date) : i.year ? Date.UTC(i.year, 6) : 0);
+      const near = (list: ContentItem[]) => list.sort((a, b) => fit(b) + newest(b) / 2.6e10 - (fit(a) + newest(a) / 2.6e10));
+      for (const extra of [
+        near(LIBRARY.filter((i) => ok(i) && fitsTime(i, state.timeBudget))),
+        near(LIBRARY.filter((i) => ok(i))),
+      ]) {
+        for (const i of extra) {
+          if (picked.length >= need) break;
+          if (!picked.includes(i)) picked.push(i);
+        }
+      }
+    }
+
     // Shuffle lightly so the wander card isn't always last.
     const ids = picked.slice(0, need).map((i) => i.id);
     for (let k = ids.length - 1; k > 0; k--) {
