@@ -13,8 +13,10 @@
 .whims .whims-top.is-empty .whims-sub { margin-top: 36px; }
 
 .whims .whims-catch {
-  /* the same button as Read / Watch on the stack's cards: 173×51, Onest, the icon on the right */
-  width: 173px;
+  /* the same button as Read / Watch on the stack's cards (51 tall, the icon on the right), its label set like the
+     Saved and Today's stack titles */
+  width: auto;
+  min-width: 173px;
   min-height: 51px;
   height: 51px;
   padding: 0 20.66px;
@@ -24,10 +26,10 @@
   background: #1d1c1b;
   color: #f4ede9;
   white-space: nowrap;
-  font-family: var(--font-body);
+  font-family: 'Hepta Slab', var(--font-display);
   font-weight: 600;
-  font-size: 14.64px;
-  line-height: 22.7px;
+  font-size: 18px;
+  line-height: 28px;
 }
 
 .whims .whims-sub {
