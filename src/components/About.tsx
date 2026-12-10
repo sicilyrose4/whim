@@ -34,8 +34,7 @@ export function About({ open, onClose }: { open: boolean; onClose: () => void })
           catches you, pass on what doesn’t, and when it’s gone, that’s the end. No endless feed.
         </p>
         <p>
-          Got a question stuck in your head? Catch it as a whim and Whim finds a few free things about it. Want to go
-          deeper? A path gives you five pieces on one topic.
+          Got a question stuck in your head? Catch it as a whim and Whim finds a few free things about it.
         </p>
         <p className="muted">Everything is free to read, watch or listen to. Your data stays on this device.</p>
       </div>

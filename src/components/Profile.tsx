@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Camera, Lock } from 'lucide-react';
+import { Camera, Lock, Pencil } from 'lucide-react';
 import { useApp } from '../lib/state';
 import chevron from '../assets/brand/chevron.svg';
 import './profile.css';
@@ -92,7 +92,7 @@ export function EditProfile({ onBack }: { onBack: () => void }) {
         <button className="edit-photo-btn" onClick={() => file.current?.click()} aria-label={photo ? 'Change your photo' : 'Add a photo'}>
           <Avatar photo={photo} name={name.trim()} size="l" />
           <span className="profile-avatar-badge" aria-hidden="true">
-            <Camera size={14} strokeWidth={2} />
+            <Pencil size={14} strokeWidth={2} />
           </span>
         </button>
         <div className="edit-photo-links">

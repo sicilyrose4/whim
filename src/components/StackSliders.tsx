@@ -69,7 +69,7 @@ export function AgeSlider({ value, onChange }: { value: number | null | undefine
       stops={AGES}
       value={findOr(AGES, value ?? null)}
       onChange={onChange}
-      hint="For pieces with a known date. Older ones are left out of your stack, whims and paths."
+      hint="For pieces with a known date. Older ones are left out of your stack and whims."
     />
   );
 }

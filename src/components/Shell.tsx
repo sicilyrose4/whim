@@ -15,11 +15,11 @@ import whimsOff from '../assets/nav/whims-off.svg';
 import './shell.css';
 import './nav.css';
 
-export type Route = 'today' | 'shelf' | 'paths' | 'history' | 'whims' | 'settings';
+export type Route = 'today' | 'shelf' | 'history' | 'whims' | 'settings';
 
 type TabId = 'today' | 'shelf' | 'whims';
 
-// The tab bar (Figma 139:2415): Stack, Saved, Whims (Paths was dropped).
+// The tab bar (Figma 139:2415): Stack, Saved, Whims.
 const TABS: { id: TabId; label: string; icon: string; on: string }[] = [
   { id: 'today', label: 'My stack', icon: stackOff, on: stackOn },
   { id: 'shelf', label: 'Saved', icon: savedOff, on: savedOn },
@@ -34,7 +34,7 @@ const DOT_X = 7.5;
 export const TABBAR_PATH =
   'M66.72 0C75.21 0 82.67 4.41 86.93 11.05C88.01 12.73 91.46 12.73 92.53 11.05C96.8 4.41 104.26 0 112.74 0H155.47C163.95 0 171.41 4.4 175.68 11.05C176.74 12.7 180.01 12.7 181.07 11.05C185.34 4.4 192.79 0 201.28 0H244C257.25 0 268 10.75 268 24C268 37.25 257.25 48 244 48H201.28C192.79 48 185.34 43.6 181.07 36.95C180.01 35.3 176.74 35.3 175.68 36.95C171.41 43.6 163.95 48 155.47 48H112.74C104.26 48 96.8 43.59 92.53 36.95C91.46 35.27 88.01 35.27 86.93 36.95C82.67 43.59 75.21 48 66.72 48H24C10.75 48 0 37.25 0 24C0 10.75 10.75 0 24 0H66.72Z';
 
-const tabFor = (r: Route): TabId | null => (r === 'history' ? 'shelf' : r === 'settings' || r === 'paths' ? null : r);
+const tabFor = (r: Route): TabId | null => (r === 'history' ? 'shelf' : r === 'settings' ? null : r);
 
 interface Props {
   route: Route;

@@ -57,7 +57,7 @@ export default function App() {
 
   // Each screen gets its own tab title (also announced by screen readers on navigation).
   useEffect(() => {
-    const names: Record<Route, string> = { today: 'My stack', shelf: 'Saved', paths: 'Paths', history: 'History', whims: 'Whims', settings: 'Settings' };
+    const names: Record<Route, string> = { today: 'My stack', shelf: 'Saved', history: 'History', whims: 'Whims', settings: 'Settings' };
     document.title = state.onboarded ? `${names[route]} · Whim` : 'Whim · Follow a passing curiosity';
   }, [route, state.onboarded]);
 
