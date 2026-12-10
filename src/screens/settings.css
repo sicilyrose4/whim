@@ -205,3 +205,17 @@
   line-height: 17px;
   color: #5E6872;
 }
+
+/* one even rhythm: 56px between every part (Interests, Show me, I usually have, How recent, Sources),
+   split around the line above each section */
+.settings .settings-block {
+  margin-top: 28px;
+}
+
+.settings .settings-h {
+  padding: 28px 0 0;
+}
+
+.settings .settings-field + .settings-field {
+  margin-top: 42px; /* + the block's 14px gap = 56px */
+}

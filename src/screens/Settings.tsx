@@ -17,13 +17,18 @@ const KIND_FORMATS: Record<Kind, Format[]> = {
   book: ['book'],
 };
 
-const TIMES: { id: TimeBudget | null; label: string }[] = [
-  { id: null, label: 'Any length' },
-  { id: '10', label: '10 min' },
-  { id: '30', label: '30 min' },
-  { id: '60', label: 'An hour' },
-  { id: 'evening', label: 'An evening' },
+/** the I usually have slider, shortest on the left */
+const TIMES: { id: TimeBudget | null; label: string; short: string }[] = [
+  { id: '10', label: '10 minutes', short: '10 min' },
+  { id: '30', label: '30 minutes', short: '30 min' },
+  { id: '60', label: 'An hour', short: 'Hour' },
+  { id: 'evening', label: 'An evening', short: 'Evening' },
+  { id: null, label: 'Any length', short: 'Any' },
 ];
+const timeStop = (v: TimeBudget | null | undefined) => {
+  const k = TIMES.findIndex((t) => t.id === (v ?? null));
+  return k < 0 ? TIMES.length - 1 : k;
+};
 
 /** the How recent slider, newest on the left */
 const AGES: { id: number | null; label: string; short: string }[] = [
@@ -124,17 +129,24 @@ export function Settings({ onBack }: { onBack: () => void }) {
           </div>
         </fieldset>
         <fieldset className="settings-field">
-          <legend className="settings-legend">I usually have</legend>
-          <div className="pill-row">
+          <legend className="settings-legend">
+            I usually have <span className="settings-value">{TIMES[timeStop(draft.timeBudget)].label}</span>
+          </legend>
+          <input
+            className="age-slider"
+            type="range"
+            min={0}
+            max={TIMES.length - 1}
+            step={1}
+            value={timeStop(draft.timeBudget)}
+            onChange={(e) => edit({ timeBudget: TIMES[Number(e.target.value)].id })}
+            aria-valuetext={TIMES[timeStop(draft.timeBudget)].label}
+            aria-label="I usually have"
+            style={{ '--fill': `${(timeStop(draft.timeBudget) / (TIMES.length - 1)) * 100}%` } as React.CSSProperties}
+          />
+          <div className="age-ticks" aria-hidden="true">
             {TIMES.map((t) => (
-              <button
-                key={t.label}
-                className="pill"
-                aria-pressed={draft.timeBudget === t.id}
-                onClick={() => edit({ timeBudget: t.id })}
-              >
-                {t.label}
-              </button>
+              <span key={t.short}>{t.short}</span>
             ))}
           </div>
         </fieldset>
