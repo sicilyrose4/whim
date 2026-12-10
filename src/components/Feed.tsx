@@ -20,6 +20,7 @@ import arrowLight from '../assets/brand/arrow-light.svg';
 import xIcon from '../assets/brand/x.svg';
 import bookmarkIcon from '../assets/brand/bookmark.svg';
 import type { AppState, ContentItem } from '../lib/types';
+import { ItemSheet } from './ItemSheet';
 import './feed.css';
 import './feed-moss.css'; // preview of the Figma 250:748 style; delete this line (and MossBackground) and set FIGMA_DECK to false to undo
 import swipeUp from '../assets/clouds/swipe-up.svg';
@@ -340,8 +341,11 @@ export function Feed() {
       wheelLock.current = now + 650; // one step per swipe of the wheel or trackpad
     }
   };
+  // tapping a card (not its buttons) opens its details, the same sheet as on Saved
+  const [infoId, setInfoId] = useState<string | null>(null);
   const onKey = (e: ReactKeyboardEvent) => {
     if ((e.target as HTMLElement).closest('input, textarea')) return;
+    if (e.key === 'Enter' && e.target === e.currentTarget && live[index]) { e.preventDefault(); setInfoId(live[index].id); }
     if (['ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); go(1); }
     if (['ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); go(-1); }
   };
@@ -412,7 +416,7 @@ export function Feed() {
         aria-roledescription="feed"
         aria-label={
           current
-            ? `Today’s stack, piece ${index + 1} of ${live.length}. Swipe up or down, or use the arrow keys. Swipe right to save, left if it’s not for you.`
+            ? `Today’s stack, piece ${index + 1} of ${live.length}. Swipe up or down, or use the arrow keys. Swipe right to save, left if it’s not for you. Press Enter for details.`
             : 'Today’s stack'
         }
       >
@@ -433,6 +437,7 @@ export function Feed() {
               exit={exiting?.id === item.id ? exiting.kind : null}
               swipe={i === index ? { x: swipeX, dragging, fling: fling?.id === item.id ? fling.dir : 0 } : undefined}
               onAct={(kind) => act(item, kind)}
+              onInfo={() => setInfoId(item.id)}
             />
           ))}
 
@@ -546,6 +551,7 @@ export function Feed() {
       )}
 
       <p className="visually-hidden" aria-live="polite">{announce}</p>
+      <ItemSheet itemId={infoId} onClose={() => setInfoId(null)} />
     </div>
   );
 }
@@ -559,6 +565,7 @@ function FeedPage({
   exit,
   swipe,
   onAct,
+  onInfo,
 }: {
   item: ContentItem;
   isCurrent: boolean;
@@ -571,6 +578,7 @@ function FeedPage({
   /** the top card only: how far it's been pulled sideways, and which way it's flying off once let go */
   swipe?: { x: number; dragging: boolean; fling: -1 | 0 | 1 };
   onAct: (kind: Exit) => void;
+  onInfo: () => void;
 }) {
   const { state } = useApp();
   const [broken, setBroken] = useState(false);
@@ -590,7 +598,12 @@ function FeedPage({
       aria-labelledby={`feed-title-${item.id}`}
       {...(isCurrent ? {} : { inert: '' })}
     >
-      <div className="feed-card" ref={cardRef} style={swipeStyle(swipe)}>
+      <div
+        className="feed-card"
+        ref={cardRef}
+        style={swipeStyle(swipe)}
+        onClick={(e) => { if (isCurrent && !(e.target as HTMLElement).closest('button, a')) onInfo(); }}
+      >
         <p className="feed-reason">
           {reason.lead} {reason.value && <strong>{reason.value}</strong>}
         </p>
