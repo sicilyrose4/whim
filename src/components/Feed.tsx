@@ -155,12 +155,44 @@ function minutesLabel(item: ContentItem): string {
   return r ? `${h} hr ${r} min` : h === 1 ? '1 hour' : `${h} hours`;
 }
 
+// the last stack this session showed, so a new deal (Deal my first stack, a refresh, a re-deal after changing time,
+// formats or interests) plays the dealing animation, and coming back to the same stack doesn't
+let lastDeal: string | null = null;
+const DEAL_MS = 1500;
+
 /** My stack as a deck of cards (Figma 180:42): the top card is today’s piece, the rest peek out below. Swipe up for the next. */
 export function Feed() {
   const { state, day, dispatch } = useApp();
   const hand = state.hands[day] ?? [];
   const acted = state.handActed[day] ?? [];
   const live = hand.filter((id) => !acted.includes(id)).map(getItem).filter((i): i is ContentItem => !!i && !i.retired);
+
+  // Dealing: the cards fly up into place one after another. If a screen is covering the stack (Settings in the
+  // menu), the new cards wait out of sight until it's gone, so the deal is seen
+  const dealSig = `${day}|${state.handSig?.[day] ?? ''}|${state.handSeen?.[day]?.length ?? 0}`;
+  const [deal, setDeal] = useState<'wait' | 'go' | null>(null);
+  // before paint, so the new cards never flash up before dealing in
+  useLayoutEffect(() => {
+    if (!hand.length) return;
+    const prev = lastDeal;
+    lastDeal = dealSig;
+    let first = false;
+    try { first = sessionStorage.getItem('whim:justOnboarded') === '1'; sessionStorage.removeItem('whim:justOnboarded'); } catch { /* private mode */ }
+    if ((first || (prev !== null && prev !== dealSig)) && !matchMedia('(prefers-reduced-motion: reduce)').matches) setDeal('wait');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dealSig, hand.length > 0]);
+  useEffect(() => {
+    if (deal === 'wait') {
+      const covered = () => !!document.querySelector('#app-menu, dialog[open]');
+      if (!covered()) { setDeal('go'); return; }
+      const t = window.setInterval(() => { if (!covered()) { window.clearInterval(t); setDeal('go'); } }, 120);
+      return () => window.clearInterval(t);
+    }
+    if (deal === 'go') {
+      const t = window.setTimeout(() => setDeal(null), DEAL_MS);
+      return () => window.clearTimeout(t);
+    }
+  }, [deal]);
 
   // a stack dealt before whole shows, channels and sites were swapped for specific pieces (or holding a piece
   // from one that's since been taken out of the library): swap them in place for one of that source's pieces
@@ -397,7 +429,7 @@ export function Feed() {
     <div className="feed-wrap">
       <div
         ref={feed}
-        className="feed"
+        className={`feed${deal ? ` is-dealing-${deal}` : ''}`}
         style={{ ['--reveal' as string]: reveal }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}

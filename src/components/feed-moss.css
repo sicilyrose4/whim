@@ -306,3 +306,37 @@ body:has(.feed) .quick-time { display: none; } /* not in the design */
    cream itself takes the tint) */
 .feed .feed-body::before { background: color-mix(in srgb, var(--yes) calc(var(--swipe-save, 0) * 28%), #f4ede9); }
 .feed .exit-save .feed-body::before { background: color-mix(in srgb, var(--yes) 32%, #f4ede9); }
+
+/* ── Dealing: a new stack flies up into place, the back cards first, the top card last with a little settle;
+   then the buttons pop in and the dots fade up ── */
+.feed.is-dealing-wait .feed-card,
+.feed.is-dealing-wait .feed-side,
+.feed.is-dealing-wait .feed-dots { opacity: 0; }
+
+.feed.is-dealing-go .feed-page .feed-card {
+  animation: feed-deal 900ms cubic-bezier(0.2, 0.8, 0.25, 1) both;
+  animation-delay: 0ms;
+  --deal-tilt: -9deg;
+}
+.feed.is-dealing-go .feed-page[data-k='2'] .feed-card { animation-delay: 0ms; --deal-tilt: 10deg; }
+.feed.is-dealing-go .feed-page[data-k='1'] .feed-card { animation-delay: 140ms; --deal-tilt: -7deg; }
+.feed.is-dealing-go .feed-page[data-k='0'] .feed-card { animation-delay: 300ms; --deal-tilt: 5deg; }
+@keyframes feed-deal {
+  0% { translate: 0 115vh; rotate: var(--deal-tilt); opacity: 0; }
+  20% { opacity: 1; }
+  72% { translate: 0 -10px; rotate: calc(var(--deal-tilt) * -0.12); }
+  100% { translate: 0 0; rotate: 0deg; }
+}
+
+.feed.is-dealing-go .feed-side { animation: feed-deal-pop 520ms cubic-bezier(0.34, 1.5, 0.64, 1) 950ms both; }
+@keyframes feed-deal-pop {
+  from { opacity: 0; scale: 0.6; }
+}
+.feed.is-dealing-go .feed-dots { animation: feed-deal-fade 500ms ease-out 900ms both; }
+@keyframes feed-deal-fade {
+  from { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .feed.is-dealing-go .feed-card, .feed.is-dealing-go .feed-side, .feed.is-dealing-go .feed-dots { animation: none; }
+  .feed.is-dealing-wait .feed-card, .feed.is-dealing-wait .feed-side, .feed.is-dealing-wait .feed-dots { opacity: 1; }
+}

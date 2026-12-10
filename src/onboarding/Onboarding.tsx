@@ -38,11 +38,14 @@ export function Onboarding({ returning = false }: { returning?: boolean }) {
   const allFormats = formats.length === ALL_FORMATS.length;
   const interestCount = interests.length + custom.length;
 
-  const finish = () =>
+  const finish = () => {
+    // My stack plays its dealing animation for this first stack
+    try { sessionStorage.setItem('whim:justOnboarded', '1'); } catch { /* private mode */ }
     dispatch({
       type: 'completeOnboarding',
       patch: { interests, customInterests: custom, formats, timeBudget, maxAge, theme: state.theme, accent: state.accent },
     });
+  };
 
   if (step === 0) {
     return (
