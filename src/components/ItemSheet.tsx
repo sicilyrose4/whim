@@ -4,7 +4,7 @@ import { useApp } from '../lib/state';
 import { getItem, hasRealUrl } from '../lib/library';
 import { daysAgoLabel, markOpened, removeSaved, saveForLater, setNote } from '../lib/actions';
 import { metaLine } from '../lib/format';
-import { interestLabel } from '../data/interests';
+import { topicLabels } from '../data/interests';
 import { generator } from '../lib/generator';
 import { askFinish } from './FinishDialog';
 import { Reactions } from './Reactions';
@@ -75,8 +75,8 @@ export function ItemSheet({ itemId, onClose }: { itemId: string | null; onClose:
           <p className="drawer-blurb">{item.blurb}</p>
 
           <ul className="drawer-tags" aria-label="Topics">
-            {item.topics.map((t) => (
-              <li key={t} className="tag">{interestLabel(t)}</li>
+            {topicLabels(item).map((t) => (
+              <li key={t} className="tag">{t}</li>
             ))}
           </ul>
 

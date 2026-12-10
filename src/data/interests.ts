@@ -83,6 +83,15 @@ export const ALL_FORMATS: Format[] = FORMATS.map((f) => f.id);
 
 export const interestById = (id: string) => INTERESTS.find((i) => i.id === id);
 
+/** The topic pills for a piece: the narrower interests it was found for (Fashion, not Design & architecture),
+ *  and its broad topics only where none of their narrower interests apply. */
+export function topicLabels(item: { topics: string[]; keywords: string[] }): string[] {
+  const kw = new Set(item.keywords.map((k) => k.toLowerCase()));
+  const narrow = INTERESTS.filter((i) => i.parent && kw.has(i.label.toLowerCase()));
+  const broad = item.topics.filter((t) => !narrow.some((n) => n.parent === t)).map(interestLabel);
+  return [...new Set([...narrow.map((n) => n.label), ...broad])];
+}
+
 export function interestLabel(id: string): string {
   return INTERESTS.find((i) => i.id === id)?.label ?? id;
 }

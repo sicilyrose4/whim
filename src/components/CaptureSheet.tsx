@@ -140,11 +140,11 @@ export function CaptureSheet({ open, onClose, onPlant }: { open: boolean; onClos
               title={`For example: ${placeholder}`}
               autoComplete="off"
               autoFocus
-              enterKeyHint="done"
+              enterKeyHint="go"
               maxLength={240}
             />
             <button type="submit" className="btn capture-save" disabled={!text.trim() || leaving}>
-              Save
+              Go
             </button>
           </div>
         </form>
