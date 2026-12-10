@@ -6,7 +6,10 @@ import type { Format } from '../lib/types';
 import { Wordmark } from '../components/Wordmark';
 import { InterestPicker } from '../components/Pickers';
 import { FormatIcon, KIND_LABEL, type Kind } from '../components/FormatIcon';
-import whimScript from '../assets/brand/whim-script.svg';
+import whimScript from '../assets/intro/whim-script.svg';
+import turtleBare from '../assets/intro/turtle-bare.svg';
+import turtleSprout from '../assets/intro/turtle-sprout.svg';
+import './intro.css';
 import './onboarding.css';
 
 type Step = 0 | 1 | 2;
@@ -18,34 +21,12 @@ const KIND_FORMATS: Record<Kind, Format[]> = {
   book: ['book'],
 };
 
-const DRIFTING_CURIOSITIES = [
-  'why do cats purr?',
-  'who invented the sidewalk?',
-  'how do octopuses think?',
-  'what makes a song catchy?',
-  'why is the sky dark at night?',
-  'how did Rome get its water?',
-  'what is a typeface, really?',
-  'do trees talk to each other?',
-];
-
-/** Edge positions that keep the drifting questions clear of the centered text. */
-const DRIFT_SPOTS: [string, string][] = [
-  ['5%', '9%'],
-  ['62%', '6%'],
-  ['3%', '30%'],
-  ['72%', '24%'],
-  ['6%', '78%'],
-  ['66%', '82%'],
-  ['30%', '92%'],
-  ['76%', '58%'],
-];
-
 export function Onboarding({ returning = false }: { returning?: boolean }) {
   const { state, dispatch } = useApp();
   const [step, setStep] = useState<Step>(0);
-  // the turtle walks in from the right, then the rest of the welcome fades in
-  const [walkIn] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  // the opening (Figma 339:948): the turtle walks in, grows a sprout, walks off, and the logo comes up.
+  // A tap skips straight to the end; with reduced motion it starts at the end
+  const [skipped, setSkipped] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [interests, setInterests] = useState<string[]>(state.interests);
   const [custom, setCustom] = useState<string[]>(state.customInterests);
   const [formats, setFormats] = useState<Format[]>(state.formats);
@@ -61,35 +42,21 @@ export function Onboarding({ returning = false }: { returning?: boolean }) {
 
   if (step === 0) {
     return (
-      <main className={`ob ob-welcome${walkIn ? ' ob-intro' : ''}`}>
-        <div className="haze" aria-hidden="true" />
-        <div className="drift-field" aria-hidden="true">
-          {DRIFTING_CURIOSITIES.map((q, i) => (
-            <span
-              key={q}
-              className="drift-word"
-              style={{
-                ['--i' as string]: i,
-                left: DRIFT_SPOTS[i][0],
-                top: DRIFT_SPOTS[i][1],
-              }}
-            >
-              {q}
-            </span>
-          ))}
+      <main className={`intro${skipped ? ' is-skipped' : ''}`} onClick={() => setSkipped(true)}>
+        <div className="intro-turtle" aria-hidden="true">
+          <img className="intro-turtle-bare" src={turtleBare} alt="" />
+          <img className="intro-turtle-sprout" src={turtleSprout} alt="" />
         </div>
-        <div className={`ob-welcome-inner${walkIn ? '' : ' rise'}`}>
-          <Wordmark size="xl" />
-          <h1 className="ob-tagline">
-            <img src={whimScript} width={184} height={78} alt="Whim" />
-          </h1>
-          <button
-            className="btn btn-primary ob-begin"
-            onClick={() => (returning ? dispatch({ type: 'patch', patch: { signedOut: false } }) : setStep(1))}
-          >
-            {returning ? 'Log back in' : 'Begin'}
-          </button>
-        </div>
+        <h1 className="intro-logo">
+          <img src={whimScript} width={184} height={78} alt="Whim" />
+        </h1>
+        <p className="intro-tagline">feed your brain</p>
+        <button
+          className="intro-start"
+          onClick={() => (returning ? dispatch({ type: 'patch', patch: { signedOut: false } }) : setStep(1))}
+        >
+          {returning ? 'Log back in' : 'Get started'}
+        </button>
       </main>
     );
   }
